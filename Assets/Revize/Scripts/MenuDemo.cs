@@ -1,0 +1,226 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace KafaNereye
+{
+    /// <summary>
+    /// Ana menüde (henüz bağlanmamışken) arka planda kendi kendine oynanış.
+    /// Sırayla iki sahne gösterir: önce 2D defter dünyasında koşup zıplar,
+    /// sonra 3D odaya geçip içinde dolaşır (oyunun ana fikri: 2D ↔ 3D).
+    /// Bağlantı kurulunca her şeyi eski haline koyar ve devre dışı kalır.
+    /// </summary>
+    public class MenuDemo : MonoBehaviour
+    {
+        public static bool Uc3D { get; private set; }
+        /// <summary>Son 2D↔3D geçişinin zamanı (kamera geçiş efekti için).</summary>
+        public static float GecisZamani { get; private set; } = -10f;
+
+        [Header("2D")]
+        public float Hiz = 3.6f;
+        public float SolUc = 2.5f;
+        public float SagUc = 15f;
+        public float BasamakSol = 10f, BasamakSag = 12f;
+        public float Sure2D = 9f;
+
+        [Header("3D")]
+        public float Hiz3D = 3.2f;
+        public float Sure3D = 11f;
+        public Vector3[] Noktalar3D =
+        {
+            new Vector3(3.5f, 0f, 46.5f), new Vector3(14f, 0f, 48f), new Vector3(20f, 0f, 54f),
+            new Vector3(15f, 0f, 57.5f), new Vector3(3.5f, 0f, 56f)
+        };
+
+        int yon = 1;
+        float bekleBitis, sonZipla, asamaBasi;
+        int pingSirasi, nokta;
+        float dikeyHiz3D, yaw3D = 90f;
+        bool menudeydi;
+        bool ilkKare = true;
+        GameObject menuKarakter;
+        readonly RaycastHit2D[] temas = new RaycastHit2D[4];
+        static readonly Vector2 Baslangic2D = new Vector2(2f, 1.2f);
+
+        static bool Menude => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
+
+        void Start()
+        {
+            asamaBasi = Time.time;
+            var gk = GovdeKontrol.I;
+            if (gk != null && gk.Gorsel3D != null)
+            {
+                var t = gk.Gorsel3D.transform.Find("MenuKarakter");
+                if (t != null) menuKarakter = t.gameObject;
+            }
+        }
+
+        void Update()
+        {
+            if (Intro.Aktif) return;
+            // 3D yürüyüş her karede (akıcı görünsün ve animasyon hızı doğru okusun)
+            if (Menude && Uc3D && GovdeKontrol.I != null) Oyna3D(GovdeKontrol.I);
+
+            bool menude = Menude;
+            if (menude) menudeydi = true;
+            else if (menudeydi)
+            {
+                // Oyun başladı: menüde değiştirdiklerimizi geri al
+                menudeydi = false;
+                if (Uc3D) GeriDon2D(GovdeKontrol.I);
+                Uc3D = false;
+                // Oyunda iki karakter de görünür: 3D karakter modeli açık kalsın
+                if (menuKarakter) menuKarakter.SetActive(true);
+            }
+        }
+
+        void FixedUpdate()
+        {
+            if (Intro.Aktif) return;
+            if (!Menude) return;
+            var gk = GovdeKontrol.I;
+            if (gk == null || gk.Rb2 == null) return;
+
+            // Menü açılır açılmaz 3D odayla başla (oyunun ana fikri hemen görünsün)
+            if (ilkKare && gk.Cc != null)
+            {
+                ilkKare = false;
+                Gec3D(gk, false);
+            }
+
+            float gecen = Time.time - asamaBasi;
+            if (!Uc3D && gecen > Sure2D && Yerde(gk.Rb2) && Time.time >= bekleBitis) Gec3D(gk);
+            else if (Uc3D && gecen > Sure3D) GeriDon2D(gk);
+
+            if (!Uc3D) Oyna2D(gk.Rb2);
+        }
+
+        // ---------------- 2D ----------------
+        bool Yerde(Rigidbody2D rb) => rb.linearVelocity.y < 0.1f && rb.Cast(Vector2.down, temas, 0.08f) > 0;
+
+        void Oyna2D(Rigidbody2D rb)
+        {
+            if (!rb.simulated) rb.simulated = true;
+            // Ağ bileşeni bağlantı yokken gövdeyi kinematik bırakıyor: o zaman yer çekimi ve
+            // çarpışma çalışmaz, karakter basamağın içinden geçer, zıplayınca uçup gider.
+            if (rb.bodyType != RigidbodyType2D.Dynamic) rb.bodyType = RigidbodyType2D.Dynamic;
+
+            // Güvenlik: bir şekilde düştüyse ya da bir yere takıldıysa başa koy
+            if (rb.position.y < -6f || rb.position.y > 14f || rb.position.x < -3f || rb.position.x > 30f)
+            {
+                rb.position = Baslangic2D;
+                rb.linearVelocity = Vector2.zero;
+                yon = 1;
+                return;
+            }
+
+            Vector2 v = rb.linearVelocity;
+            float x = rb.position.x;
+            bool yerde = Yerde(rb);
+
+            // Uçlarda bekle, ping at, dön
+            if (Time.time < bekleBitis)
+            {
+                v.x = 0f;
+                rb.linearVelocity = v;
+                return;
+            }
+            if (yerde && ((yon > 0 && x >= SagUc) || (yon < 0 && x <= SolUc)))
+            {
+                Rol rol = pingSirasi++ % 2 == 0 ? Rol.Kafa : Rol.Beden;
+                PingIsareti.Olustur((Vector3)rb.position + new Vector3(yon * 1.4f, 1.6f, 0f), rol, false);
+                yon = -yon;
+                bekleBitis = Time.time + 1.4f;
+                rb.linearVelocity = new Vector2(0f, v.y);
+                return;
+            }
+
+            v.x = yon * Hiz;
+
+            // Basamağa yaklaşınca zıpla (sadece yerdeyken — havada tekrar zıplamasın)
+            bool zipla = yon > 0
+                ? x > BasamakSol - 1.5f && x < BasamakSol - 0.8f
+                : x < BasamakSag + 1.5f && x > BasamakSag + 0.8f;
+            if (zipla && yerde && Time.time - sonZipla > 0.6f)
+            {
+                v.y = Ayar.Zipla2D;
+                sonZipla = Time.time;
+            }
+
+            rb.linearVelocity = v;
+        }
+
+        // ---------------- 3D ----------------
+        void Gec3D(GovdeKontrol gk, bool sesli = true)
+        {
+            if (gk.Cc == null) return;
+            Uc3D = true;
+            asamaBasi = Time.time;
+            GecisZamani = Time.time;
+            gk.Rb2.linearVelocity = Vector2.zero;
+            gk.Rb2.simulated = false;
+            if (gk.Gorsel2D) gk.Gorsel2D.SetActive(false);
+            if (menuKarakter) menuKarakter.SetActive(true);
+
+            gk.Cc.enabled = false;
+            gk.Cc.transform.SetPositionAndRotation(new Vector3(3f, 1.1f, 50f), Quaternion.Euler(0f, 90f, 0f));
+            gk.Cc.enabled = true;
+            yaw3D = 90f;
+            dikeyHiz3D = 0f;
+            nokta = 0;
+            if (sesli) SesYonetici.Cal(Ses.Boyut, 1.1f);
+        }
+
+        void GeriDon2D(GovdeKontrol gk)
+        {
+            Uc3D = false;
+            asamaBasi = Time.time;
+            GecisZamani = Time.time;
+            if (gk == null) return;
+            if (menuKarakter) menuKarakter.SetActive(false);
+            if (gk.Gorsel2D) gk.Gorsel2D.SetActive(true);
+            if (gk.Rb2) gk.Rb2.simulated = true;
+            if (Menude) SesYonetici.Cal(Ses.Boyut, 0.9f);
+        }
+
+        void Oyna3D(GovdeKontrol gk)
+        {
+            var cc = gk.Cc;
+            if (cc == null || !cc.enabled) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+
+            Vector3 p = cc.transform.position;
+            Vector3 hedef = Noktalar3D[nokta % Noktalar3D.Length];
+            Vector3 fark = hedef - p;
+            fark.y = 0f;
+            if (fark.magnitude < 0.6f)
+            {
+                nokta++;
+                // Ara sıra bir noktada zıpla
+                if (cc.isGrounded && nokta % 3 == 0) dikeyHiz3D = Ayar.Zipla3D;
+            }
+
+            // Hedefe doğru yumuşakça dön ve yürü
+            float hedefYaw = Mathf.Atan2(fark.x, fark.z) * Mathf.Rad2Deg;
+            yaw3D = Mathf.MoveTowardsAngle(yaw3D, hedefYaw, 220f * dt);
+            cc.transform.rotation = Quaternion.Euler(0f, yaw3D, 0f);
+            float hizCarpan = Mathf.Clamp01(1f - Mathf.Abs(Mathf.DeltaAngle(yaw3D, hedefYaw)) / 90f);
+
+            if (cc.isGrounded && dikeyHiz3D < 0f) dikeyHiz3D = -2f;
+            dikeyHiz3D += Physics.gravity.y * dt;
+            Vector3 hareket = cc.transform.forward * (Hiz3D * hizCarpan) + Vector3.up * dikeyHiz3D;
+            cc.Move(hareket * dt);
+
+            // Güvenlik
+            if (cc.transform.position.y < -5f) Gec3DBas(cc);
+        }
+
+        void Gec3DBas(CharacterController cc)
+        {
+            cc.enabled = false;
+            cc.transform.position = new Vector3(3f, 1.1f, 50f);
+            cc.enabled = true;
+            dikeyHiz3D = 0f;
+        }
+    }
+}
