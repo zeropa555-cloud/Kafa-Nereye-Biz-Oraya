@@ -22,7 +22,9 @@ namespace KafaNereye
         // Her efektin kendi ses seviyesi (Ses enum sırasıyla)
         static readonly float[] Seviye = { 0.7f, 0.8f, 0.8f, 1f, 0.9f, 0.9f, 0.9f, 0.8f, 0.5f, 0.8f, 0.9f, 0.45f };
 
-        AudioSource muzikKaynak;
+        AudioSource muzikKaynak, bitisKaynak;
+        AudioClip bitisMuzigi;
+        bool bitisCaldi;
         AudioSource[] havuz;
         int sira;
 
@@ -35,6 +37,12 @@ namespace KafaNereye
             muzikKaynak.loop = true;
             muzikKaynak.playOnAwake = false;
             muzikKaynak.volume = 0f; // açılışta sessiz başla, intro bitince yavaşça açılır
+
+            // Bitiş şarkısı (Assets/Revize/Resources/Bitis_Muzik.wav): oyun sonu sinematiğinde çalar
+            bitisKaynak = gameObject.AddComponent<AudioSource>();
+            bitisKaynak.playOnAwake = false;
+            bitisKaynak.loop = false;
+            bitisMuzigi = Resources.Load<AudioClip>("Bitis_Muzik");
 
             havuz = new AudioSource[8];
             for (int i = 0; i < havuz.Length; i++)
@@ -56,10 +64,35 @@ namespace KafaNereye
         void Update()
         {
             var kb = Keyboard.current;
+            // M: müziği kapat/aç (mikrofon T tuşunda)
             if (kb != null && kb.mKey.wasPressedThisFrame) muzikKaynak.mute = !muzikKaynak.mute;
-            // Tanıtım (intro) oynarken oyunun müziği susar, bitince yavaşça geri gelir
-            float hedef = Intro.Aktif ? 0f : MuzikSesi;
-            muzikKaynak.volume = Mathf.MoveTowards(muzikKaynak.volume, hedef, Time.unscaledDeltaTime * (Intro.Aktif ? 4f : 0.5f));
+
+            // Bitiş şarkısı: sinematik başlayınca çalar, oyun sonu ekranında da bitene kadar sürer
+            var od = OyunDurumu.I;
+            bool oyunSonu = od != null && od.IsSpawned && od.Faz == Asama.OyunSonu;
+            if (Bitis.Aktif && !bitisCaldi && bitisMuzigi != null)
+            {
+                bitisCaldi = true;
+                bitisKaynak.clip = bitisMuzigi;
+                bitisKaynak.time = Mathf.Clamp(Bitis.Gecen, 0f, bitisMuzigi.length - 0.1f); // geç girene de aynı yerden
+                bitisKaynak.volume = Mathf.Min(1f, MuzikSesi * 1.8f);
+                bitisKaynak.Play();
+            }
+            if (!oyunSonu)
+            {
+                bitisCaldi = false;
+                if (bitisKaynak.isPlaying)
+                {
+                    bitisKaynak.volume = Mathf.MoveTowards(bitisKaynak.volume, 0f, Time.unscaledDeltaTime * 1.5f);
+                    if (bitisKaynak.volume <= 0f) bitisKaynak.Stop();
+                }
+            }
+            bitisKaynak.mute = muzikKaynak.mute;
+
+            // Tanıtım ve bitiş şarkısı sırasında oyunun müziği susar, sonra yavaşça geri gelir
+            bool sus = Intro.Aktif || bitisKaynak.isPlaying;
+            float hedef = sus ? 0f : MuzikSesi;
+            muzikKaynak.volume = Mathf.MoveTowards(muzikKaynak.volume, hedef, Time.unscaledDeltaTime * (sus ? 2f : 0.5f));
         }
 
         public static bool MuzikKapali => I != null && I.muzikKaynak.mute;

@@ -331,7 +331,7 @@ namespace KafaNereye
             AyarKarti(sAyar.transform, "SESLİ SOHBET", Renkler.Beden, new Vector2(910, -652), new Vector2(390, 220));
             Anahtar(sAyar.transform, "Sesli sohbet", new Vector2(910, -625), 350f, () => Ayarlar.SesliSohbet, () => Ayarlar.SesliSohbet = !Ayarlar.SesliSohbet);
             Anahtar(sAyar.transform, "Bas-konuş (V)", new Vector2(910, -683), 350f, () => Ayarlar.BasKonus, () => Ayarlar.BasKonus = !Ayarlar.BasKonus);
-            var sesYardim = Yazi(sAyar.transform, "<b>M</b> tuşu mikrofonu kapatıp açar. İnternet gerekir.", 18, Soluk, metinFont, TextAnchor.MiddleLeft);
+            var sesYardim = Yazi(sAyar.transform, "<b>T</b> tuşu mikrofonu kapatıp açar. İnternet gerekir.", 18, Soluk, metinFont, TextAnchor.MiddleLeft);
             Yerlestir(sesYardim.rectTransform, new Vector2(0, 1), new Vector2(910, -732), new Vector2(350, 28));
 
             // Sağ alt kart: ekran
@@ -1425,8 +1425,8 @@ namespace KafaNereye
             BildirimGuncelle();
             HizliMesajGuncelle();
             hudKontroller.text += sunum
-                ? "\n<color=#FFD54A><b>Tab</b>  diğer karaktere geç</color>   <color=#AAACB4><b>R</b> kutular  <b>M</b> müzik</color>"
-                : "\n<color=#AAACB4><b>R</b> kutuları sıfırla   <b>Esc</b> imleç   <b>M</b> müzik</color>";
+                ? "\n<color=#FFD54A><b>Tab</b>  diğer karaktere geç</color>   <color=#AAACB4><b>R</b> kutular  <b>Esc</b> menü  <b>M</b> müzik</color>"
+                : "\n<color=#AAACB4><b>R</b> kutuları sıfırla   <b>Esc</b> menü   <b>T</b> mikrofon   <b>M</b> müzik</color>";
 
             Bolum b = Bolum.Get(od.BolumNo.Value);
             hudBolum.text = $"BÖLÜM {od.BolumNo.Value + 1}/{Bolum.Sayi}  ·  {b.Ad.ToUpper()}";

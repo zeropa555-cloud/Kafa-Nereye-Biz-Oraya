@@ -10,7 +10,7 @@ namespace KafaNereye
 {
     /// <summary>
     /// Sesli sohbet (Unity Vivox). Odaya girince iki oyuncu otomatik aynı ses kanalına bağlanır,
-    /// odadan çıkınca ayrılır. Mikrofon: hep açık ya da bas-konuş (V). M: mikrofonu kapat/aç.
+    /// odadan çıkınca ayrılır. Mikrofon: hep açık ya da bas-konuş (V). T: mikrofonu kapat/aç.
     /// Sunum modunda (tek kişi) kapalıdır. İnternet gerekir (LAN'da da internet varsa çalışır).
     /// </summary>
     public class SesliSohbet : MonoBehaviour
@@ -66,7 +66,7 @@ namespace KafaNereye
             var kb = Keyboard.current;
             if (Durum == Hal.Bagli && kb != null)
             {
-                if (kb.mKey.wasPressedThisFrame)
+                if (kb.tKey.wasPressedThisFrame)
                 {
                     MikrofonAcik = !MikrofonAcik;
                     SesYonetici.Cal(Ses.Tik);
@@ -168,10 +168,10 @@ namespace KafaNereye
                 case Hal.Baglaniyor: return "Ses bağlanıyor...";
                 case Hal.Hata: return "<color=#AAACB4>Sesli sohbet bağlanamadı</color>";
                 case Hal.Bagli:
-                    if (!MikrofonAcik) return "<color=#E0383D>Mikrofon kapalı</color>  ·  M ile aç";
+                    if (!MikrofonAcik) return "<color=#E0383D>Mikrofon kapalı</color>  ·  T ile aç";
                     string ben = Ayarlar.BasKonus
                         ? (BenKonusuyor ? "<color=#50D678>Konuşuyorsun</color>" : "Konuşmak için V'yi basılı tut")
-                        : (BenKonusuyor ? "<color=#50D678>Konuşuyorsun</color>" : "Mikrofon açık  ·  M ile kapat");
+                        : (BenKonusuyor ? "<color=#50D678>Konuşuyorsun</color>" : "Mikrofon açık  ·  T ile kapat");
                     string ortak = !OrtakVar ? "" : OrtakKonusuyor ? "   ·   <color=#FFD54A>Ortağın konuşuyor</color>" : "";
                     return ben + ortak;
                 default: return null;

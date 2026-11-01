@@ -16,14 +16,18 @@ namespace KafaNereye
     public class Bitis : MonoBehaviour
     {
         public static bool Aktif { get; private set; }
+        /// <summary>Sinematiğin başından beri geçen süre (bitiş şarkısı buna göre senkron başlar).</summary>
+        public static float Gecen { get; private set; }
 
         /// <summary>Jenerikteki satırlar (ekip adlarını buraya ekleyebilirsin).</summary>
         public static readonly string[] Jenerik =
         {
             "KAFA NEREYE BİZ ORAYA",
-            "Revize sürüm",
-            "Geliştiren  ·  Varkhun",
-            "Beykent Üniversitesi  ·  Dijital Oyun Tasarımı",
+            "Fikir ve hikâye  ·  Muhammed Aliyev",
+            "Kodlama  ·  Alparslan Akam",
+            "Tasarım  ·  Eren Temiz",
+            "Ses tasarımı  ·  Ali Özer",
+            "VARKHUN  ·  Beykent Üniversitesi  ·  Dijital Oyun Tasarımı",
             "Oynadığınız için teşekkürler!",
         };
 
@@ -31,7 +35,7 @@ namespace KafaNereye
 
         public static int Kademe(int yildiz) => yildiz >= AltinEsigi ? 2 : yildiz >= BirlesmeEsigi ? 1 : 0;
         public static string KademeAdi(int k) => k == 2 ? "ALTIN SON" : k == 1 ? "BİRLEŞME" : "BULUŞMA";
-        static float Sure(int k) => k == 2 ? 26f : k == 1 ? 21f : 18f;
+        static float Sure(int k) => k == 2 ? 28.5f : k == 1 ? 23.5f : 20.5f;
 
         static readonly Vector3 O = new Vector3(900f, -1f, 82f); // sahnenin ortası (masanın üstü)
 
@@ -96,7 +100,8 @@ namespace KafaNereye
                 return;
             }
 
-            Oynat(Mathf.Max(0f, t));
+            Gecen = Mathf.Max(0f, t);
+            Oynat(Gecen);
             ParcaciklariIlerlet();
         }
 
@@ -314,7 +319,7 @@ namespace KafaNereye
             Vector3 kA = O + new Vector3(0f, 4.2f, -11.5f), bA = O + new Vector3(0f, 3.2f, 3f);
             Vector3 kB = O + new Vector3(0f, 2.8f, -7.5f), bB = O + new Vector3(0f, 1.1f, 0f);
             Vector3 kC = O + new Vector3(0.6f, 2.4f, -5.2f), bC = O + new Vector3(0.4f, 1.3f, 0f);
-            float jenerikBasi = sure - 4.5f;
+            float jenerikBasi = sure - 7f; // jenerik satırları 0,8 sn arayla belirir
             float aci = Ara(t, jenerikBasi, sure) * 50f;
             Vector3 kD = O + Quaternion.AngleAxis(aci, Vector3.up) * new Vector3(0f, 3.4f, -8.5f), bD = O + new Vector3(0f, 1.4f, 0f);
             Vector3 kon = Vector3.Lerp(kA, kB, Ara(t, 4.5f, 7f));
@@ -378,9 +383,10 @@ namespace KafaNereye
             SesYonetici.Cal(s);
         }
 
-        static readonly MaterialPropertyBlock blok = new MaterialPropertyBlock();
+        static MaterialPropertyBlock blok; // alanda "new" yapılamaz (Unity bileşen kurulurken izin vermez)
         static void Altinla(Oyuncu o, float u)
         {
+            if (blok == null) blok = new MaterialPropertyBlock();
             Color altin = new Color32(255, 196, 46, 255);
             foreach (var r in o.Rendererlar)
             {
