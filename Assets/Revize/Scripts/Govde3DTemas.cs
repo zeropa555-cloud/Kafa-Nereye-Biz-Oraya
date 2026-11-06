@@ -1,8 +1,10 @@
+// 3D gövdenin çarpışmalarını cam köprü için GovdeKontrol'e iletir.
+// Forwards the 3D body's collisions to GovdeKontrol for the glass bridge.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>3D gövdenin çarpışmalarını GovdeKontrol'e iletir (cam köprü için).</summary>
     [RequireComponent(typeof(CharacterController))]
     public class Govde3DTemas : MonoBehaviour
     {

@@ -1,25 +1,27 @@
+// Oyunun müziğini, bitiş şarkısını ve ses efektlerini çalar; sunucudaki olayları iki oyuncuya da duyurur.
+// Plays the game's music, ending song and sound effects, and broadcasts server events to both players.
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace KafaNereye
 {
-    /// <summary>Oyundaki ses efektleri. Sıra, Sesler klasöründeki dosya adlarıyla aynı.</summary>
+    /// <summary>Oyundaki ses efektleri; sıra Sesler klasöründeki dosya adlarıyla aynı — Order matches the file names in Sesler</summary>
     public enum Ses : byte
     {
         Zipla, Firlat, Tut, CamKirildi, Plaka, HedefVuruldu, KapiAcildi, Dustu, Boyut, Ping, BolumBitti, Tik
     }
 
-    /// <summary>Müzik ve efektleri çalar. Sunucudaki olaylar OyunDurumu.SesRpc ile herkese duyurulur.</summary>
     public class SesYonetici : MonoBehaviour
     {
         public static SesYonetici I { get; private set; }
 
-        public AudioClip[] Kliplar;   // Ses enum sırasıyla
+        public AudioClip[] Kliplar;
         public AudioClip Muzik;
         [Range(0, 1)] public float MuzikSesi = 0.35f;
         [Range(0, 1)] public float EfektSesi = 0.85f;
 
-        // Her efektin kendi ses seviyesi (Ses enum sırasıyla)
+        // Efekt başına ses seviyesi, Ses enum sırasıyla — Per-effect volume, in Ses enum order
         static readonly float[] Seviye = { 0.7f, 0.8f, 0.8f, 1f, 0.9f, 0.9f, 0.9f, 0.8f, 0.5f, 0.8f, 0.9f, 0.45f };
 
         AudioSource muzikKaynak, bitisKaynak;
@@ -27,6 +29,9 @@ namespace KafaNereye
         bool bitisCaldi;
         AudioSource[] havuz;
         int sira;
+        /// <summary>Oyunda bu kadar saniye hiçbir şeye basılmazsa müzik açılır — In play, music fades in after this many idle seconds</summary>
+        public float BostaSure = 7f;
+        float sonGirdi = -100f;
 
         void Awake()
         {
@@ -36,9 +41,9 @@ namespace KafaNereye
             muzikKaynak = gameObject.AddComponent<AudioSource>();
             muzikKaynak.loop = true;
             muzikKaynak.playOnAwake = false;
-            muzikKaynak.volume = 0f; // açılışta sessiz başla, intro bitince yavaşça açılır
+            muzikKaynak.volume = 0f; // Sessiz başla, intro bitince yavaşça açılır — Start muted, fade in after the intro
 
-            // Bitiş şarkısı (Assets/Revize/Resources/Bitis_Muzik.wav): oyun sonu sinematiğinde çalar
+            // Bitiş şarkısı (Resources/Bitis_Muzik.wav): oyun sonu sinematiğinde çalar — Ending song for the finale cinematic
             bitisKaynak = gameObject.AddComponent<AudioSource>();
             bitisKaynak.playOnAwake = false;
             bitisKaynak.loop = false;
@@ -64,17 +69,16 @@ namespace KafaNereye
         void Update()
         {
             var kb = Keyboard.current;
-            // M: müziği kapat/aç (mikrofon T tuşunda)
+            // M: müziği aç/kapat (mikrofon T tuşunda) — M toggles music (mic is on T)
             if (kb != null && kb.mKey.wasPressedThisFrame) muzikKaynak.mute = !muzikKaynak.mute;
 
-            // Bitiş şarkısı: sinematik başlayınca çalar, oyun sonu ekranında da bitene kadar sürer
             var od = OyunDurumu.I;
             bool oyunSonu = od != null && od.IsSpawned && od.Faz == Asama.OyunSonu;
             if (Bitis.Aktif && !bitisCaldi && bitisMuzigi != null)
             {
                 bitisCaldi = true;
                 bitisKaynak.clip = bitisMuzigi;
-                bitisKaynak.time = Mathf.Clamp(Bitis.Gecen, 0f, bitisMuzigi.length - 0.1f); // geç girene de aynı yerden
+                bitisKaynak.time = Mathf.Clamp(Bitis.Gecen, 0f, bitisMuzigi.length - 0.1f); // Geç girene de aynı yerden çalar — Late joiners hear it from the same point
                 bitisKaynak.volume = Mathf.Min(1f, MuzikSesi * 1.8f);
                 bitisKaynak.Play();
             }
@@ -89,27 +93,49 @@ namespace KafaNereye
             }
             bitisKaynak.mute = muzikKaynak.mute;
 
-            // Tanıtım ve bitiş şarkısı sırasında oyunun müziği susar, sonra yavaşça geri gelir
+            // Intro ve bitiş şarkısında oyun müziği susar, ara sahnede konuşurken kısılır — Music mutes for intro/ending, ducks in cutscene dialogue
             bool sus = Intro.Aktif || bitisKaynak.isPlaying;
-            float hedef = sus ? 0f : MuzikSesi;
-            muzikKaynak.volume = Mathf.MoveTowards(muzikKaynak.volume, hedef, Time.unscaledDeltaTime * (sus ? 2f : 0.5f));
+            // Oynarken oyun sesleri (adım, su...) duyulsun: müzik susar, bir süre hiçbir şeye basılmazsa yavaşça açılır.
+            // Menü, lobi ve ara sahnede eskisi gibi çalar. — While playing, game sounds lead: music rests and fades in after idling; menus/lobby/cutscenes unchanged.
+            if (GirdiVar()) sonGirdi = Time.unscaledTime;
+            bool oynuyor = od != null && od.IsSpawned && od.Faz == Asama.Oyun && !AraSahne.Aktif && !od.AraSahnede;
+            bool bosta = Time.unscaledTime - sonGirdi > BostaSure;
+            bool dinlen = oynuyor && !bosta && !sus;
+            float hedef = sus || dinlen ? 0f : AraSahne.Konusuyor ? MuzikSesi * 0.4f : MuzikSesi;
+            float hiz = sus ? 2f : dinlen ? 0.6f : oynuyor ? 0.12f : 0.5f; // Boştayken ~3 sn'de yavaşça gelir — Gentle ~3 s fade-in when idle
+            muzikKaynak.volume = Mathf.MoveTowards(muzikKaynak.volume, hedef, Time.unscaledDeltaTime * hiz);
         }
 
         public static bool MuzikKapali => I != null && I.muzikKaynak.mute;
 
-        /// <summary>Sadece bu bilgisayarda çal.</summary>
+        /// <summary>Bu karede oyuncu bir şeye bastı ya da fareyi oynattı mı? — Did the player press anything or move the mouse this frame?</summary>
+        static bool GirdiVar()
+        {
+            var kb = Keyboard.current;
+            if (kb != null && kb.anyKey.isPressed) return true;
+            var m = Mouse.current;
+            if (m != null && (m.leftButton.isPressed || m.rightButton.isPressed || m.delta.ReadValue().sqrMagnitude > 4f)) return true;
+            var gp = Gamepad.current;
+            if (gp != null && (gp.leftStick.ReadValue().sqrMagnitude > 0.04f || gp.rightStick.ReadValue().sqrMagnitude > 0.04f
+                || gp.buttonSouth.isPressed || gp.buttonEast.isPressed || gp.buttonWest.isPressed || gp.buttonNorth.isPressed
+                || gp.leftTrigger.isPressed || gp.rightTrigger.isPressed || gp.leftShoulder.isPressed || gp.rightShoulder.isPressed)) return true;
+            return false;
+        }
+
+        /// <summary>Sadece bu bilgisayarda çalar — Plays on this machine only</summary>
         public static void Cal(Ses s, float perde = 1f)
         {
-            if (I == null || Intro.Aktif) return; // intro sırasında oyun sesleri çalmasın
+            if (I == null || Intro.Aktif) return;
             int i = (int)s;
             if (I.Kliplar == null || i >= I.Kliplar.Length || I.Kliplar[i] == null) return;
             var k = I.havuz[I.sira];
             I.sira = (I.sira + 1) % I.havuz.Length;
             k.pitch = perde * Random.Range(0.96f, 1.04f);
             k.PlayOneShot(I.Kliplar[i], I.EfektSesi * (i < Seviye.Length ? Seviye[i] : 1f));
+            SesIsareti.SesCaldi(s); // Erişim+: duymayan için yazı — Access+: caption for players who can't hear
         }
 
-        /// <summary>Sunucudan çağrılır: iki oyuncu da duyar.</summary>
+        /// <summary>Sunucudan çağrılır: iki oyuncu da duyar — Call on the server; both players hear it</summary>
         public static void Herkese(Ses s)
         {
             var od = OyunDurumu.I;

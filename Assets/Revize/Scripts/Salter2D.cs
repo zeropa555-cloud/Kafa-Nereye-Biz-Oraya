@@ -1,16 +1,16 @@
+// Sayfadaki basma şalteri: KAFA üstünde durdukça odadaki bağlı kapı yere iner.
+// Pressure switch on the page: while KAFA stands on it, the linked door in the room lowers.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Sayfadaki basma şalteri. KAFA üstünde durdukça odadaki bağlı kapı yere iner (açılır);
-    /// inince kapı yeniden kalkar. BEDEN açık kapıdan geçerse kapı kalıcı açık kalır.
-    /// </summary>
+    /// <summary>İnince kapı kalkar; BEDEN açık kapıdan geçerse kalıcı açık kalır — Door rises again, but stays open once BEDEN passes</summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class Salter2D : MonoBehaviour
     {
         public Bolum Bolum;
-        public Transform Dugme;      // basılınca yere gömülür
+        public Transform Dugme;
         Vector3 dugmeUst;
         BoxCollider2D alan;
         readonly Collider2D[] sonuc = new Collider2D[8];
@@ -21,7 +21,7 @@ namespace KafaNereye
             if (Dugme) dugmeUst = Dugme.localPosition;
         }
 
-        // Tetik olayları duran (uyuyan) gövdede kesilebildiği için her fizik adımında alanı kendimiz yoklarız
+        // Uyuyan gövdede tetik olayları kesilebilir; alanı her fizik adımında kendimiz yoklarız — Triggers can drop on sleeping bodies, so we poll
         void FixedUpdate()
         {
             if (!Sunucu.Mi || Bolum == null) return;

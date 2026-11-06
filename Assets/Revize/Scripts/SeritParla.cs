@@ -1,8 +1,10 @@
+// Odadaki ışıklı şeridi BEDEN kutu taşırken nabız gibi parlatır ("kutuyu buraya getir").
+// Pulses the room's light strip while BEDEN carries a box ("bring the box here").
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>Odadaki ışıklı şerit: BEDEN elinde kutu taşırken nabız gibi parlar ("kutuyu buraya getir").</summary>
     [RequireComponent(typeof(Renderer))]
     public class SeritParla : MonoBehaviour
     {

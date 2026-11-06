@@ -1,10 +1,13 @@
+// Menü butonlarına üstüne gelince büyüme ve parlama, basınca küçülme efekti verir.
+// Gives menu buttons a hover grow/glow and press shrink effect.
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace KafaNereye
 {
-    /// <summary>Butonun üstüne gelince büyür ve parlar, basınca küçülür.</summary>
+    /// <summary>Üstüne gelince büyür ve parlar, basınca küçülür — Grows and glows on hover, shrinks on press</summary>
     public class ButonEfekt : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         public float UzerindeOlcek = 1.05f;

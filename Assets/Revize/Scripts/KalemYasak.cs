@@ -1,11 +1,11 @@
+// Silgi izi bölgesi: içinde kalem tutmaz, böylece bulmaca kalemle kısa yoldan geçilemez.
+// Eraser zone: the pen doesn't stick inside it, so puzzles can't be skipped by drawing.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Silgi izi: bu bölgede kalem tutmaz (KAFA çizemez). Bulmacanın kalemle "kısa yoldan"
-    /// geçilmesini önler; örneğin gölge basamağı gereken duvarın çevresi.
-    /// </summary>
+    /// <summary>Bulmacanın kalemle kısa yoldan geçilmesini önler (ör. gölge basamağı gereken duvar) — Stops pen shortcuts, e.g. around shadow-step walls</summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class KalemYasak : MonoBehaviour
     {

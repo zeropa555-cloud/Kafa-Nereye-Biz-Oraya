@@ -1,14 +1,19 @@
+// 2D'de karakteri yürüdüğü yöne hafifçe döndürür ve adım atarken sallar.
+// Tilts the 2D character toward its walking direction and bobs it while stepping.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>2D'de karakter yürüdüğü yöne hafifçe döner ve adım atarken zıplar gibi sallanır.</summary>
     public class YonCevir : MonoBehaviour
     {
         public float Aci = 35f;
         public float SallanmaYuksekligi = 0.06f;
 
-        float hedefAci;
+        /// <summary>Ters yer çekiminde baş aşağı dönüş (GovdeKontrol yazar) — Upside-down turn under reverse gravity (set by GovdeKontrol)</summary>
+        [System.NonSerialized] public float TersAci;
+
+        float hedefAci, yaw;
         float adimZamani;
         Vector3 sonKonum;
         Vector3 yerelBaslangic;
@@ -26,10 +31,13 @@ namespace KafaNereye
             sonKonum = p;
 
             bool yuruyor = Mathf.Abs(dx) > 0.002f;
-            if (dx > 0.002f) hedefAci = -Aci;       // sağa yürürken yüzü sağa
-            else if (dx < -0.002f) hedefAci = Aci;  // sola yürürken yüzü sola
+            if (dx > 0.002f) hedefAci = -Aci;
+            else if (dx < -0.002f) hedefAci = Aci;
 
-            transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.Euler(0f, hedefAci, 0f), 10f * Time.deltaTime);
+            // Yürüme yönüne dönüş + (varsa) baş aşağı dönüş; ters iken sağ-sol yer değiştirir — Turn toward walking direction + optional upside-down flip; left/right swap while flipped
+            yaw = Mathf.LerpAngle(yaw, hedefAci, 10f * Time.deltaTime);
+            float yy = TersAci > 90f ? -yaw : yaw;
+            transform.localRotation = Quaternion.Euler(0f, 0f, TersAci) * Quaternion.Euler(0f, yy, 0f);
 
             adimZamani = yuruyor ? adimZamani + Time.deltaTime * 14f : 0f;
             float y = yuruyor ? Mathf.Abs(Mathf.Sin(adimZamani)) * SallanmaYuksekligi : 0f;

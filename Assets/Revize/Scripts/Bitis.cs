@@ -1,3 +1,6 @@
+// Bütün bölümler bitince toplam yıldıza göre üç sondan birini oynatan bitiş sinematiğini kurar ve oynatır.
+// Builds and plays the ending cinematic, choosing one of three endings by the total star count.
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -5,21 +8,14 @@ using UnityEngine.UI;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Bütün bölümler bitince oynayan bitiş sahnesi. Toplam yıldıza göre üç son:
-    ///  0–14  Buluşma : KAFA sayfadan çıkar, BEDEN'le buluşur.
-    ///  15–24 Birleşme: buluşurlar ve tek vücut olurlar (konfeti).
-    ///  25–30 Altın son: birleşir, altına döner, taç takar, yıldız yağar.
-    /// Sahne masanın üstünde, odaların arkasında kodla kurulur; gerçek karakterler (seçilen görünümleriyle) oynar.
-    /// İki bilgisayarda aynı anda başlar (sunucu saatiyle); herkes kendi ekranında geçebilir.
-    /// </summary>
+    /// <summary>Üç son (14 bölüm, 42 yıldız): 0–20 Buluşma, 21–34 Birleşme, 35–42 Altın son; sunucu saatiyle iki ekranda aynı anda başlar — Three endings; synced start</summary>
     public class Bitis : MonoBehaviour
     {
         public static bool Aktif { get; private set; }
-        /// <summary>Sinematiğin başından beri geçen süre (bitiş şarkısı buna göre senkron başlar).</summary>
+        /// <summary>Sinematiğin başından beri geçen süre (bitiş şarkısı buna göre senkron) — Time since cinematic start (ending song syncs to it)</summary>
         public static float Gecen { get; private set; }
 
-        /// <summary>Jenerikteki satırlar (ekip adlarını buraya ekleyebilirsin).</summary>
+        /// <summary>Jenerik satırları (ekip adları buraya) — Credits lines (add team names here)</summary>
         public static readonly string[] Jenerik =
         {
             "KAFA NEREYE BİZ ORAYA",
@@ -31,13 +27,16 @@ namespace KafaNereye
             "Oynadığınız için teşekkürler!",
         };
 
-        public const int BirlesmeEsigi = 15, AltinEsigi = 25;
+        // Eşikler bölüm sayısıyla ölçeklenir (10 bölümde 15/25; 14 bölümde 21/35) — Thresholds scale with level count
+        public static int EnCok => Mathf.Max(1, Bolum.Sayi) * 3;
+        public static int BirlesmeEsigi => Mathf.CeilToInt(EnCok * 0.5f);
+        public static int AltinEsigi => Mathf.CeilToInt(EnCok * 25f / 30f);
 
         public static int Kademe(int yildiz) => yildiz >= AltinEsigi ? 2 : yildiz >= BirlesmeEsigi ? 1 : 0;
         public static string KademeAdi(int k) => k == 2 ? "ALTIN SON" : k == 1 ? "BİRLEŞME" : "BULUŞMA";
         static float Sure(int k) => k == 2 ? 28.5f : k == 1 ? 23.5f : 20.5f;
 
-        static readonly Vector3 O = new Vector3(900f, -1f, 82f); // sahnenin ortası (masanın üstü)
+        static readonly Vector3 O = new Vector3(900f, -1f, 82f); // Sahnenin ortası (masanın üstü) — Scene center (on top of the desk)
 
         Font baslikFont, metinFont;
         GameObject tuval, sahne;
@@ -51,9 +50,9 @@ namespace KafaNereye
 
         class Oyuncu
         {
-            public Transform Tasiyici;   // ayaklar burada; yön ve basıklık buna uygulanır
+            public Transform Tasiyici;   // Ayaklar burada; yön ve basıklık buna uygulanır — Feet pivot; rotation and squash apply here
             public GameObject Model;
-            public Vector3 IlkYuz;       // taşıyıcı dönmemişken yüzün baktığı yön
+            public Vector3 IlkYuz;       // Taşıyıcı dönmemişken yüzün baktığı yön — Facing direction when the carrier is unrotated
             public Renderer[] Rendererlar;
         }
         Oyuncu kafa, beden;
@@ -68,7 +67,6 @@ namespace KafaNereye
             TuvalKur();
         }
 
-        // =====================================================================
         void Update()
         {
             var od = OyunDurumu.I;
@@ -93,7 +91,7 @@ namespace KafaNereye
 
             var kb = Keyboard.current;
             var fare = Mouse.current;
-            if (t > 1f && ((kb != null && kb.anyKey.wasPressedThisFrame) || (fare != null && fare.leftButton.wasPressedThisFrame)))
+            if (t > 1f && ((kb != null && kb.anyKey.wasPressedThisFrame) || (fare != null && fare.leftButton.wasPressedThisFrame) || Kumanda.GecBasildi()))
             {
                 atlandi = true;
                 Bitir();
@@ -110,8 +108,10 @@ namespace KafaNereye
             Temizle();
             Aktif = true;
             birlesti = altinOldu = false;
+            calanSatir = -2;
             yildiz = od.BitisYildiz.Value;
             kademe = Kademe(yildiz);
+            Basarim.Son(kademe);
             tuval.SetActive(true);
             SahneKur(od);
             SesYonetici.Cal(Ses.Boyut, 0.8f);
@@ -119,11 +119,16 @@ namespace KafaNereye
 
         void Bitir()
         {
+            bool oynuyordu = Aktif;
             Aktif = false;
+            calanSatir = -2;
+            if (anlatici != null) anlatici.Stop();
             tuval.SetActive(false);
             Temizle();
             var kam = KameraRig.Kamera;
             if (kam != null) kam.rect = new Rect(0f, 0f, 1f, 1f);
+            // Gizli defter parçalarının hepsi bulunduysa gizli son açılır (#39) — If every hidden notebook piece was found, the secret ending opens
+            if (oynuyordu && DefterParcasi.HepsiBulundu) GizliSon.Ac(baslikFont, metinFont);
         }
 
         void Temizle()
@@ -134,15 +139,11 @@ namespace KafaNereye
             kafa = beden = null;
         }
 
-        // =====================================================================
-        // Sahne
-        // =====================================================================
         void SahneKur(OyunDurumu od)
         {
             sahne = new GameObject("BitisSahnesi");
             int d3 = Katman.D3;
 
-            // Arkada dikili duran dev bir defter sayfası (KAFA'nın dünyası)
             var sayfa = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(sayfa.GetComponent<Collider>());
             sayfa.name = "Sayfa";
@@ -161,7 +162,6 @@ namespace KafaNereye
             else sayfaMalz = Gorunum.Malzeme(new Color32(250, 247, 238, 255));
             sayfa.GetComponent<Renderer>().sharedMaterial = sayfaMalz;
 
-            // Sıcak bir sahne ışığı
             var isik = new GameObject("BitisIsigi").AddComponent<Light>();
             isik.transform.SetParent(sahne.transform, false);
             isik.type = LightType.Point;
@@ -196,7 +196,6 @@ namespace KafaNereye
             foreach (var t in m.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Katman.D3;
             Gorunum.Uygula(m, Mathf.Max(0, kod));
 
-            // Ayakları taşıyıcının noktasına oturt
             var rs = m.GetComponentsInChildren<Renderer>(true);
             Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(m.transform.position, Vector3.one);
             foreach (var r in rs) b.Encapsulate(r.bounds);
@@ -231,7 +230,7 @@ namespace KafaNereye
             bakis.y = 0f;
             float aci = bakis.sqrMagnitude > 1e-6f ? Vector3.SignedAngle(o.IlkYuz, bakis, Vector3.up) : 0f;
             o.Tasiyici.SetPositionAndRotation(konum, Quaternion.AngleAxis(aci, Vector3.up));
-            // Basıklık her zaman dünya z'sinde (sayfanın içinde düz çizim gibi)
+            // Basıklık hep dünya z'sinde (sayfada düz çizim gibi) — Squash always on world z (flat like a drawing)
             Vector3 yerelZ = Quaternion.Inverse(o.Tasiyici.rotation) * Vector3.forward;
             Vector3 s = Vector3.one * olcek;
             s.x *= Mathf.Lerp(basiklik, 1f, 1f - Mathf.Abs(yerelZ.x));
@@ -239,9 +238,6 @@ namespace KafaNereye
             o.Tasiyici.localScale = s;
         }
 
-        // =====================================================================
-        // Zaman çizelgesi
-        // =====================================================================
         static float Ara(float t, float a, float b) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - a) / (b - a)));
         static float Zipla(float t, float a, float sure, float boy) => t > a && t < a + sure ? Mathf.Sin((t - a) / sure * Mathf.PI) * boy : 0f;
 
@@ -254,26 +250,24 @@ namespace KafaNereye
             Vector3 kafaYer = O + new Vector3(-1.6f, 0f, 0f), bedenYer = O + new Vector3(1.6f, 0f, 0f);
             Vector3 kameraya = Vector3.back;
 
-            // --- 0-3: KAFA sayfanın üstünde düz bir çizim; 3-5: sayfadan çıkıp öne iner
+            // 0-3: KAFA sayfada düz çizim; 3-5: sayfadan çıkıp öne iner — KAFA flat on page, then steps out
             float cik = Ara(t, 3f, 4.6f);
             Vector3 sayfadaki = O + new Vector3(-3f, 1.2f, 3.92f);
             Vector3 kk = Vector3.Lerp(sayfadaki, kafaYer + Vector3.left * 1.4f, cik) + Vector3.up * Zipla(t, 3f, 1.6f, 1.6f);
-            // 5-7: buluşma noktasına yürür
             kk = Vector3.Lerp(kk, kafaYer, Ara(t, 5f, 7f));
             Vector3 kafaBakis = t < 5f ? kameraya : t < 9f ? Vector3.right : kameraya;
 
-            // --- 4.5-7.5: BEDEN sağdan yürüyerek gelir
+            // 4.5-7.5: BEDEN sağdan yürüyerek gelir — BEDEN walks in from the right
             Vector3 bk = Vector3.Lerp(O + new Vector3(9f, 0f, -1.5f), bedenYer, Ara(t, 4.5f, 7.5f));
             Vector3 bedenBakis = t < 7.5f ? Vector3.left : t < 9f ? Vector3.left : kameraya;
 
-            // --- 7.5-9.5: iki kez sevinçle zıplarlar
             float sevinc = Zipla(t, 7.6f, 0.8f, 0.7f) + Zipla(t, 8.5f, 0.8f, 0.7f);
             if (t > 7.6f && t < 7.7f || t > 8.5f && t < 8.6f) SesCal(Ses.Zipla);
 
             float bedenOlcek = 1f;
             if (kademe >= 1)
             {
-                // --- 10-12.4: KAFA yay çizerek BEDEN'in üstüne atlar ve içine "oturur"
+                // 10-12.4: KAFA yay çizip BEDEN'in üstüne atlar, içine "oturur" — KAFA arcs onto BEDEN and merges
                 float atla = Ara(t, 10f, 12.4f);
                 if (atla > 0f)
                 {
@@ -289,13 +283,13 @@ namespace KafaNereye
                 }
                 float pop = Ara(t, 12.4f, 12.7f) - Ara(t, 12.7f, 13.2f) * 0.6f;
                 bedenOlcek = 1f + 0.35f * pop + 0.1f * Ara(t, 12.4f, 13.2f);
-                if (t > 12.6f && t < 15f) bedenBakis = Quaternion.AngleAxis((t - 12.6f) * 360f, Vector3.up) * kameraya; // tur atar
+                if (t > 12.6f && t < 15f) bedenBakis = Quaternion.AngleAxis((t - 12.6f) * 360f, Vector3.up) * kameraya;
                 else if (t >= 15f) bedenBakis = kameraya;
                 bk = Vector3.Lerp(bk, O, Ara(t, 13f, 14.5f));
             }
             if (kademe == 2)
             {
-                // --- 15.5-17.5: altına döner, taç, yıldız yağmuru
+                // 15.5-17.5: altına döner, taç, yıldız yağmuru — turns gold, crown, star rain
                 float altin = Ara(t, 15.5f, 17.5f);
                 if (beden != null && altin > 0f) Altinla(beden, altin);
                 if (t >= 16.5f && !altinOldu)
@@ -315,11 +309,11 @@ namespace KafaNereye
             }
             if (beden != null) Yerlestir(beden, bk + Vector3.up * (kademe >= 1 && t >= 12.4f ? 0f : sevinc), bedenBakis, 1f, bedenOlcek);
 
-            // --- Kamera: geniş plan → buluşma → yakın → jenerikte yavaş tur
+            // Kamera: geniş plan → buluşma → yakın → jenerikte yavaş tur — Camera: wide → meeting → close → slow orbit in credits
             Vector3 kA = O + new Vector3(0f, 4.2f, -11.5f), bA = O + new Vector3(0f, 3.2f, 3f);
             Vector3 kB = O + new Vector3(0f, 2.8f, -7.5f), bB = O + new Vector3(0f, 1.1f, 0f);
             Vector3 kC = O + new Vector3(0.6f, 2.4f, -5.2f), bC = O + new Vector3(0.4f, 1.3f, 0f);
-            float jenerikBasi = sure - 7f; // jenerik satırları 0,8 sn arayla belirir
+            float jenerikBasi = sure - 7f; // Jenerik satırları 0,8 sn arayla belirir — Credit lines appear 0.8 s apart
             float aci = Ara(t, jenerikBasi, sure) * 50f;
             Vector3 kD = O + Quaternion.AngleAxis(aci, Vector3.up) * new Vector3(0f, 3.4f, -8.5f), bD = O + new Vector3(0f, 1.4f, 0f);
             Vector3 kon = Vector3.Lerp(kA, kB, Ara(t, 4.5f, 7f));
@@ -335,13 +329,13 @@ namespace KafaNereye
             kam.farClipPlane = 900f;
             kam.transform.SetPositionAndRotation(kon, Quaternion.LookRotation(bak - kon));
 
-            // --- Yazılar
             float bant = Ara(t, 0f, 0.6f) * (1f - Ara(t, sure - 0.6f, sure));
             ustBant.sizeDelta = new Vector2(0f, 120f * bant);
             altBant.sizeDelta = new Vector2(0f, 120f * bant);
             karartma.color = new Color(0f, 0f, 0f, (1f - Ara(t, 0f, 0.8f)) * 0.9f + Ara(t, sure - 0.8f, sure) * 0.9f);
             baslik.text = $"SON  ·  {KademeAdi(kademe)}   <color=#FFD54A>{yildiz} / {Bolum.Sayi * 3} yıldız</color>";
             yazi.text = Altyazi(t, jenerikBasi);
+            Erisim.AltyaziUygula(yazi, 34);
             gec.text = "Geçmek için bir tuşa bas";
 
             float j = Ara(t, jenerikBasi, jenerikBasi + 0.8f);
@@ -356,17 +350,48 @@ namespace KafaNereye
             }
         }
 
+        // Anlatıcı satırları Hikaye.Son içinde (İngilizce ses, Türkçe altyazı) — Narrator lines live in Hikaye.Son
+        int SonSatir(float t, float jenerikBasi)
+        {
+            if (t >= jenerikBasi) return kademe == 2 ? 8 : -1;
+            if (t < 3f) return 0;
+            if (t < 5f) return 1;
+            if (t < 7.5f) return 2;
+            if (t < 10f) return 3;
+            if (kademe == 0) return 4;
+            if (t < 12.4f) return 5;
+            if (kademe == 1 || t < 15.5f) return 6;
+            return 7;
+        }
+
         string Altyazi(float t, float jenerikBasi)
         {
-            if (t >= jenerikBasi) return SonrakiHedef();
-            if (t < 3f) return "Son sayfa da bitti. Ama hikâye burada bitmiyor...";
-            if (t < 5f) return "KAFA, sayfadan çıkıp gerçek dünyaya adım atıyor!";
-            if (t < 7.5f) return "Ve sonunda BEDEN'le buluşuyor.";
-            if (t < 10f) return "Kafa nereye, beden oraya. Hep birlikte!";
-            if (kademe == 0) return "Birlikte başardınız!";
-            if (t < 12.4f) return "Peki ya bir daha hiç ayrılmasalar?";
-            if (kademe == 1 || t < 15.5f) return "Artık tek vücut oldular!";
-            return "Mükemmel! Bütün yıldızlar sizin.";
+            int i = SonSatir(t, jenerikBasi);
+            SesliSatir(i, t, jenerikBasi);
+            if (i < 0 || i >= Hikaye.Son.Length) return Dil.T(SonrakiHedef());
+            return Erisim.Altyazi(Hikaye.Son[i]);
+        }
+
+        int calanSatir = -2;
+        AudioSource anlatici;
+
+        void SesliSatir(int i, float t, float jenerikBasi)
+        {
+            if (i == calanSatir) return;
+            calanSatir = i;
+            if (anlatici == null)
+            {
+                anlatici = gameObject.AddComponent<AudioSource>();
+                anlatici.playOnAwake = false;
+                anlatici.spatialBlend = 0f;
+            }
+            if (i < 0 || i >= Hikaye.Son.Length) return;
+            var klip = Hikaye.Klip(Hikaye.Son[i].Id);
+            if (klip == null) return;
+            anlatici.Stop();
+            anlatici.clip = klip;
+            anlatici.volume = Mathf.Lerp(0.55f, 1f, Ayarlar.Efekt);
+            anlatici.Play();
         }
 
         string SonrakiHedef()
@@ -383,7 +408,7 @@ namespace KafaNereye
             SesYonetici.Cal(s);
         }
 
-        static MaterialPropertyBlock blok; // alanda "new" yapılamaz (Unity bileşen kurulurken izin vermez)
+        static MaterialPropertyBlock blok; // Alanda "new" yapılamaz (Unity bileşen kurarken izin vermez) — Can't "new" in a field initializer (Unity forbids it)
         static void Altinla(Oyuncu o, float u)
         {
             if (blok == null) blok = new MaterialPropertyBlock();
@@ -405,9 +430,6 @@ namespace KafaNereye
             }
         }
 
-        // =====================================================================
-        // Konfeti / yıldız yağmuru (basit küpler, kendi fiziğimizle)
-        // =====================================================================
         static readonly Color32[] KonfetiRenk =
         {
             new Color32(255, 138, 61, 255), new Color32(106, 162, 255, 255), new Color32(255, 213, 74, 255),
@@ -451,16 +473,13 @@ namespace KafaNereye
                     continue;
                 }
                 p.Hiz += Vector3.down * 9f * dt;
-                p.Hiz *= 1f - 1.6f * dt; // hava direnci: süzülerek düşsün
+                p.Hiz *= 1f - 1.6f * dt; // Hava direnci: süzülerek düşsün — Air drag so it floats down
                 p.T.position += p.Hiz * dt;
                 p.T.Rotate(p.Donus * dt, Space.Self);
                 parcaciklar[i] = p;
             }
         }
 
-        // =====================================================================
-        // Arayüz
-        // =====================================================================
         void TuvalKur()
         {
             tuval = new GameObject("Bitis_Canvas");
@@ -494,6 +513,7 @@ namespace KafaNereye
             yazi = Ogeler<Text>(altBant, "Yazi");
             yazi.font = metinFont; yazi.fontSize = 34; yazi.alignment = TextAnchor.MiddleCenter; yazi.color = Color.white;
             Yer(yazi.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -62), new Vector2(1600, 70));
+            DilCevirici.Atla(yazi); // Altyazı kendi dilinde yazılır, çevrilmez — Subtitle is already localized, skip translation
 
             gec = Ogeler<Text>(altBant, "Gec");
             gec.font = baslikFont; gec.fontSize = 20; gec.alignment = TextAnchor.MiddleRight; gec.color = new Color(1, 1, 1, 0.55f);

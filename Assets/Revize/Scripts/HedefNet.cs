@@ -1,9 +1,11 @@
+// Fırlatılan kutu hedefe isabet edince bölümün kilidini açar.
+// Unlocks the level when a thrown box hits the target.
+
 using Unity.Netcode;
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>Fırlatılan kutu isabet edince bölümün kilidini açar.</summary>
     public class HedefNet : MonoBehaviour
     {
         public Bolum Bolum;

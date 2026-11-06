@@ -1,0 +1,473 @@
+KAFA NEREYE BİZ ORAYA · SESLENDİRME KAYIT METNİ
+====================================================
+
+Oyundaki bütün sesli satırlar burada. Ses İngilizce, ekrandaki altyazı Türkçe.
+Şu an oyunda yapay zekâ ile üretilmiş geçici sesler çalıyor:
+  Assets/Revize/Resources/Hikaye/Gecici/
+Kendi kaydınızı aşağıdaki klasöre AYNI DOSYA ADIYLA koyun (.wav, .ogg ya da .mp3):
+  Assets/Revize/Resources/Hikaye/Kayit/      ör. hikaye_01_1.wav
+Oyun önce Kayit klasörüne bakar; dosya varsa onu, yoksa geçici sesi çalar.
+Satırın ekranda kalma süresi kaydın uzunluğuna göre kendiliğinden ayarlanır.
+
+Kayıt ipuçları: sessiz bir oda, mikrofona 15-20 cm mesafe, her satırın başında ve
+sonunda yarım saniye sessizlik, mono 44.1 kHz. KAFA ve BEDEN için ekipten iki farklı
+kişi okursa karakterler birbirinden net ayrılır. 'İkisi birden' satırını iki kişi aynı
+anda söylesin.
+
+Geçici sesler: KAFA = en_US-kristin, BEDEN = en_US-joe, ANLATICI = en_US-ryan (Piper TTS).
+
+1) HİKÂYE MODU · KAFA ile BEDEN'in konuşmaları
+----------------------------------------------------
+
+[ÇALIŞMA MASASI] · Bölüm 1'den önce
+  hikaye_01_1  ·  KAFA  ·  (şaşkın, heyecanlı)
+      EN: Hey! Is anyone out there? There's light coming from outside the page!
+      TR: Hey! Orada kimse var mı? Sayfanın dışından ışık geliyor!
+  hikaye_01_2  ·  BEDEN  ·  (sakin, sıcak)
+      EN: I'm here. I'm Beden. I'm standing on the desk, and you're inside the notebook.
+      TR: Buradayım. Ben Beden. Masanın üstündeyim, sen de defterin içindesin.
+  hikaye_01_3  ·  KAFA  ·  (hevesli, biraz hüzünlü)
+      EN: And I'm Kafa! I've always wanted to escape this page, but the lines won't let me go.
+      TR: Ben de Kafa! Hep bu sayfadan kaçmak istedim ama çizgiler beni bırakmıyor.
+  hikaye_01_4  ·  BEDEN  ·  (düşünceli)
+      EN: The lamp is on. If I put a box in the light, will its shadow fall onto your page?
+      TR: Lamba yanıyor. Işığa bir kutu koyarsam gölgesi senin sayfana düşer mi?
+  hikaye_01_5  ·  KAFA  ·  (sevinçli)
+      EN: It will! Your shadows become my roads. You build, I walk.
+      TR: Düşer! Senin gölgelerin benim yolum olur. Sen kur, ben yürürüm.
+  hikaye_01_6  ·  BEDEN  ·  (gülümseyerek)
+      EN: Deal. Where Kafa goes...
+      TR: Anlaştık. Kafa nereye...
+  hikaye_01_7  ·  KAFA + BEDEN (ikisi birden)  ·  (ikisi birden, coşkulu)
+      EN: ...we follow!
+      TR: ...biz oraya!
+
+[MUTFAK] · Bölüm 5'den önce
+  hikaye_05_1  ·  KAFA  ·  (korkmuş)
+      EN: Whoa, what's happening? Everything is shaking!
+      TR: Ne oluyor? Her şey sallanıyor!
+  hikaye_05_2  ·  BEDEN  ·  (sakinleştirici)
+      EN: Someone carried the notebook into the kitchen. We're on the counter now.
+      TR: Biri defteri mutfağa taşıdı. Şimdi tezgâhın üstündeyiz.
+  hikaye_05_3  ·  KAFA  ·  (şaşkın, neşeli)
+      EN: My page smells like cinnamon. There's flour everywhere!
+      TR: Sayfama tarçın kokusu sinmiş. Her yer un içinde!
+  hikaye_05_4  ·  BEDEN  ·  (uyarıcı)
+      EN: Everything here is huge. Plates, glasses, spoons. Watch your step.
+      TR: Burada her şey kocaman: tabaklar, bardaklar, kaşıklar. Adımına dikkat et.
+  hikaye_05_5  ·  KAFA  ·  (meraklı)
+      EN: Something shiny is reflecting the light. Maybe you can turn it toward me.
+      TR: Parlak bir şey ışığı yansıtıyor. Belki onu bana doğru çevirebilirsin.
+  hikaye_05_6  ·  BEDEN  ·  (kendinden emin)
+      EN: I'll handle the light. You just tell me the way.
+      TR: Işığı ben hallederim. Sen bana yolu söyle, yeter.
+
+[ÇOCUK ODASI] · Bölüm 8'den önce
+  hikaye_08_1  ·  KAFA  ·  (şaşkın)
+      EN: Hey! Someone colored my page! It's all squares and colors!
+      TR: Aaa! Biri sayfamı boyamış! Her yer kare kare, rengârenk!
+  hikaye_08_2  ·  BEDEN  ·  (gülerek)
+      EN: The little one found the notebook. We're in the kids' room now.
+      TR: Küçük kardeş defteri bulmuş. Artık çocuk odasındayız.
+  hikaye_08_3  ·  KAFA  ·  (düşünceli)
+      EN: The crayons hid some paths. I can see your glass, and you can see my platforms.
+      TR: Boyalar bazı yolları gizledi. Senin camlarını ben görüyorum, benim platformlarımı da sen.
+  hikaye_08_4  ·  BEDEN  ·  (kararlı)
+      EN: Then we both walk blind. Let's take turns talking.
+      TR: O zaman ikimiz de kör yürüyeceğiz. Sırayla konuşalım.
+  hikaye_08_5  ·  KAFA  ·  (tedirgin)
+      EN: There's a clock ticking in this room. Every tick makes my page tremble.
+      TR: Bu odada bir saat tıkırdıyor. Her tıkta sayfam titriyor.
+  hikaye_08_6  ·  BEDEN  ·  (güven veren)
+      EN: We'll figure out the clock too. As long as we listen to each other.
+      TR: Saati de çözeriz. Yeter ki birbirimizi dinleyelim.
+
+[BAHÇE] · Bölüm 11'den önce
+  hikaye_11_1  ·  KAFA  ·  (üşümüş)
+      EN: Brr! It's getting cold. They left the notebook in the garden!
+      TR: Brr! Hava soğudu. Defteri bahçede unutmuşlar!
+  hikaye_11_2  ·  BEDEN  ·  (endişeli)
+      EN: The sun is setting. Soon your page will go dark.
+      TR: Güneş batıyor. Birazdan senin sayfan da kararacak.
+  hikaye_11_3  ·  KAFA  ·  (cesur görünmeye çalışan)
+      EN: I'm not afraid of the dark... I think. But someone is sleeping in the corner of my page.
+      TR: Karanlıktan korkmam... Galiba. Ama sayfamın köşesinde biri uyuyor.
+  hikaye_11_4  ·  BEDEN  ·  (alçak sesle)
+      EN: That's an old scribble. The kid forgot to erase it.
+      TR: O, eski bir karalama. Çocuk onu silmeyi unutmuş.
+  hikaye_11_5  ·  KAFA  ·  (fısıltıyla)
+      EN: If it wakes up, it'll catch me. Let's whisper from now on, okay?
+      TR: Uyanırsa beni yakalar. Bundan sonra fısıldaşalım, tamam mı?
+  hikaye_11_6  ·  BEDEN  ·  (fısıltıyla)
+      EN: Okay. I'll hold the flashlight. You stay close.
+      TR: Tamam. Feneri ben tutarım. Sen bana yakın dur.
+
+[SON SAYFA] · Bölüm 19'dan önce (dosya adları değişmedi: hikaye_14_*)
+  hikaye_14_1  ·  KAFA  ·  (heyecanlı)
+      EN: We're back on the desk! This is the last page. My page.
+      TR: Masaya geri döndük! İşte son sayfa, benim sayfam.
+  hikaye_14_2  ·  BEDEN  ·  (merakla)
+      EN: Is there a way out of here? I've never seen one.
+      TR: Buradan bir çıkış var mı? Ben hiç görmedim.
+  hikaye_14_3  ·  KAFA  ·  (yumuşak, içten)
+      EN: The way was always here. I just couldn't see it alone.
+      TR: Yol hep buradaydı. Sadece tek başıma göremiyordum.
+  hikaye_14_4  ·  BEDEN  ·  (kendinden emin)
+      EN: Everything we've learned is here. Shadows, glass, switches.
+      TR: Öğrendiğimiz her şey burada: gölgeler, camlar, şalterler.
+  hikaye_14_5  ·  KAFA  ·  (kararlı)
+      EN: This time I'm leaving the page. Into the real world, right next to you.
+      TR: Bu kez sayfadan çıkacağım. Gerçek dünyaya, senin yanına.
+  hikaye_14_6  ·  BEDEN  ·  (gülümseyerek)
+      EN: Then let's go. Where Kafa goes...
+      TR: O zaman hadi. Kafa nereye...
+  hikaye_14_7  ·  KAFA + BEDEN (ikisi birden)  ·  (ikisi birden, coşkulu)
+      EN: ...we follow!
+      TR: ...biz oraya!
+
+
+2) BÖLÜM ANLATIMLARI · ANLATICI
+----------------------------------------------------
+
+Bölüm 1
+  ders_01_1
+      EN: This is Beden's room: the top of a giant desk.
+      TR: Burası BEDEN'in odası: dev bir masanın üstü.
+  ders_01_2
+      EN: Boxes in the lamp's light cast shadows onto the page.
+      TR: Lambanın ışığındaki kutular sayfaya gölge düşürür.
+  ders_01_3
+      EN: This is Kafa's page. Climb the red wall with shadow steps.
+      TR: Burası KAFA'nın sayfası. Kırmızı duvarı gölge basamaklarıyla aşın.
+  ders_01_4
+      EN: Draw a bridge over the gap with the pen. The switch opens the door in the room.
+      TR: Boşluğa kalemle köprü çizin. Şalter, odadaki kapıyı açar.
+
+Bölüm 2
+  ders_02_1
+      EN: The glass bridge: step on a fake pane and you fall.
+      TR: Cam köprü: sahte camlara basan aşağı düşer.
+  ders_02_2
+      EN: Only Kafa can see the fake panes, so Kafa calls out the path.
+      TR: Sahte camları yalnızca KAFA görür; yolu o tarif eder.
+  ders_02_3
+      EN: There's no bridge on the page. Kafa rides a box's shadow to the other side.
+      TR: Sayfada köprü yok. KAFA, kutunun gölgesine binerek karşıya geçer.
+  ders_02_4
+      EN: Both of you, reach your own exit.
+      TR: İkiniz de kendi çıkışınıza ulaşın.
+
+Bölüm 3
+  ders_03_1
+      EN: Throw the box at the target across the room, and the wall on the page comes down.
+      TR: Kutuyu karşıdaki hedefe fırlatın: sayfadaki duvar kalkar.
+  ders_03_2
+      EN: The longer you hold E, the stronger the throw.
+      TR: E tuşunu ne kadar uzun basılı tutarsanız atış o kadar güçlü olur.
+  ders_03_3
+      EN: Only Beden can see the hidden platforms over the gap.
+      TR: Boşluktaki gizli platformları yalnızca BEDEN görür.
+  ders_03_4
+      EN: Both of you, reach your own exit.
+      TR: İkiniz de kendi çıkışınıza ulaşın.
+
+Bölüm 4
+  ders_04_1
+      EN: Boxes don't just sit on the floor. Press F to lock them in midair.
+      TR: Kutular yalnızca yerde durmaz: F tuşuyla havada da sabitlenir.
+  ders_04_2
+      EN: A box in the air casts a shadow that floats on the page too.
+      TR: Havadaki kutunun gölgesi de sayfada havada durur.
+  ders_04_3
+      EN: You can't jump up the cliff. Build a staircase out of shadows.
+      TR: Kayalığa zıplayarak çıkılmaz. Gölgelerle merdiven kurun.
+  ders_04_4
+      EN: The exit is at the very top.
+      TR: Çıkış kapısı en tepede.
+
+Bölüm 5
+  ders_05_1
+      EN: Kafa opens the door, and Beden puts the box on the plate.
+      TR: Kapıyı KAFA açar, plakaya kutuyu BEDEN koyar.
+  ders_05_2
+      EN: The yellow plate lifts the red wall on the page.
+      TR: Sarı plaka, sayfadaki kırmızı duvarı kaldırır.
+  ders_05_3
+      EN: First you get your partner across, then they get you across.
+      TR: Önce sen onu geçir, sonra o seni geçirsin.
+  ders_05_4
+      EN: Draw a bridge over the gap behind the wall.
+      TR: Duvarın ardındaki boşluğa kalemle köprü çizin.
+
+Bölüm 6
+  ders_06_1
+      EN: The flashlight's beam hits the mirror and bounces onto the wall.
+      TR: Fenerin ışığı aynaya çarpar, yansıyıp duvara düşer.
+  ders_06_2
+      EN: Beden clicks the left or right side of the mirror to turn the beam.
+      TR: BEDEN, aynanın sağına ya da soluna tıklayarak ışığı çevirir.
+  ders_06_3
+      EN: The pen doesn't work here. Wherever the light lands becomes Kafa's bridge.
+      TR: Sayfada kalem tutmaz: ışığın düştüğü yer KAFA'nın köprüsü olur.
+  ders_06_4
+      EN: Hit the switch on the other side to open Beden's door.
+      TR: Karşıdaki şaltere basın, BEDEN'in kapısı açılsın.
+
+Bölüm 7
+  ders_07_1
+      EN: A long room, two boxes, and light from end to end.
+      TR: Uzun bir oda, iki kutu ve boydan boya ışık.
+  ders_07_2
+      EN: You can draw bridges near the edges. Use your ink wisely.
+      TR: Kenarlara kalemle köprü çizilebilir. Mürekkebi idareli kullanın.
+  ders_07_3
+      EN: The pen doesn't work in the middle. Jump across the shadows.
+      TR: Ortada kalem tutmaz. Gölgelerden atlayarak geçin.
+  ders_07_4
+      EN: Whoever makes it across wins. Whoever falls starts over.
+      TR: Karşıya geçen kazanır, düşen baştan başlar.
+
+Bölüm 8
+  ders_08_1
+      EN: The glass bridge again. Kafa sees the fake panes.
+      TR: Yine cam köprü. Sahte camları KAFA görür.
+  ders_08_2
+      EN: There are hidden platforms on the page. Beden sees those.
+      TR: Sayfada gizli platformlar var. Onları da BEDEN görür.
+  ders_08_3
+      EN: You're both walking blind. Take turns guiding each other.
+      TR: İkiniz de kör yürüyorsunuz. Sırayla yol tarif edin.
+  ders_08_4
+      EN: Don't rush. Wait for each other.
+      TR: Acele etmeyin, birbirinizi bekleyin.
+
+Bölüm 9
+  ders_09_1
+      EN: Once again, Kafa opens Beden's door.
+      TR: BEDEN'in kapısını yine KAFA açar.
+  ders_09_2
+      EN: This time the target is up high. Aim upward.
+      TR: Hedef bu kez çok yüksekte. Yukarı nişan alın.
+  ders_09_3
+      EN: Kafa must stay on the switch until Beden is through.
+      TR: KAFA, BEDEN geçene kadar şalterden inmemeli.
+  ders_09_4
+      EN: Once the wall is down, draw a bridge over the gap.
+      TR: Duvar kalkınca boşluğa kalemle köprü çizin.
+
+Bölüm 10
+  ders_10_1
+      EN: The clock in the room freezes time on the page. But only for four seconds.
+      TR: Odadaki saat, sayfadaki zamanı durdurur. Ama yalnızca 4 saniyeliğine.
+  ders_10_2
+      EN: The erasers dart back and forth in the blink of an eye. Touch one, and you start over.
+      TR: Silgiler göz açıp kapayıncaya kadar gidip gelir. Silgiye değen başa döner.
+  ders_10_3
+      EN: The platforms rise and fall. When they're at the top, say: now!
+      TR: Platformlar inip çıkar. Tepedeyken "şimdi!" deyin.
+  ders_10_4
+      EN: When the minute hand is on the yellow line, the platforms are at the top too.
+      TR: Yelkovan sarı çizgideyken platformlar da tepededir.
+
+Bölüm 11
+  ders_11_1
+      EN: The red box is a magnet. Bring it close to the iron strip on the wall.
+      TR: Kırmızı kutu bir mıknatıs. Onu duvardaki demir şeride yaklaştırın.
+  ders_11_2
+      EN: The iron platforms on the page slide along with the magnet.
+      TR: Sayfadaki demir platformlar mıknatısın peşinden kayar.
+  ders_11_3
+      EN: A bookshelf blocks the way. Pull the magnet away, and the platform stays put.
+      TR: Kitaplık yolu kesiyor: mıknatısı uzaklaştırınca platform yerinde kalır.
+  ders_11_4
+      EN: Jump from the first platform to the second, then up to the high cliff.
+      TR: Birinci platformdan ikinciye, oradan da yüksek kayalığa zıplayın.
+
+Bölüm 12
+  ders_12_1
+      EN: The page has gone dark. Kafa can't see a thing.
+      TR: Sayfanın ışığı söndü. KAFA artık hiçbir şey göremiyor.
+  ders_12_2
+      EN: Wherever Beden's flashlight points, that part of the page lights up.
+      TR: BEDEN'in feneri nereye bakarsa sayfanın orası aydınlanır.
+  ders_12_3
+      EN: Cabinets block the light. Beden has to move around.
+      TR: Dolaplar ışığı keser. BEDEN yer değiştirmeli.
+  ders_12_4
+      EN: Erasers hide in the dark. Don't jump without light!
+      TR: Silgiler karanlıkta saklanır. Işık olmadan atlamayın!
+
+Bölüm 13
+  ders_13_1
+      EN: Shhh! A guard is sleeping on the page.
+      TR: Şşşt! Sayfada bir bekçi uyuyor.
+  ders_13_2
+      EN: If the noise meter fills up, the guard wakes, and Kafa starts over.
+      TR: Gürültü ölçeği dolarsa bekçi uyanır, KAFA başa döner.
+  ders_13_3
+      EN: Jumping over the wall makes noise. Walk around it instead.
+      TR: Duvarın üstünden zıplamak gürültü yapar. Etrafından dolaşın.
+  ders_13_4
+      EN: Whisper. Drawing a bridge with the pen is silent.
+      TR: Fısıldaşın. Boşluğa kalemle köprü çizmek sessizdir.
+
+Bölüm 14
+  ders_14_1
+      EN: The last page. Everything you've learned is here.
+      TR: Son sayfa. Öğrendiğiniz her şey burada.
+  ders_14_2
+      EN: Shadow steps, a switch, and a red wall...
+      TR: Gölge basamakları, şalter ve kırmızı duvar...
+  ders_14_3
+      EN: Behind the door, there's a box and a yellow plate.
+      TR: Kapının ardında bir kutu ve sarı bir plaka var.
+  ders_14_4
+      EN: Cross the hidden platforms and get out together!
+      TR: Gizli platformlardan geçip birlikte çıkın!
+
+
+3) OYUN SONU · ANLATICI
+----------------------------------------------------
+
+  son_1  ·  en fazla 3.0 sn
+      EN: The last page is done. But the story doesn't end here...
+      TR: Son sayfa da bitti. Ama hikâye burada bitmiyor...
+  son_2  ·  en fazla 2.0 sn
+      EN: Kafa steps into the real world!
+      TR: Kafa sayfadan çıkıp gerçek dünyaya adım atıyor!
+  son_3  ·  en fazla 2.5 sn
+      EN: And finally, meets Beden.
+      TR: Ve sonunda Beden'le buluşuyor.
+  son_4  ·  en fazla 2.5 sn
+      EN: Where Kafa goes, we follow. Together!
+      TR: Kafa nereye, biz oraya. Hep birlikte!
+  son_5  ·  en fazla 3.0 sn
+      EN: You did it, together!
+      TR: Birlikte başardınız!
+  son_6  ·  en fazla 2.4 sn
+      EN: But what if they never had to part again?
+      TR: Peki ya bir daha hiç ayrılmasalar?
+  son_7  ·  en fazla 3.1 sn
+      EN: Now they are one!
+      TR: Artık tek vücut oldular!
+  son_8  ·  en fazla 3.0 sn
+      EN: Perfect! Every star is yours.
+      TR: Mükemmel! Bütün yıldızlar sizin.
+  son_9  ·  en fazla 3.0 sn
+      EN: You've seen every ending. Well done!
+      TR: Bütün sonları gördün. Tebrikler!
+
+
+4) GÜNÜN BULMACASI · ANLATICI (bölüm başında günün kuralını okur)
+----------------------------------------------------
+
+  gunluk_1
+      EN: Today's rule: no voice chat. Talk only with pings and quick messages.
+      TR: Bugünün kuralı: Sesli sohbet kapalı. Sadece işaretlerle ve hızlı mesajlarla anlaşın.
+  gunluk_2
+      EN: Today's rule: no pings and no quick messages. Just talk to each other.
+      TR: Bugünün kuralı: İşaret ve hızlı mesaj yok. Sadece konuşarak anlaşın.
+  gunluk_3
+      EN: Today's rule: one breath. If either of you falls, the level starts over.
+      TR: Bugünün kuralı: Tek nefes. Biriniz düşerse bölüm baştan başlar.
+  gunluk_4
+      EN: Today's rule: beat the clock. The target time is much shorter.
+      TR: Bugünün kuralı: Zamana karşı. Hedef süre çok daha kısa.
+  gunluk_5
+      EN: Today's rule: fast feet. You both move faster than usual.
+      TR: Bugünün kuralı: Hızlı adımlar. İkiniz de her zamankinden hızlı yürüyorsunuz.
+
+
+4) YENİ: BANYO DÜNYASI (Bölüm 14-18) · henüz kaydı yok, şimdilik sadece altyazı çıkar
+----------------------------------------------------
+Not: Banyo sonradan eklendiği için Son Sayfa artık 19. bölüm; onun dosyaları eski adıyla (hikaye_14_*, ders_14_*) kaldı.
+
+[BANYO] · Bölüm 14'ten önce
+  hikaye_banyo_1  ·  KAFA  ·  (şaşkın)
+      EN: What's this? My page got wet! My edges are all wavy!
+      TR: Bu ne? Sayfam ıslandı! Kenarlarım dalgalanıyor!
+  hikaye_banyo_2  ·  BEDEN  ·  (sakin)
+      EN: They left the notebook in the bathroom. We're on the edge of the tub.
+      TR: Defteri banyoya bırakmışlar. Küvetin kenarındayız.
+  hikaye_banyo_3  ·  KAFA  ·  (endişeli)
+      EN: Water melts the ink. Some of my walls are running away!
+      TR: Su mürekkebi eritiyor. Bazı duvarlarım akıp gidiyor!
+  hikaye_banyo_4  ·  BEDEN  ·  (meraklı)
+      EN: There's a faucet here. If I turn it on, the water rises on your page.
+      TR: Burada bir musluk var. Açarsam senin sayfanda su yükselir.
+  hikaye_banyo_5  ·  KAFA  ·  (ciddi, biraz korkmuş)
+      EN: But careful: I'm made of ink, if I fall in I'll wash away. Stop when I say stop!
+      TR: Ama dikkat et: ben mürekkebim, suya düşersem dağılırım. "Dur" dediğimde dur!
+  hikaye_banyo_6  ·  BEDEN  ·  (güven veren)
+      EN: Promise. You tell me, I'll handle the faucet.
+      TR: Söz. Sen bana söyle, ben musluğu ayarlarım.
+
+Bölüm 14 · Musluk
+  ders_15_1
+      EN: We're in the bathroom. BEDEN turns the faucet at the end of the tub on and off.
+      TR: Banyodayız. BEDEN, küvetin başındaki musluğu açıp kapatır.
+  ders_15_2
+      EN: When the faucet is on, water rises on the page, and the paper boats with it.
+      TR: Musluk açılınca sayfada su yükselir, kâğıt gemiler de onunla.
+  ders_15_3
+      EN: Jump when the boat is level with the shelf. KAFA shouts "STOP!".
+      TR: Raf gemi hizasına gelince atlayın. KAFA "DUR!" desin.
+  ders_15_4
+      EN: KAFA is made of ink: under water, KAFA goes back to the start.
+      TR: KAFA mürekkepten: suyun altında kalırsa başa döner.
+
+Bölüm 15 · Mürekkep Duvar
+  ders_16_1
+      EN: These walls are ink: they melt when the water touches them.
+      TR: Bu duvarlar mürekkepten: su değince erirler.
+  ders_16_2
+      EN: The faucet raises the water; the plug at the other end of the tub drains it.
+      TR: Musluk suyu yükseltir, küvetin öbür ucundaki tıpa boşaltır.
+  ders_16_3
+      EN: KAFA waits on the tower. The water can't get up there.
+      TR: KAFA kulede beklesin. Su oraya çıkamaz.
+  ders_16_4
+      EN: When the water drops, step on the switch: BEDEN's door opens.
+      TR: Su inince şaltere basın: BEDEN'in kapısı açılır.
+
+Bölüm 16 · Taşkın
+  ders_17_1
+      EN: The last bathroom level: boats, a melting wall and the plug together.
+      TR: Son banyo bölümü: gemiler, eriyen duvar ve tıpa bir arada.
+  ders_17_2
+      EN: Put the box on the yellow plate: the red wall on the page lifts.
+      TR: Kutuyu sarı plakaya koyun: sayfadaki kırmızı duvar kalkar.
+  ders_17_3
+      EN: The island in the middle sinks as the water rises. Don't keep KAFA there too long!
+      TR: Ortadaki adacık su yükselince batar. KAFA'yı orada fazla bekletmeyin!
+  ders_17_4
+      EN: Ride the last boat up to the cliff and jump to the door.
+      TR: Son gemiyle uçurumun hizasına çıkıp kapıya atlayın.
+
+Bölüm 17 · Büyüteç
+  ders_18_1
+      EN: There's a magnifier in front of the bathroom mirror.
+      TR: Banyo aynasının önünde bir büyüteç var.
+  ders_18_2
+      EN: You can't stand on the tiny platforms. The magnifier makes them grow.
+      TR: Minik platformların üstünde durulmaz. Büyüteç onları büyütür.
+  ders_18_3
+      EN: Bring the magnifier to the mirror: a lens appears on the page.
+      TR: Büyüteci aynaya yaklaştırın: mercek sayfada belirir.
+  ders_18_4
+      EN: When the magnifier moves away the platforms shrink. Go slow!
+      TR: Büyüteç uzaklaşınca platformlar küçülür. Yavaş olun!
+
+Bölüm 18 · Minik Yazı
+  ders_19_1
+      EN: There are two paths: one leads to a fake door.
+      TR: İki yol var: biri sahte bir kapıya çıkıyor.
+  ders_19_2
+      EN: A tiny note tells the right path; you can't read it with the naked eye.
+      TR: Doğru yolu minik yazı söylüyor; çıplak gözle okunmaz.
+  ders_19_3
+      EN: Hold it while looking up and the lens moves up too.
+      TR: Yukarı bakarak tutarsanız mercek de yukarı çıkar.
+  ders_19_4
+      EN: The switch in front of the real door opens BEDEN's door.
+      TR: Doğru kapının önündeki şalter BEDEN'in kapısını açar.

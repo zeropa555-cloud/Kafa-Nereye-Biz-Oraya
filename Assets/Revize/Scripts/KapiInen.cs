@@ -1,8 +1,10 @@
+// Odadaki kapıyı şalter basılıyken ya da kalıcı açıkken yavaşça yere gömer.
+// Slowly sinks the room door into the floor while the switch is held or latched open.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>Odadaki kapı: şalter basılıyken (ya da kalıcı açıkken) yavaşça yere gömülür.</summary>
     public class KapiInen : MonoBehaviour
     {
         public Bolum Bolum;
@@ -11,6 +13,13 @@ namespace KafaNereye
         Vector3 ust;
 
         void Awake() { ust = transform.position; }
+
+        /// <summary>Atölye: kapıyı yeni yerine taşı (kapalı hâli) — Workshop: move the door to a new closed position</summary>
+        public void Ayarla(Vector3 kapaliKonum)
+        {
+            ust = kapaliKonum;
+            transform.position = kapaliKonum;
+        }
 
         void Update()
         {

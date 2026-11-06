@@ -1,18 +1,15 @@
+// Ana menüde bağlanmadan önce arka planda 2D defterde koşup 3D odada dolaşan kendi kendine oynanışı gösterir.
+// Plays a self-running background demo in the main menu, running on the 2D notebook then walking the 3D room, until a connection starts.
+
 using Unity.Netcode;
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Ana menüde (henüz bağlanmamışken) arka planda kendi kendine oynanış.
-    /// Sırayla iki sahne gösterir: önce 2D defter dünyasında koşup zıplar,
-    /// sonra 3D odaya geçip içinde dolaşır (oyunun ana fikri: 2D ↔ 3D).
-    /// Bağlantı kurulunca her şeyi eski haline koyar ve devre dışı kalır.
-    /// </summary>
     public class MenuDemo : MonoBehaviour
     {
         public static bool Uc3D { get; private set; }
-        /// <summary>Son 2D↔3D geçişinin zamanı (kamera geçiş efekti için).</summary>
+        /// <summary>Son 2D↔3D geçişinin zamanı (kamera geçiş efekti için) — Time of last 2D↔3D switch (for camera transition)</summary>
         public static float GecisZamani { get; private set; } = -10f;
 
         [Header("2D")]
@@ -57,18 +54,17 @@ namespace KafaNereye
         void Update()
         {
             if (Intro.Aktif) return;
-            // 3D yürüyüş her karede (akıcı görünsün ve animasyon hızı doğru okusun)
+            // 3D yürüyüş her karede: akıcı görünsün, animasyon hızı doğru okunsun — 3D walk every frame for smoothness and correct anim speed
             if (Menude && Uc3D && GovdeKontrol.I != null) Oyna3D(GovdeKontrol.I);
 
             bool menude = Menude;
             if (menude) menudeydi = true;
             else if (menudeydi)
             {
-                // Oyun başladı: menüde değiştirdiklerimizi geri al
                 menudeydi = false;
                 if (Uc3D) GeriDon2D(GovdeKontrol.I);
                 Uc3D = false;
-                // Oyunda iki karakter de görünür: 3D karakter modeli açık kalsın
+                // Oyunda iki karakter de görünür: 3D model açık kalsın — Both characters visible in game: keep 3D model on
                 if (menuKarakter) menuKarakter.SetActive(true);
             }
         }
@@ -80,7 +76,7 @@ namespace KafaNereye
             var gk = GovdeKontrol.I;
             if (gk == null || gk.Rb2 == null) return;
 
-            // Menü açılır açılmaz 3D odayla başla (oyunun ana fikri hemen görünsün)
+            // Menü açılınca 3D odayla başla (ana fikir hemen görünsün) — Start in 3D room so the core idea shows at once
             if (ilkKare && gk.Cc != null)
             {
                 ilkKare = false;
@@ -94,17 +90,16 @@ namespace KafaNereye
             if (!Uc3D) Oyna2D(gk.Rb2);
         }
 
-        // ---------------- 2D ----------------
+        // 2D demo — 2D demo
         bool Yerde(Rigidbody2D rb) => rb.linearVelocity.y < 0.1f && rb.Cast(Vector2.down, temas, 0.08f) > 0;
 
         void Oyna2D(Rigidbody2D rb)
         {
             if (!rb.simulated) rb.simulated = true;
-            // Ağ bileşeni bağlantı yokken gövdeyi kinematik bırakıyor: o zaman yer çekimi ve
-            // çarpışma çalışmaz, karakter basamağın içinden geçer, zıplayınca uçup gider.
+            // Bağlantı yokken ağ bileşeni gövdeyi kinematik bırakır; yer çekimi için Dynamic yap — Net component leaves body kinematic offline; force Dynamic
             if (rb.bodyType != RigidbodyType2D.Dynamic) rb.bodyType = RigidbodyType2D.Dynamic;
 
-            // Güvenlik: bir şekilde düştüyse ya da bir yere takıldıysa başa koy
+            // Düştüyse ya da takıldıysa başa koy — Reset if fallen or stuck
             if (rb.position.y < -6f || rb.position.y > 14f || rb.position.x < -3f || rb.position.x > 30f)
             {
                 rb.position = Baslangic2D;
@@ -117,7 +112,6 @@ namespace KafaNereye
             float x = rb.position.x;
             bool yerde = Yerde(rb);
 
-            // Uçlarda bekle, ping at, dön
             if (Time.time < bekleBitis)
             {
                 v.x = 0f;
@@ -136,7 +130,7 @@ namespace KafaNereye
 
             v.x = yon * Hiz;
 
-            // Basamağa yaklaşınca zıpla (sadece yerdeyken — havada tekrar zıplamasın)
+            // Basamağa yaklaşınca zıpla, sadece yerdeyken — Jump near the step, only when grounded
             bool zipla = yon > 0
                 ? x > BasamakSol - 1.5f && x < BasamakSol - 0.8f
                 : x < BasamakSag + 1.5f && x > BasamakSag + 0.8f;
@@ -149,7 +143,7 @@ namespace KafaNereye
             rb.linearVelocity = v;
         }
 
-        // ---------------- 3D ----------------
+        // 3D demo — 3D demo
         void Gec3D(GovdeKontrol gk, bool sesli = true)
         {
             if (gk.Cc == null) return;
@@ -196,11 +190,9 @@ namespace KafaNereye
             if (fark.magnitude < 0.6f)
             {
                 nokta++;
-                // Ara sıra bir noktada zıpla
                 if (cc.isGrounded && nokta % 3 == 0) dikeyHiz3D = Ayar.Zipla3D;
             }
 
-            // Hedefe doğru yumuşakça dön ve yürü
             float hedefYaw = Mathf.Atan2(fark.x, fark.z) * Mathf.Rad2Deg;
             yaw3D = Mathf.MoveTowardsAngle(yaw3D, hedefYaw, 220f * dt);
             cc.transform.rotation = Quaternion.Euler(0f, yaw3D, 0f);
@@ -211,7 +203,6 @@ namespace KafaNereye
             Vector3 hareket = cc.transform.forward * (Hiz3D * hizCarpan) + Vector3.up * dikeyHiz3D;
             cc.Move(hareket * dt);
 
-            // Güvenlik
             if (cc.transform.position.y < -5f) Gec3DBas(cc);
         }
 

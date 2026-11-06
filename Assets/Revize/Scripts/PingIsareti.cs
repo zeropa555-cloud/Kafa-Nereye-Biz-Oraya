@@ -1,8 +1,10 @@
+// "Buraya bak!" işareti: oyuncunun rol renginde 3 saniye görünür.
+// "Look here!" ping marker shown in the player's role color for 3 seconds.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>"Buraya bak!" işareti: rol renginde, 3 saniye görünür.</summary>
     public class PingIsareti : MonoBehaviour
     {
         const float Omur = 3f;
@@ -32,7 +34,7 @@ namespace KafaNereye
             cubuk.transform.localPosition = Vector3.up * 2f;
             cubuk.transform.localScale = new Vector3(0.08f, 2f, 0.08f);
 
-            // Hangi dünyadaysa o dünyanın katmanında dursun (2D z≈0, 3D oda z≈50)
+            // Hangi dünyadaysa onun katmanında (2D z≈0, 3D oda z≈50) — Uses the layer of its world (2D z≈0, 3D room z≈50)
             int katman = konum.z > 20f ? Katman.D3 : Katman.D2;
             kok.layer = top.layer = cubuk.layer = katman;
 

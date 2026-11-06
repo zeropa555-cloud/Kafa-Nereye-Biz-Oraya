@@ -43,8 +43,9 @@
     "com.unity.netcode.gameobjects": "2.13.0",
     "com.unity.render-pipelines.universal": "17.6.0",
     "com.unity.services.friends": "1.1.1",
-    "com.unity.services.vivox": "16.9.0",
+    "com.unity.services.vivox": "16.12.1",
     "com.unity.services.multiplayer": "2.4.1",
+    "com.unity.services.leaderboards": "2.3.4",
     "com.unity.ugui": "2.6.0"
   }
 }

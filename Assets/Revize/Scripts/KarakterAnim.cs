@@ -1,13 +1,11 @@
+// Karakteri iskeletsiz, kodla canlandırır: nefes, kafa sallanması, kol-bacak sallama, zıplama ve göz kırpma.
+// Animates the character in code without a rig: breathing, head bob, arm/leg swing, jumping and blinking.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Karakterin kodla yapılan animasyonu (iskelet gerekmez).
-    /// Dururken: nefes, kafa sallanması, kol kıpırtısı, göz kırpma.
-    /// Yürürken: kol sallama, adımla kafa sallanması. Zıplarken: kollar havaya.
-    /// Modelde Govde, Kafa, KolSol, KolSag, GozSol, GozSag parçaları olmalı.
-    /// </summary>
+    /// <summary>Modelde Govde, Kafa, KolSol, KolSag, GozSol, GozSag parçaları olmalı — Model needs these named parts</summary>
     public class KarakterAnim : MonoBehaviour
     {
         [Header("Dururken")]
@@ -29,6 +27,7 @@ namespace KafaNereye
         Vector3 govdeOlcek, kafaKonum, gozOlcekSol, gozOlcekSag;
         Quaternion kafaDonus, kolSolDonus, kolSagDonus, bacakSolDonus, bacakSagDonus;
         float adimFaz;
+        int sonAyak;
         Vector3 yumusakHiz;
 
         Vector3 sonKonum;
@@ -49,7 +48,7 @@ namespace KafaNereye
             if (bacakSol) bacakSolDonus = bacakSol.localRotation;
             if (bacakSag) bacakSagDonus = bacakSag.localRotation;
 
-            // Gözler FBX'te köke bağlı gelir (eksen çevirisi hatası olmasın diye); kafayla birlikte dönsünler
+            // Gözler FBX'te köke bağlı gelir (eksen hatası olmasın); kafayla birlikte dönsünler — Eyes come parented to root; rotate them with the head
             if (kafa)
             {
                 if (gozSol && gozSol.parent != kafa) gozSol.SetParent(kafa, true);
@@ -80,12 +79,12 @@ namespace KafaNereye
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            // Hareketi konum değişiminden çıkar (ağda karşı tarafta da çalışsın diye)
+            // Hareketi konum değişiminden çıkar (ağda karşı tarafta da çalışsın) — Derive motion from position delta so it works on remote clients
             Vector3 p = transform.position;
             Vector3 fark = p - sonKonum;
             sonKonum = p;
-            if (fark.sqrMagnitude > 4f) fark = Vector3.zero; // ışınlanma (tek karede 2 m'den fazla)
-            // Fizik adımı ile kare hızı farklı olduğunda bazı karelerde hareket 0 görünür; hızı yumuşat
+            if (fark.sqrMagnitude > 4f) fark = Vector3.zero; // Işınlanma (tek karede 2 m'den fazla) — Teleport (over 2 m in one frame)
+            // Fizik adımı ile kare hızı farklıysa bazı karelerde hız 0 görünür; yumuşat — Smooth speed; physics vs frame rate gives zero-move frames
             yumusakHiz = Vector3.Lerp(yumusakHiz, fark / dt, 1f - Mathf.Exp(-12f * dt));
             Vector3 hiz = yumusakHiz;
 
@@ -96,8 +95,14 @@ namespace KafaNereye
             float yatayHiz = new Vector2(hiz.x, hiz.z).magnitude;
             adimFaz += dt * Mathf.Lerp(AdimHizi * 0.6f, AdimHizi * 1.15f, Mathf.Clamp01(yatayHiz / 5f)) * yuruyus;
             bool havada = Mathf.Abs(dikey) > 1.5f;
+            // Her ayak yere değdiğinde adım sesi (zemine göre) — Footstep each time a foot lands (by surface)
+            int ayak = Mathf.FloorToInt(adimFaz / Mathf.PI);
+            if (ayak != sonAyak)
+            {
+                sonAyak = ayak;
+                if (yuruyus > 0.35f && !havada) AdimSesi.Bas(transform);
+            }
 
-            // Nefes: gövde hafifçe uzayıp kısalır
             float nefes = Mathf.Sin(t * NefesHizi);
             if (govde)
             {
@@ -106,7 +111,6 @@ namespace KafaNereye
                 govde.localScale = new Vector3(govdeOlcek.x * nx, govdeOlcek.y * ny, govdeOlcek.z * nx);
             }
 
-            // Kafa: dururken yavaş yana sallanma, yürürken adımla sallanma
             if (kafa)
             {
                 float yan = Mathf.Sin(t * 1.3f) * KafaSallanma * durgun;
@@ -116,24 +120,23 @@ namespace KafaNereye
                 kafa.localRotation = kafaDonus * Quaternion.Euler(adim, 0f, yan);
             }
 
-            // Kollar: kıpırtı + yürüyüşte sallama + zıplarken havaya
             float kipirti = Mathf.Sin(t * NefesHizi + 0.6f) * KolKipirti;
             float sallama = Mathf.Sin(adimFaz) * KolSallama * yuruyus;
             float kaldir = Mathf.Clamp01((dikey - 2.5f) / 5f) * KolKaldirma;
             KolAyarla(kolSol, kolSolDonus, kipirti + kaldir, sallama);
             KolAyarla(kolSag, kolSagDonus, kipirti + kaldir, -sallama);
+            PozUygula(t);
 
-            // Bacaklar: kollarla ters fazda ileri-geri adım; havadayken biri öne biri geriye toplanır
+            // Bacaklar kollarla ters fazda; havadayken biri öne biri geriye — Legs opposite to arms; split while airborne
             float bacak = havada ? 18f : Mathf.Sin(adimFaz) * BacakSallama * yuruyus;
             if (bacakSol) bacakSol.localRotation = bacakSolDonus * Quaternion.Euler(-bacak, 0f, 0f);
             if (bacakSag) bacakSag.localRotation = bacakSagDonus * Quaternion.Euler(havada ? -bacak * 0.4f : bacak, 0f, 0f);
 
-            // Göz kırpma
             if (Time.time >= sonrakiKirpma)
             {
                 kirpmaBasi = Time.time;
                 sonrakiKirpma = Time.time + Random.Range(2.2f, 5f);
-                if (Random.value < 0.2f) sonrakiKirpma = Time.time + 0.25f; // bazen çift kırpma
+                if (Random.value < 0.2f) sonrakiKirpma = Time.time + 0.25f;
             }
             float k = Time.time - kirpmaBasi;
             float kapak = k < 0.14f ? Mathf.Sin(k / 0.14f * Mathf.PI) : 0f;
@@ -141,10 +144,30 @@ namespace KafaNereye
             if (gozSag) gozSag.localScale = new Vector3(gozOlcekSag.x, gozOlcekSag.y * (1f - 0.9f * kapak), gozOlcekSag.z);
         }
 
+        /// <summary>Fotoğraf modu pozu (yalnız bu bilgisayarda görünür) — Photo mode pose (local only)</summary>
+        void PozUygula(float t)
+        {
+            if (!FotoModu.Aktif || FotoModu.Poz == 0) return;
+            switch (FotoModu.Poz)
+            {
+                case 1: // Selam: sağ kol havada sallanır — Wave: right arm up, waving
+                    KolAyarla(kolSag, kolSagDonus, 150f + Mathf.Sin(t * 9f) * 18f, 0f);
+                    break;
+                case 2: // Zafer: iki kol havada — Victory: both arms up
+                    KolAyarla(kolSol, kolSolDonus, 160f, 0f);
+                    KolAyarla(kolSag, kolSagDonus, 160f, 0f);
+                    break;
+                case 3: // Kucak: kollar iki yana açık — Hug: arms wide open
+                    KolAyarla(kolSol, kolSolDonus, 90f, -10f);
+                    KolAyarla(kolSag, kolSagDonus, 90f, -10f);
+                    break;
+            }
+        }
+
         void KolAyarla(Transform kol, Quaternion temel, float acilma, float ileriGeri)
         {
             if (kol == null) return;
-            // Kol hangi taraftaysa o yöne açılsın (Z ekseni etrafında), X ekseni etrafında ileri-geri sallansın
+            // Kol kendi tarafına açılır (Z), ileri-geri sallanır (X) — Arm opens to its side (Z) and swings (X)
             float taraf = Mathf.Sign(kol.localPosition.x);
             kol.localRotation = temel * Quaternion.Euler(ileriGeri, 0f, taraf * acilma);
         }

@@ -1,3 +1,6 @@
+// İki bilgisayarı bağlar: online 6 haneli kodla (Unity Relay), LAN'da IP ile; ayrıca tek kişilik sunum ve atölye başlatır.
+// Connects two PCs: online via 6-digit code (Unity Relay) or LAN by IP; also starts single-player presentation and workshop.
+
 using System;
 using System.Linq;
 using System.Net;
@@ -13,10 +16,6 @@ using UnityEngine.SceneManagement;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// İki ayrı bilgisayarı bağlar.
-    /// Online: 6 haneli kodla internetten (Unity Relay). LAN: aynı ağda IP ile (yedek yol).
-    /// </summary>
     public class AgBaglanti : MonoBehaviour
     {
         public static AgBaglanti I { get; private set; }
@@ -47,8 +46,7 @@ namespace KafaNereye
 
         UnityTransport Transport => NetworkManager.Singleton.GetComponent<UnityTransport>();
 
-        // ---------- Online ----------
-        // Servis girişi Arkadaslar'da: her bilgisayar hep aynı kimlikle girer (arkadaş listesi kaybolmasın)
+        // Online: servis girişi Arkadaslar'da, hep aynı kimlik (arkadaş listesi kaybolmasın) — Online: sign-in in Arkadaslar, fixed identity keeps friends
         static Task ServisleriHazirla() => Arkadaslar.ServisleriHazirla();
 
         public async void OnlineKur()
@@ -86,7 +84,7 @@ namespace KafaNereye
                 await ServisleriHazirla();
                 oturum = await MultiplayerService.Instance.JoinSessionByCodeAsync(kod);
                 OdaKodu = kod;
-                PlayerPrefs.SetString("kn_sonkod", kod); // bir dahaki sefere kod hazır gelsin
+                PlayerPrefs.SetString("kn_sonkod", kod); // Bir dahaki sefere kod hazır gelsin — Prefill the code next time
                 LanModu = false;
                 Arayuz.I.Durum("");
             }
@@ -98,14 +96,14 @@ namespace KafaNereye
             Mesgul = false;
         }
 
-        // ---------- LAN ----------
+        // LAN (yedek yol) — LAN (fallback)
         public void LanKur()
         {
             Transport.SetConnectionData("127.0.0.1", Ayar.LanPort, "0.0.0.0");
             LanModu = true;
             if (!NetworkManager.Singleton.StartHost())
                 Arayuz.I.Hata("LAN odası açılamadı. Port " + Ayar.LanPort + " kullanımda olabilir.");
-            else if (LanBulucu.I != null) LanBulucu.I.Yayinla = true; // ağdaki arkadaşın odayı listede görsün
+            else if (LanBulucu.I != null) LanBulucu.I.Yayinla = true;
         }
 
         public void LanKatil(string ip)
@@ -119,9 +117,26 @@ namespace KafaNereye
                 Arayuz.I.Hata("Bağlantı başlatılamadı.");
         }
 
-        // ---------- Sunum (tek kişi) ----------
-        /// <summary>Tek bilgisayarda, ağa açmadan oyunu başlatır; oyuncu iki rolü birden oynar.</summary>
+        /// <summary>Tek bilgisayarda ağa açmadan başlatır; oyuncu iki rolü oynar — Starts offline on one PC; player plays both roles</summary>
         int sunumBolumu;
+
+        bool atolyeSolo;
+        string toplulukKod, toplulukAd;
+
+        /// <summary>Menüden topluluk bölümünü tek başına oyna — Play a community level solo from the menu</summary>
+        public void ToplulukBaslat(string kod, string ad)
+        {
+            toplulukKod = kod;
+            toplulukAd = ad;
+            SunumBaslat(0);
+        }
+
+        /// <summary>Menüden atölye: tek kişi iki dünyayı kurar, Tab ile iki karakteri test eder — Solo workshop: build both worlds, Tab to test both</summary>
+        public void AtolyeBaslat()
+        {
+            atolyeSolo = true;
+            SunumBaslat(0);
+        }
 
         public void SunumBaslat(int bolum = 0)
         {
@@ -131,7 +146,9 @@ namespace KafaNereye
             LanModu = true;
             if (!NetworkManager.Singleton.StartHost())
             {
-                Arayuz.I.Hata("Sunum modu başlatılamadı.");
+                Arayuz.I.Hata(atolyeSolo ? "Atölye başlatılamadı." : "Sunum modu başlatılamadı.");
+                atolyeSolo = false;
+                toplulukKod = null;
                 return;
             }
             StartCoroutine(SunumuBekle());
@@ -139,12 +156,21 @@ namespace KafaNereye
 
         System.Collections.IEnumerator SunumuBekle()
         {
-            yield return null; // menü demosu kendini toparlasın
+            yield return null; // Menü demosu kendini toparlasın — Let the menu demo clean up first
             float bitis = Time.unscaledTime + 5f;
             while ((OyunDurumu.I == null || !OyunDurumu.I.IsSpawned || GovdeKontrol.I == null || !GovdeKontrol.I.IsSpawned)
                    && Time.unscaledTime < bitis)
                 yield return null;
-            if (OyunDurumu.I != null && OyunDurumu.I.IsSpawned) OyunDurumu.I.SunumBaslat(sunumBolumu);
+            bool atolye = atolyeSolo;
+            atolyeSolo = false;
+            string tKod = toplulukKod, tAd = toplulukAd;
+            toplulukKod = null;
+            if (OyunDurumu.I != null && OyunDurumu.I.IsSpawned)
+            {
+                if (tKod != null) OyunDurumu.I.ToplulukSoloBaslat(tKod, tAd);
+                else if (atolye) OyunDurumu.I.AtolyeSoloBaslat();
+                else OyunDurumu.I.SunumBaslat(sunumBolumu);
+            }
         }
 
         public static string YerelIpler()
@@ -160,12 +186,12 @@ namespace KafaNereye
             catch { return "127.0.0.1"; }
         }
 
-        // ---------- Ayrılma ----------
+        // Ayrılma — Leaving
         void BaglantiKoptu(ulong id)
         {
             var nm = NetworkManager.Singleton;
             if (kapaniyor || nm == null) return;
-            // İstemci kendi bağlantısını kaybettiyse (host kapandı / bağlanamadı) menüye dön
+            // İstemci kendi bağlantısını kaybettiyse menüye dön — Client lost its own connection: return to menu
             if (!nm.IsServer && (id == nm.LocalClientId || id == NetworkManager.ServerClientId))
             {
                 string neden = string.IsNullOrEmpty(nm.DisconnectReason) ? "Bağlantı koptu." : nm.DisconnectReason;
@@ -182,16 +208,16 @@ namespace KafaNereye
             var nm = NetworkManager.Singleton;
             try
             {
-                // Online oturumda ağı oturum kapatır; NetworkManager'ı ayrıca kapatma
+                // Online oturumda ağı oturum kapatır; NetworkManager'ı ayrıca kapatma — Session shuts down networking; don't shut NetworkManager too
                 if (oturum != null) await oturum.LeaveAsync();
                 else if (nm != null && nm.IsListening) nm.Shutdown();
             }
             catch (Exception e) { Debug.LogWarning(e.Message); }
             oturum = null;
 
-            if (!Application.isPlaying) return; // Play modundan çıkıldıysa sahne yükleme
+            if (!Application.isPlaying) return;
             nm = NetworkManager.Singleton;
-            if (nm != null) Destroy(nm.gameObject); // sahne yeniden yüklenince yenisi gelir
+            if (nm != null) Destroy(nm.gameObject); // Sahne yeniden yüklenince yenisi gelir — A fresh one comes with the scene reload
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

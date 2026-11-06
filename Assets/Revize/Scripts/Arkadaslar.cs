@@ -1,3 +1,6 @@
+// Unity Friends ile arkadaş ekleme, istekler, çevrimiçi durumu, odaya davet ve tek tıkla katılmayı yönetir.
+// Handles friends via Unity Friends: adding, requests, online status, room invites and one-click join.
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
@@ -13,33 +16,26 @@ using UnityEngine.Scripting;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Arkadaş sistemi (Unity Friends): oyuncu adı, arkadaş ekleme, istekler, çevrimiçi durumu,
-    /// odaya davet ve arkadaşın açık odasına tek tıkla katılma.
-    /// Sahne yeniden yüklense de (odadan ayrılınca) yaşamaya devam eder.
-    /// </summary>
+    /// <summary>Sahne yeniden yüklense de (odadan ayrılınca) yaşamaya devam eder — Survives scene reloads (after leaving a room)</summary>
     public class Arkadaslar : MonoBehaviour
     {
         public static Arkadaslar I { get; private set; }
 
-        /// <summary>Servis açık ve listeler kullanılabilir.</summary>
+        /// <summary>Servis açık ve listeler kullanılabilir — Service is up and lists are usable</summary>
         public bool Hazir { get; private set; }
-        /// <summary>Kullanıcıya gösterilecek kısa durum ("Bağlanılıyor...", hata vb.).</summary>
         public string DurumYazisi { get; private set; } = "";
-        /// <summary>Liste değişince artar; arayüz bunu izleyip yeniler.</summary>
         public int Surum { get; private set; }
 
-        /// <summary>Gelen davet (arayüz gösterir, sonra Temizle çağırır).</summary>
+        /// <summary>Gelen davet (arayüz gösterir, sonra Temizle çağırır) — Incoming invite (UI shows it, then calls Temizle)</summary>
         public string DavetEden { get; private set; }
         public string DavetKodu { get; private set; }
 
         public struct Kisi
         {
             public string Id, Ad, OdaKodu;
-            public bool Cevrimici, Istek; // Istek: bize gelen arkadaşlık isteği
+            public bool Cevrimici, Istek; // Istek: bize gelen arkadaşlık isteği — Istek: incoming friend request
         }
 
-        // ---------- Mesaj ve durum modelleri (JSON) ----------
         [Preserve, DataContract]
         public class Aktivite
         {
@@ -53,9 +49,7 @@ namespace KafaNereye
             [Preserve, DataMember(Name = "ad", IsRequired = false, EmitDefaultValue = true)] public string Ad;
         }
 
-        // ---------- Kalıcı kimlik ----------
-        // Her bilgisayar hep aynı anonim hesapla girer (arkadaşlar kaybolmasın).
-        // Aynı bilgisayarda ikinci kopya açılırsa (deneme için) ikinci profili alır.
+        // Kalıcı kimlik: her PC hep aynı anonim hesap; ikinci kopya ikinci profili alır — Persistent identity per PC; a 2nd copy takes a 2nd profile
         static Mutex profilKilidi;
         static string profil;
         static Task hazirlik;
@@ -83,7 +77,7 @@ namespace KafaNereye
                     m = new Mutex(false, "KafaNereyeBizOraya_Profil_" + i);
                     bool aldim;
                     try { aldim = m.WaitOne(0); }
-                    catch (AbandonedMutexException) { aldim = true; } // önceki kopya çöktüyse profil boşta
+                    catch (AbandonedMutexException) { aldim = true; } // Önceki kopya çöktüyse profil boşta — Profile is free if the previous copy crashed
                     if (aldim)
                     {
                         profilKilidi = m;
@@ -94,11 +88,11 @@ namespace KafaNereye
                 }
                 catch (Exception) { m?.Dispose(); }
             }
-            profil = "oyuncu" + UnityEngine.Random.Range(10, 1_000_000); // hepsi doluysa geçici
+            profil = "oyuncu" + UnityEngine.Random.Range(10, 1_000_000);
             return profil;
         }
 
-        /// <summary>Unity servislerini başlatır ve giriş yapar (online oda kurma/katılma da bunu kullanır).</summary>
+        /// <summary>Unity servislerini başlatır ve giriş yapar (online oda da kullanır) — Initializes Unity services and signs in (used by online rooms too)</summary>
         public static Task ServisleriHazirla()
         {
             if (hazirlik == null || hazirlik.IsFaulted || hazirlik.IsCanceled) hazirlik = Hazirla();
@@ -117,7 +111,6 @@ namespace KafaNereye
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        // ---------- Yaşam döngüsü ----------
         void Awake()
         {
             if (I != null && I != this) { Destroy(gameObject); return; }
@@ -126,13 +119,13 @@ namespace KafaNereye
 
         async void Start()
         {
-            // Açılış videosu ağı yormasın; birkaç saniye sonra arka planda bağlan
+            // Açılış videosu ağı yormasın; birkaç sn sonra arka planda bağlan — Delay so the intro video isn't disturbed
             await Task.Delay(3000);
             if (this == null) return;
             await Baglan();
         }
 
-        /// <summary>Servise bağlanır (açılışta otomatik; bağlantı yoksa arayüzden tekrar denenir).</summary>
+        /// <summary>Servise bağlanır (açılışta otomatik; olmazsa arayüzden tekrar) — Connects to the service (auto at start, retry from UI)</summary>
         public async Task Baglan()
         {
             if (Hazir || baglaniyor) return;
@@ -170,8 +163,7 @@ namespace KafaNereye
 
         void Degisti() => Surum++;
 
-        // ---------- Oyuncu adı ----------
-        /// <summary>Tam ad, ör. "Keos#1234" (arkadaşın seni bu adla ekler).</summary>
+        /// <summary>Tam ad, ör. "Keos#1234" (arkadaşın bu adla ekler) — Full name, e.g. "Keos#1234" (friends add you by it)</summary>
         public string Adim => Hazir ? AuthenticationService.Instance.PlayerName ?? "" : "";
 
         public async void AdDegistir(string ad)
@@ -200,7 +192,6 @@ namespace KafaNereye
             return ad.Length > 20 ? ad.Substring(0, 20) : ad;
         }
 
-        // ---------- Arkadaş işlemleri ----------
         public async void Ekle(string tamAd)
         {
             if (!Hazir) return;
@@ -241,7 +232,7 @@ namespace KafaNereye
             Degisti();
         }
 
-        /// <summary>Kurduğun online odanın kodunu arkadaşına gönderir.</summary>
+        /// <summary>Kurduğun online odanın kodunu arkadaşına gönderir — Sends your online room code to a friend</summary>
         public async void DavetEt(string id)
         {
             var ag = AgBaglanti.I;
@@ -275,7 +266,7 @@ namespace KafaNereye
 
         public void DaveteTemizle() { DavetEden = null; DavetKodu = null; Degisti(); }
 
-        /// <summary>"Keos#1234" → "Keos".</summary>
+        /// <summary>"Keos#1234" → "Keos"</summary>
         public static string KisaAd(string ad)
         {
             if (string.IsNullOrEmpty(ad)) return "?";
@@ -283,8 +274,7 @@ namespace KafaNereye
             return i > 0 ? ad.Substring(0, i) : ad;
         }
 
-        // ---------- Liste ----------
-        /// <summary>Önce gelen istekler, sonra çevrimiçi arkadaşlar, sonra diğerleri.</summary>
+        /// <summary>Önce istekler, sonra çevrimiçi, sonra diğerleri — Requests first, then online, then the rest</summary>
         public List<Kisi> Liste()
         {
             var l = new List<Kisi>();
@@ -312,8 +302,7 @@ namespace KafaNereye
             return l;
         }
 
-        // ---------- Çevrimiçi durumu ----------
-        // Online odayı kurmuşsan ve oda boşsa arkadaşların listede "KATIL" görür.
+        // Çevrimiçi durumu: odan açık ve boşsa arkadaşlar "KATIL" görür — Presence: friends see JOIN if your room is open and empty
         string gonderilenOda = "?";
         float sonKontrol;
 
@@ -338,7 +327,7 @@ namespace KafaNereye
             var ag = AgBaglanti.I;
             var nm = Unity.Netcode.NetworkManager.Singleton;
             if (ag == null || ag.LanModu || string.IsNullOrEmpty(ag.OdaKodu) || nm == null || !nm.IsServer) return "";
-            if (nm.ConnectedClientsIds.Count >= 2) return ""; // oda dolu
+            if (nm.ConnectedClientsIds.Count >= 2) return "";
             return ag.OdaKodu;
         }
 

@@ -1,11 +1,11 @@
+// KAFA'nın sayfadaki çıkış kapısını izler; iki oyuncu aynı anda kendi çıkışındayken bölüm biter.
+// Watches KAFA's exit door on the page; the level ends when both players are at their exits together.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Sayfadaki çıkış kapısı (KAFA için). BEDEN'in odadaki çıkışını Bolum kendisi kontrol eder.
-    /// İkisi aynı anda kendi çıkışında olunca bölüm biter.
-    /// </summary>
+    /// <summary>BEDEN'in odadaki çıkışını Bolum kendisi kontrol eder — BEDEN's room exit is checked by Bolum itself</summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class BolumCikisi : MonoBehaviour
     {
@@ -15,7 +15,7 @@ namespace KafaNereye
 
         void Awake() { alan = GetComponent<BoxCollider2D>(); }
 
-        // Duran gövdede tetik olayı kesilebildiği için alanı her fizik adımında yoklarız
+        // Duran gövdede tetik olayı kesilebilir, bu yüzden her fizik adımında yoklanır — Triggers can drop on resting bodies, so poll each physics step
         void FixedUpdate()
         {
             if (!Sunucu.Mi || Bolum == null) return;

@@ -1,0 +1,2 @@
+Kendi ses kayıtlarınızı bu klasöre koyun. Dosya adları: Assets/Revize/Hikaye_Kayit_Metni.txt
+Örnek: hikaye_01_1.wav  ·  Burada olan dosya, Gecici klasöründekinin yerine çalar.

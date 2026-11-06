@@ -1,15 +1,13 @@
+// KAFA'nın 2D sayfa karakterini ve BEDEN'in 3D oda karakterini sunucuda yürütür: hareket, kalem çizgisi, kutu taşıma ve fırlatma.
+// Runs KAFA's 2D page character and BEDEN's 3D room character on the server: movement, pen lines, carrying and throwing boxes.
+
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// İki oyuncu, iki dünya. KAFA defter sayfasındaki 2D karakteri oynar (yürür, zıplar, kalemle çizer).
-    /// BEDEN gerçek odadaki 3D karakteri oynar (yürür, kutuları taşır, fırlatır).
-    /// İki dünya birbirine bağlı: odadaki kutuların gölgesi sayfada platform olur,
-    /// sayfadaki şalter odadaki kapıyı açar. Bütün fiziği sunucu yürütür.
-    /// </summary>
+    /// <summary>İki oyuncu, iki bağlı dünya: kutuların gölgesi sayfada platform olur, şalter kapıyı açar; tüm fizik sunucuda — Two linked worlds; all physics runs on the server</summary>
     public class GovdeKontrol : NetworkBehaviour
     {
         public static GovdeKontrol I { get; private set; }
@@ -24,20 +22,20 @@ namespace KafaNereye
         public NetworkTransform Nt3;
         public GameObject Gorsel3D;
 
-        // Herkesin gördüğü durum
-        public readonly NetworkVariable<Vector2> Bakis = new NetworkVariable<Vector2>(new Vector2(90f, 10f)); // Beden'in kamera yönü (yaw, pitch)
+        public readonly NetworkVariable<Vector2> Bakis = new NetworkVariable<Vector2>(new Vector2(90f, 10f)); // Beden'in kamera yönü (yaw, pitch) — Beden's camera direction (yaw, pitch)
         public readonly NetworkVariable<bool> Egik = new NetworkVariable<bool>(false);
         public readonly NetworkVariable<bool> KutuTutuluyor = new NetworkVariable<bool>(false);
-        /// <summary>Kafa'nın kalemle çizebileceği mürekkep (yavaşça dolar).</summary>
+        /// <summary>Kafa'nın kalem mürekkebi, yavaşça dolar — Kafa's pen ink, refills slowly</summary>
         public readonly NetworkVariable<float> Murekkep = new NetworkVariable<float>(MurekkepMax);
         public const float MurekkepMax = 9f;
-        public const float MurekkepDolum = 1.1f;   // saniyede
+        /// <summary>Şu anki mürekkep sınırı (zor modda yarısı) — Current ink limit (half on hard)</summary>
+        public static float MurekkepSiniri => Zor.Aktif ? MurekkepMax * Zor.MurekkepOrani : MurekkepMax;
+        public const float MurekkepDolum = 1.1f;   // saniyede — per second
         public const float CizgiMaxParca = 3f;
 
-        // Sunucu tarafı girdi durumu
         float kafaYatay;
         float kafaZiplaZamani = -10f;
-        Vector2 bedenGirdi;   // x: yana, y: ileri (kameraya göre)
+        Vector2 bedenGirdi;   // x: yana, y: ileri (kameraya göre) — x: sideways, y: forward (camera-relative)
         bool bedenKosu;
         float bedenZiplaZamani = -10f;
         float sonCizim = -10f;
@@ -58,12 +56,11 @@ namespace KafaNereye
             I = this;
             normalMerkez = Cc.center;
             if (!IsServer) Cc.enabled = false;
-            Rb2.sleepMode = RigidbodySleepMode2D.NeverSleep; // dururken de şalter/çıkış algılansın
+            Rb2.sleepMode = RigidbodySleepMode2D.NeverSleep; // Dururken de şalter/çıkış algılansın — Keep detecting switch/exit while idle
             FizikAyarla();
         }
 
-        // ---------- Yardımcılar ----------
-        /// <summary>Beden'in kameranın baktığı yön (nişan, tutma, fırlatma).</summary>
+        /// <summary>Beden'in kameranın baktığı yön (nişan, tutma, fırlatma) — Beden's camera look direction (aim, grab, throw)</summary>
         public Vector3 BakisYonu
         {
             get
@@ -73,7 +70,6 @@ namespace KafaNereye
             }
         }
 
-        /// <summary>Beden'in göğüs hizası.</summary>
         public Vector3 GogusNoktasi => Cc.transform.position + Vector3.up * (Egik.Value ? 0.0f : 0.45f);
 
         bool Aktif => OyunDurumu.I != null && OyunDurumu.I.OyunAktif;
@@ -88,7 +84,6 @@ namespace KafaNereye
             Cc.enabled = true;
         }
 
-        // ---------- KAFA (2D) girdileri ----------
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
         public void KafaEksenRpc(float yatay, RpcParams p = default)
         {
@@ -102,7 +97,7 @@ namespace KafaNereye
             if (Gonderen(Rol.Kafa, p)) kafaZiplaZamani = Time.time;
         }
 
-        /// <summary>Kafa fareyle sürükleyerek defter sayfasına geçici bir çizgi çizer.</summary>
+        /// <summary>Kafa fareyle sürükleyerek sayfaya geçici çizgi çizer — Kafa drags the mouse to draw a temporary line on the page</summary>
         [Rpc(SendTo.Server)]
         public void KafaCizRpc(Vector2 a, Vector2 b, RpcParams p = default)
         {
@@ -110,21 +105,24 @@ namespace KafaNereye
             float boy = Vector2.Distance(a, b);
             if (boy < 0.15f || boy > CizgiMaxParca + 0.01f) return;
             if (Murekkep.Value < boy) return;
-            if (KalemYasak.Icinde(a) || KalemYasak.Icinde(b) || KalemYasak.Icinde((a + b) * 0.5f)) return; // silgi izi
-            // Karakterin içinden çizilemez (sıkışmasın)
+            if (KalemYasak.Icinde(a) || KalemYasak.Icinde(b) || KalemYasak.Icinde((a + b) * 0.5f)) return; // Silgi izi: çizilemez — Eraser trail: no drawing
+            // Renkli kalemler: bölümde düz kalem çizmiyorsa önce BEDEN renk seçmeli — Coloured pens: if the plain pen is off here, BEDEN must pick a colour first
+            var tur = RenkliKalemAlani.AktifTur(out bool duzYasak);
+            if (tur == MurekkepTuru.Normal && duzYasak) return;
+            // Karakterin içinden çizilemez (sıkışmasın) — Can't draw through the character (so it doesn't get stuck)
             Vector2 g = Rb2.position;
             Vector2 yon = (b - a) / boy;
             Vector2 en = a + yon * Mathf.Clamp(Vector2.Dot(g - a, yon), 0f, boy);
             if (Vector2.Distance(g, en) < 1.15f) return;
             Murekkep.Value -= boy;
             sonCizim = Time.time;
-            CizgiOlusturRpc(a, b);
+            CizgiOlusturRpc(a, b, (byte)tur);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void CizgiOlusturRpc(Vector2 a, Vector2 b)
+        void CizgiOlusturRpc(Vector2 a, Vector2 b, byte tur)
         {
-            KalemCizgisi.Olustur(a, b);
+            KalemCizgisi.Olustur(a, b, (MurekkepTuru)tur);
             SesYonetici.Cal(Ses.Tik, Random.Range(0.6f, 0.8f));
         }
 
@@ -134,7 +132,6 @@ namespace KafaNereye
             KalemCizgisi.HepsiniSil();
         }
 
-        // ---------- BEDEN (3D) girdileri ----------
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
         public void BedenEksenRpc(Vector2 girdi, bool kosu, RpcParams p = default)
         {
@@ -163,7 +160,7 @@ namespace KafaNereye
             if (!Egik.Value) Egik.Value = true;
             else
             {
-                // Üstünde tavan varsa kalkamaz
+                // Üstünde tavan varsa kalkamaz — Can't stand up under a ceiling
                 Vector3 bas = Cc.transform.position + Vector3.up * 0.2f;
                 if (Physics.SphereCast(bas, Cc.radius * 0.9f, Vector3.up, out _, 1.2f, Katman.Maske3D, QueryTriggerInteraction.Ignore))
                     return;
@@ -174,14 +171,217 @@ namespace KafaNereye
             }
         }
 
+        /// <summary>BEDEN sol tuşu bıraktı: müzik kutusunun kolu durur — BEDEN released the button: the music box crank stops</summary>
         [Rpc(SendTo.Server)]
-        public void BedenTutRpc(RpcParams p = default)
+        public void BedenSolBirakRpc(RpcParams p = default)
         {
             if (!Gonderen(Rol.Beden, p)) return;
-            if (tutulan != null) { Birak(); SesYonetici.Herkese(Ses.Tut); return; }
+            MuzikKutusuAlani.HepsiniBirak();
+            SapanAlani.HepsiniBirak();
+            BalonAlani.HepsiniBirak();
+            PencereAlani.HepsiniBirak();
+            MakaraAlani.HepsiniBirak();
+        }
+
+        [Rpc(SendTo.Server)]
+        public void BedenTutRpc(bool muslukDahil = false, bool tekBasis = false, RpcParams p = default)
+        {
+            if (!Gonderen(Rol.Beden, p)) return;
+            if (tutulan != null) { Birak(); SesYonetici.Herkese(Ses.Tut); SessizBekci.Duyur(Ayar.GurultuBirak); return; }
+
+            // Ayna: sağına tıklanırsa sağa, soluna tıklanırsa sola döner — Mirror turns toward the clicked side
+            if (Physics.SphereCast(GogusNoktasi, 0.3f, BakisYonu, out RaycastHit ah, Ayar.TutmaMesafesi,
+                    Katman.Maske3D, QueryTriggerInteraction.Ignore))
+            {
+                var saat = ZamanSaati.Bul(ah.collider);
+                if (saat != null && saat.Bolum != null)
+                {
+                    if (saat.Bolum.ZamanDurdur()) SesYonetici.Herkese(Ses.Ping);
+                    else SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var musluk = SuMuslugu.Bul(ah.collider);
+                if (musluk != null && musluk.Alan != null && (musluk.Tipa || muslukDahil))
+                {
+                    musluk.Alan.Tikla(musluk.Tipa);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var pa = PencereAleti.Bul(ah.collider);
+                if (pa != null && pa.Alan != null)
+                {
+                    pa.Alan.Bas(tekBasis);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var sa = SandikAleti.Bul(ah.collider);
+                if (sa != null && sa.Alan != null)
+                {
+                    sa.Alan.Tikla(sa.Tur);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var ma = MakaraAleti.Bul(ah.collider);
+                if (ma != null && ma.Alan != null)
+                {
+                    ma.Alan.Bas(tekBasis);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var bl = BalonAleti.Bul(ah.collider);
+                if (bl != null && bl.Alan != null)
+                {
+                    bl.Alan.Bas(tekBasis);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var dm = DominoAleti.Bul(ah.collider);
+                if (dm != null && dm.Alan != null)
+                {
+                    dm.Alan.Tikla(dm.Sira);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var sp = SapanAleti.Bul(ah.collider);
+                if (sp != null && sp.Alan != null)
+                {
+                    sp.Alan.Ger(tekBasis);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var rk = RenkliKalemAleti.Bul(ah.collider);
+                if (rk != null && rk.Alan != null)
+                {
+                    rk.Alan.Sec(rk.Tur);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var ta = TersAleti.Bul(ah.collider);
+                if (ta != null && ta.Alan != null)
+                {
+                    ta.Alan.Tikla();
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var mk = MuzikKutusuAleti.Bul(ah.collider);
+                if (mk != null && mk.Alan != null)
+                {
+                    mk.Alan.Basla(tekBasis);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var van = VantilatorAleti.Bul(ah.collider);
+                if (van != null && van.Alan != null)
+                {
+                    van.Alan.Tikla();
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var alet = MutfakAleti.Bul(ah.collider);
+                if (alet != null && alet.Alan != null)
+                {
+                    alet.Alan.Tikla(alet.Cesit);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var ayna = AynaIsigi.Bul(ah.collider);
+                if (ayna != null && ayna.Bolum != null)
+                {
+                    float yeni = Mathf.Clamp(ayna.Bolum.AynaAci.Value + ayna.Yon(ah.point, BakisYonu) * Ayar.AynaAdim,
+                        -Ayar.AynaSinir, Ayar.AynaSinir);
+                    ayna.Bolum.AynaAci.Value = yeni;
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+            }
+
+            // Işın küvet kenarına takıldıysa: önündeki musluk ya da tıpa — If the ray hit the tub rim: the tap or plug in front
+            var onunde = SuMuslugu.Onundeki(GogusNoktasi, BakisYonu, MuslukMenzili, muslukDahil ? SuMuslugu.Tur.Hepsi : SuMuslugu.Tur.Tipa);
+            if (onunde != null)
+            {
+                onunde.Alan.Tikla(onunde.Tipa);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinPencere = PencereAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinPencere != null)
+            {
+                yakinPencere.Bas(tekBasis);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinSandik = SandikAlani.Yakindaki(GogusNoktasi, BakisYonu, MuslukMenzili, out int sandikTur);
+            if (yakinSandik != null)
+            {
+                yakinSandik.Tikla(sandikTur);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinMakara = MakaraAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinMakara != null)
+            {
+                yakinMakara.Bas(tekBasis);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinBalon = BalonAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinBalon != null)
+            {
+                yakinBalon.Bas(tekBasis);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            if (DominoAlani.Yakindaki(GogusNoktasi, MuslukMenzili, out var yakinDomino, out var yakinSira))
+            {
+                yakinDomino.Tikla(yakinSira);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinSapan = SapanAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinSapan != null)
+            {
+                yakinSapan.Ger(tekBasis);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            if (RenkliKalemAlani.Yakindaki(GogusNoktasi, MuslukMenzili, out var yakinKalem, out var yakinTur))
+            {
+                yakinKalem.Sec(yakinTur);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinTers = TersAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinTers != null)
+            {
+                yakinTers.Tikla();
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinMk = MuzikKutusuAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinMk != null)
+            {
+                yakinMk.Basla(tekBasis);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var onundeVan = VantilatorAleti.Onundeki(GogusNoktasi, MuslukMenzili);
+            var yakinVan = onundeVan != null ? onundeVan.Alan : VantilatorAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinVan != null)
+            {
+                yakinVan.Tikla();
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var onundeAlet = MutfakAleti.Onundeki(GogusNoktasi, BakisYonu, MuslukMenzili);
+            if (onundeAlet != null)
+            {
+                onundeAlet.Alan.Tikla(onundeAlet.Cesit);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
 
             KutuNet k = null;
-            // Önce baktığı yöne (affedici, kalın ışın), olmazsa önündeki en yakın kutu
+            // Önce bakılan yöne kalın ışın (affedici), olmazsa öndeki en yakın kutu — Thick forgiving ray first, else nearest box in front
             if (Physics.SphereCast(GogusNoktasi, 0.45f, BakisYonu, out RaycastHit hit, Ayar.TutmaMesafesi,
                     Katman.Maske3D, QueryTriggerInteraction.Ignore) && hit.rigidbody != null)
                 k = hit.rigidbody.GetComponent<KutuNet>();
@@ -193,10 +393,22 @@ namespace KafaNereye
                 k.Tutuldu();
                 KutuTutuluyor.Value = true;
                 SesYonetici.Herkese(Ses.Tut);
+                return;
+            }
+
+            // Kutu da yoksa: 3 m içindeki en uygun musluk/tıpa (kutu tutmayı engellemesin diye en sonda) — No box either: best tap/plug within 3 m (last, so it never blocks grabbing boxes)
+            var uzak = SuMuslugu.Onundeki(GogusNoktasi, BakisYonu, MuslukMenzili, muslukDahil ? SuMuslugu.Tur.Hepsi : SuMuslugu.Tur.Tipa);
+            if (uzak != null)
+            {
+                uzak.Alan.Tikla(uzak.Tipa);
+                SesYonetici.Herkese(Ses.Tik);
             }
         }
 
-        /// <summary>Tutulan kutuyu olduğu yere sabitler (F).</summary>
+        /// <summary>Musluk/tıpaya en fazla bu kadar uzaktan tıklanır — Max click distance for taps/plugs</summary>
+        public const float MuslukMenzili = 3f;
+
+        /// <summary>Tutulan kutuyu olduğu yere sabitler (F) — Pins the held box in place (F)</summary>
         [Rpc(SendTo.Server)]
         public void BedenSabitleRpc(RpcParams p = default)
         {
@@ -228,13 +440,13 @@ namespace KafaNereye
             if (!Gonderen(Rol.Beden, p) || tutulan == null) return;
             KutuNet k = tutulan;
             Birak();
-            // E ne kadar uzun basılı tutulduysa o kadar güçlü (0.45 – 1.5 kat)
+            // E ne kadar uzun basılırsa o kadar güçlü (0.45 – 1.5 kat) — Longer E hold, stronger throw (0.45–1.5x)
             Vector3 yon = (BakisYonu + Vector3.up * 0.15f).normalized;
             k.Firlat(yon * Ayar.FirlatmaGucu * Mathf.Clamp(guc, 0.45f, 1.5f));
             SesYonetici.Herkese(Ses.Firlat);
+            SessizBekci.Duyur(Ayar.GurultuFirlat);
         }
 
-        // ---------- Ortak ----------
         [Rpc(SendTo.Server)]
         public void KutulariSifirlaRpc(RpcParams p = default)
         {
@@ -243,20 +455,19 @@ namespace KafaNereye
             Bolum.Get(OyunDurumu.I.BolumNo.Value).KutulariSifirla();
         }
 
-        /// <summary>Beden'in yerel kamera yönünü sıfırlamak için herkese gönderilir.</summary>
+        /// <summary>Beden'in yerel kamera yönünü sıfırlamak için herkese gider — Sent to all to reset Beden's local camera direction</summary>
         [Rpc(SendTo.ClientsAndHost)]
         void BakisSifirlaRpc(float yaw)
         {
             YerelGirdi.BakisAyarla(yaw, 10f);
         }
 
-        // ---------- Sunucu: bölüm yerleşimi ----------
         public void BolumeYerlestir(Bolum b)
         {
             if (!IsServer) return;
             Birak();
             CizgileriSilRpc();
-            Murekkep.Value = MurekkepMax;
+            Murekkep.Value = MurekkepSiniri;
             kafaYatay = 0f;
             bedenGirdi = Vector2.zero;
             Bakis.Value = new Vector2(b.BaslangicYaw, 10f);
@@ -276,6 +487,15 @@ namespace KafaNereye
             dikeyHiz = 0f;
             Vector3 s = b.Baslangic3D != null ? b.Baslangic3D.position : new Vector3(b.Baslangic2D.position.x, 1.2f, b.Z3D);
             Uc3DIsinla(s, b.BaslangicYaw);
+        }
+
+        /// <summary>Roller yer değişince eski girdiler takılı kalmasın; yeni sahipler yeniden gönderir — Clears stale input after a role swap</summary>
+        public void GirdiSifirla()
+        {
+            if (!IsServer) return;
+            kafaYatay = 0f;
+            bedenGirdi = Vector2.zero;
+            bedenKosu = false;
         }
 
         public void Durdur()
@@ -318,23 +538,32 @@ namespace KafaNereye
             if (tutulan == k) Birak();
         }
 
-        // ---------- Sunucu: simülasyon ----------
+        float gorselAci;
+        YonCevir yonCevir;
+
         void Update()
         {
             if (!IsSpawned) return;
 
-            // İki karakter de her zaman görünür (her biri kendi dünyasında)
             if (!Gorsel2D.activeSelf) Gorsel2D.SetActive(true);
             if (!Gorsel3D.activeSelf) Gorsel3D.SetActive(true);
             if (model3D != null && !model3D.activeSelf) model3D.SetActive(true);
+            // Ters yer çekiminde KAFA'nın görseli baş aşağı döner (herkes kendi hesaplar) — With gravity flipped KAFA's visual turns upside down (each peer computes it)
+            gorselAci = Mathf.MoveTowards(gorselAci, TersAlani.TersMi(Rb2.position) ? 180f : 0f, 540f * Time.deltaTime);
+            // YonCevir yürüme yönünü de döndürdüğü için dönüşü ona veriyoruz (üstüne yazmayalım) — YonCevir also turns toward the walking direction, so hand it the flip instead of overwriting
+            if (yonCevir == null) yonCevir = Gorsel2D.GetComponent<YonCevir>();
+            if (yonCevir != null) yonCevir.TersAci = gorselAci;
+            else Gorsel2D.transform.localRotation = Quaternion.Euler(0f, 0f, gorselAci);
 
             if (!IsServer || !Aktif) return;
 
             Hareket3D();
             DusmeKontrol();
 
-            if (Time.time - sonCizim > 0.6f && Murekkep.Value < MurekkepMax)
-                Murekkep.Value = Mathf.Min(MurekkepMax, Murekkep.Value + MurekkepDolum * Time.deltaTime);
+            float sinir = MurekkepSiniri;
+            if (Murekkep.Value > sinir) Murekkep.Value = sinir; // zor mod bölüm ortasında açılmaz ama güvenli olsun — clamp for safety
+            if (Time.time - sonCizim > 0.6f && Murekkep.Value < sinir)
+                Murekkep.Value = Mathf.Min(sinir, Murekkep.Value + MurekkepDolum * Time.deltaTime);
         }
 
         void FixedUpdate()
@@ -357,15 +586,13 @@ namespace KafaNereye
                 ? new Vector3(normalMerkez.x, normalMerkez.y - (Ayar.NormalBoy - Ayar.EgikBoy) / 2f, normalMerkez.z)
                 : normalMerkez;
 
-            // Hareket kameraya göre: W kameranın baktığı yöne
             Quaternion kamYaw = Quaternion.Euler(0f, Bakis.Value.x, 0f);
             Vector3 yon = kamYaw * new Vector3(bedenGirdi.x, 0f, bedenGirdi.y);
-            float hiz = Egik.Value ? Ayar.EgikYurume3D : Ayar.Yurume3D;
+            float hiz = (Egik.Value ? Ayar.EgikYurume3D : Ayar.Yurume3D) * Gunluk.HizCarpani;
             if (bedenKosu && !Egik.Value && tutulan == null) hiz *= 1.5f;
-            if (tutulan != null) hiz *= 0.75f; // kutu taşırken yavaş
+            if (tutulan != null) hiz *= 0.75f;
             Vector3 hareket = yon * hiz;
 
-            // Karakter yürüdüğü yöne döner; kutu tutarken kameranın yönüne bakar
             Vector3 bakilan = tutulan != null ? kamYaw * Vector3.forward : yon;
             if (bakilan.sqrMagnitude > 0.01f)
             {
@@ -379,6 +606,7 @@ namespace KafaNereye
                 dikeyHiz = Ayar.Zipla3D;
                 bedenZiplaZamani = -10f;
                 SesYonetici.Herkese(Ses.Zipla);
+                SessizBekci.Duyur(Ayar.GurultuZiplaBeden);
             }
 
             dikeyHiz += Ayar.Yercekimi3D * Time.deltaTime;
@@ -389,45 +617,103 @@ namespace KafaNereye
         void Hareket2D()
         {
             Vector2 v = Rb2.linearVelocity;
-            v.x = kafaYatay * Ayar.Yurume2D;
+            v.x = kafaYatay * Ayar.Yurume2D * Gunluk.HizCarpani;
 
-            // Hareket eden bir gölgenin üstündeyse ona yapışık taşınır: Beden zıplayıp kutuyu
-            // sarsınca Kafa havaya fırlayıp öbür tarafa savrulmaz, gölgeyle birlikte iner-kalkar.
-            Collider2D zemin = Zemin2D();
+            // Ters yer çekimi: defter ters çevrilince KAFA tavana düşer — Reverse gravity: KAFA falls to the ceiling while the notebook is flipped
+            float yon = TersAlani.TersMi(Rb2.position) ? -1f : 1f;
+            if (tabanYercekimi <= 0f) tabanYercekimi = Mathf.Abs(Rb2.gravityScale);
+            Rb2.gravityScale = tabanYercekimi * yon;
+
+            // Hareketli gölgeye yapışık taşınır: kutu sarsılınca Kafa savrulmaz, gölgeyle iner-kalkar — Rides a moving shadow so Kafa isn't flung off
+            Collider2D zemin = Zemin2D(yon);
             if (zemin != null && zemin.TryGetComponent(out GolgePlatform gp))
             {
                 v.x += gp.Hiz.x;
                 v.y = gp.Hiz.y;
-                // Sunum modunda o an Beden oynanıyorsa Kafa kendi kendine kayıp düşmesin
+                // Sunum modunda Beden oynanırken Kafa kendi kendine kayıp düşmesin — In presentation mode, idle Kafa must not slide off
                 if (OyunDurumu.I != null && OyunDurumu.I.SunumModu.Value && YerelGirdi.AktifRol != Rol.Kafa)
                     v.x = gp.Hiz.x;
             }
             else if (OyunDurumu.I != null && OyunDurumu.I.SunumModu.Value && YerelGirdi.AktifRol != Rol.Kafa && zemin != null)
-                v.x = 0f; // oynanmayan Kafa olduğu yerde dursun
+                v.x = 0f;
 
-            if (Time.time - kafaZiplaZamani < 0.15f && zemin != null)
+            // Renkli kalemler: sarı çizgi zıplatır, mavi çizgi kaydırır — Coloured pens: yellow line bounces, blue line slides
+            var cizgi = zemin != null ? zemin.GetComponent<KalemCizgisi>() : null;
+            var zt = cizgi != null ? cizgi.Tur : MurekkepTuru.Normal;
+            if (zt == MurekkepTuru.Kaygan)
             {
-                v.y = Ayar.Zipla2D;
+                float y0 = kafaYatay != 0f ? Mathf.Sign(kafaYatay) : Mathf.Abs(kaymaHizi) > 0.1f ? Mathf.Sign(kaymaHizi) : 0f;
+                kaymaHizi = Mathf.MoveTowards(kaymaHizi, y0 * KaymaHizi, 16f * Time.fixedDeltaTime);
+                v.x = kaymaHizi;
+            }
+            else if (zemin != null) kaymaHizi = 0f;
+            else
+            {
+                v.x = Mathf.Clamp(v.x + kaymaHizi, -KaymaHizi, KaymaHizi);   // Kayıp atlayan hızını korur — Momentum carries into the jump
+                kaymaHizi = Mathf.MoveTowards(kaymaHizi, 0f, 2.5f * Time.fixedDeltaTime);
+            }
+            if (zt == MurekkepTuru.Ziplatan && yon * v.y <= 0.5f)
+            {
+                v.y = ZiplatanHiz * yon;
                 kafaZiplaZamani = -10f;
                 SesYonetici.Herkese(Ses.Zipla);
             }
+
+            // Sapan: fırlatılan KAFA yere inene kadar yatay hızını korur (az bir hava kontrolüyle) — Slingshot: a launched KAFA keeps its horizontal speed until landing (with slight air control)
+            if (firlatmaX != 0f)
+            {
+                if (zemin != null && Time.time - firlatmaZamani > 0.25f) firlatmaX = 0f;
+                else v.x = firlatmaX + kafaYatay * 1.5f;
+            }
+
+            // Vantilatör: havadaki KAFA rüzgârla savrulur — Fan: airborne KAFA drifts with the wind
+            if (zemin == null) v.x += VantilatorAlani.RuzgarItisi(Rb2.position);
+
+            if (Time.time - kafaZiplaZamani < 0.15f && zemin != null)
+            {
+                v.y = Ayar.Zipla2D * yon;
+                kafaZiplaZamani = -10f;
+                SesYonetici.Herkese(Ses.Zipla);
+                SessizBekci.Duyur(Ayar.GurultuZiplaKafa);
+            }
+            // Mutfak: buhar sütunu KAFA'yı yukarı taşır — Kitchen: steam column lifts KAFA
+            float buhar = MutfakAlani.BuharItisi(Rb2.position);
+            if (buhar > 0f) v.y = Mathf.Max(v.y, buhar);
             Rb2.linearVelocity = v;
         }
 
         readonly Collider2D[] temas = new Collider2D[6];
 
-        Collider2D Zemin2D()
+        float tabanYercekimi;
+        float kaymaHizi;
+        float firlatmaX, firlatmaZamani;
+
+        /// <summary>Sapan: KAFA'yı verilen hızla fırlat (sunucu) — Slingshot: launch KAFA with the given velocity (server)</summary>
+        public void Firlat(Vector2 hiz)
         {
-            Vector2 ayak = Rb2.position + Vector2.down * 1.0f;
+            if (!IsServer) return;
+            firlatmaX = hiz.x;
+            firlatmaZamani = Time.time;
+            kafaZiplaZamani = -10f;
+            kaymaHizi = 0f;
+            Rb2.position += Vector2.up * 0.15f;     // Zeminden ayrılsın — Lift off the ground
+            Rb2.linearVelocity = hiz;
+        }
+        const float KaymaHizi = 12f;     // Mavi çizgide ulaşılan hız — Speed reached on a blue line
+        const float ZiplatanHiz = 18f;   // Sarı çizginin fırlatması (~6,5 m) — Yellow line bounce (~6.5 m)
+
+        Collider2D Zemin2D(float yon = 1f)
+        {
+            Vector2 ayak = Rb2.position + Vector2.down * (1.0f * yon); // Ters yer çekiminde "ayak" tepededir — With gravity flipped the "feet" are on top
             var filtre = new ContactFilter2D { useLayerMask = true, layerMask = Katman.Maske2D, useTriggers = false };
             int n = Physics2D.OverlapBox(ayak, new Vector2(0.7f, 0.15f), 0f, filtre, temas);
             for (int i = 0; i < n; i++)
             {
                 var c = temas[i];
                 if (c.attachedRigidbody == Rb2) continue;
-                // Gölge tek yönlü: içinden geçerken değil, ancak üstüne basınca zemin sayılır
+                // Gölge tek yönlü: ancak üstüne basınca zemin sayılır — Shadow is one-way: ground only when stepped on from above
                 var gp = c.GetComponent<GolgePlatform>();
-                if (gp != null && (Rb2.linearVelocity.y - gp.Hiz.y > 0.5f || ayak.y < c.bounds.max.y - 0.2f)) continue;
+                if (gp != null && (yon * (Rb2.linearVelocity.y - gp.Hiz.y) > 0.5f || (yon > 0f ? ayak.y < c.bounds.max.y - 0.2f : ayak.y > c.bounds.min.y + 0.2f))) continue;
                 return c;
             }
             return null;
@@ -436,16 +722,29 @@ namespace KafaNereye
         void TutulanKutuyuTasi()
         {
             if (tutulan == null) return;
-            // Kutu kameranın baktığı yönde, göğsün önünde: yukarı bakınca kutu yükselir (Kafa için asansör!)
+            // Kutu bakış yönünde göğüs önünde: yukarı bakınca yükselir (Kafa için asansör) — Box follows gaze; looking up lifts it (an elevator for Kafa)
             Vector3 hedef = GogusNoktasi + BakisYonu * 1.9f;
             hedef.y = Mathf.Max(hedef.y, Cc.transform.position.y - 0.4f);
             tutulan.HedefeCek(hedef);
         }
 
+        float sonTehlike = -10f;
+
+        /// <summary>Kafa silgiye değdi (sunucu): düşmüş sayılır, başa döner — Kafa touched an eraser (server): counts as a fall, respawns</summary>
+        public void KafaTehlikeyeDegdi()
+        {
+            if (!IsServer || OyunDurumu.I == null || !OyunDurumu.I.OyunAktif || Time.time - sonTehlike < 1f) return;
+            sonTehlike = Time.time;
+            Bolum b = Bolum.Get(OyunDurumu.I.BolumNo.Value);
+            if (b == null) return;
+            OyunDurumu.I.Dustu();
+            KafaDog(b);
+        }
+
         void DusmeKontrol()
         {
             Bolum b = Bolum.Get(OyunDurumu.I.BolumNo.Value);
-            if (Rb2.position.y < b.OlumY)
+            if (Rb2.position.y < b.OlumY || Rb2.position.y > b.OlumUstY)
             {
                 OyunDurumu.I.Dustu();
                 KafaDog(b);
@@ -458,7 +757,7 @@ namespace KafaNereye
             }
         }
 
-        /// <summary>3D karakter bir şeye çarptığında (sadece sunucuda) çağrılır.</summary>
+        /// <summary>3D karakter bir şeye çarpınca çağrılır (sadece sunucu) — Called when the 3D character hits something (server only)</summary>
         public void Carpti(ControllerColliderHit hit)
         {
             if (!IsServer) return;

@@ -1,19 +1,22 @@
+// BEDEN'in taşıyıp fırlatabildiği, sabitlenebilen ve plakaya oturtulabilen ağ kutusunu yönetir; fiziğini sunucu yürütür.
+// Handles the networked box BEDEN can carry, throw, pin in place or lock onto plates; the server runs its physics.
+
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>Taşınabilir, fırlatılabilir kutu. Fiziği sunucu yürütür.</summary>
+    /// <summary>Taşınabilir, fırlatılabilir kutu; fiziği sunucu yürütür — Carryable, throwable box; server-side physics</summary>
     [RequireComponent(typeof(Rigidbody))]
     public class KutuNet : NetworkBehaviour
     {
         public float OlumY = -12f;
 
         public readonly NetworkVariable<bool> Kilitli = new NetworkVariable<bool>(false);
-        /// <summary>BEDEN kutuyu F ile olduğu yere sabitledi: kıpırdamaz, gölgesi sağlam basamak olur.</summary>
+        /// <summary>F ile sabitlendi: kıpırdamaz, gölgesi sağlam basamak olur — Pinned with F: its shadow becomes a solid step</summary>
         public readonly NetworkVariable<bool> Sabit = new NetworkVariable<bool>(false);
-        /// <summary>Şu an BEDEN'in elinde mi? (gölge önizlemesi için)</summary>
+        /// <summary>Şu an BEDEN'in elinde mi? (gölge önizlemesi için) — Held by BEDEN right now? Used for shadow preview</summary>
         public readonly NetworkVariable<bool> Tutuluyor = new NetworkVariable<bool>(false);
         GameObject sabitIsareti;
 
@@ -38,7 +41,7 @@ namespace KafaNereye
             IsaretGoster(Sabit.Value);
         }
 
-        /// <summary>Sabit kutunun kenarlarında turkuaz çerçeve.</summary>
+        /// <summary>Sabit kutunun kenarlarında turkuaz çerçeve — Turquoise outline on a pinned box</summary>
         void IsaretGoster(bool goster)
         {
             if (goster && sabitIsareti == null)
@@ -90,7 +93,7 @@ namespace KafaNereye
             if (nt != null) nt.Teleport(konum, donus, transform.localScale);
         }
 
-        // ---------- Sunucu ----------
+        // Sunucu — Server
         public void Sifirla()
         {
             if (!IsServer) return;
@@ -102,6 +105,15 @@ namespace KafaNereye
             Rb.useGravity = true;
             Rb.freezeRotation = false;
             Isinla(baslangicKonum, baslangicDonus);
+        }
+
+        /// <summary>Atölye: başlangıç yerini değiştir ve oraya koy — Workshop: move spawn point and place box there</summary>
+        public void YeniBaslangic(Vector3 konum)
+        {
+            if (!IsServer) return;
+            baslangicKonum = konum;
+            baslangicDonus = Quaternion.identity;
+            Sifirla();
         }
 
         public void Tutuldu()
@@ -119,14 +131,19 @@ namespace KafaNereye
             Rb.freezeRotation = false;
         }
 
+        /// <summary>Mıknatıs: kutupları hep arka duvara (demir şeride, +Z) baksın — Magnet: poles always face the back wall (iron strip, +Z)</summary>
+        [HideInInspector] public bool HareketeBak;
+        static readonly Quaternion DuvaraBak = Quaternion.Euler(90f, 0f, 0f); // Yerel +Y (kutuplar) → +Z — Local +Y (poles) → +Z
+
         public void HedefeCek(Vector3 hedef)
         {
             Rb.linearVelocity = Vector3.ClampMagnitude((hedef - Rb.position) * 16f, 25f);
             Rb.angularVelocity = Vector3.zero;
+            if (HareketeBak) { Rb.MoveRotation(Quaternion.Slerp(Rb.rotation, DuvaraBak, 0.2f)); return; }
             Rb.MoveRotation(Quaternion.Slerp(Rb.rotation, Quaternion.Euler(0f, Rb.rotation.eulerAngles.y, 0f), 0.3f));
         }
 
-        /// <summary>Olduğu yerde sabitle (havada bile): kıpırdamaz, itilemez.</summary>
+        /// <summary>Olduğu yerde sabitle (havada bile): kıpırdamaz, itilemez — Pin in place, even mid-air</summary>
         public void Sabitle()
         {
             if (!IsServer) return;
@@ -135,7 +152,7 @@ namespace KafaNereye
             Rb.angularVelocity = Vector3.zero;
             Rb.useGravity = true;
             Rb.freezeRotation = false;
-            // Düz dursun: gölgesi tam kare basamak olsun
+            // Düz dursun: gölgesi tam kare basamak olsun — Snap rotation so the shadow is a square step
             Rb.rotation = Quaternion.Euler(0f, Mathf.Round(Rb.rotation.eulerAngles.y / 90f) * 90f, 0f);
             KinematikYap(true);
             Sabit.Value = true;
@@ -147,7 +164,6 @@ namespace KafaNereye
             Rb.AddForce(itme, ForceMode.Impulse);
         }
 
-        /// <summary>Plakaya oturt: kutu sabitlenir.</summary>
         public void Kilitle(Vector3 konum)
         {
             GovdeKontrol.I?.BirakEger(this);
@@ -158,7 +174,6 @@ namespace KafaNereye
             Isinla(konum, Quaternion.identity);
         }
 
-        /// <summary>Hedefi vurunca kutu kaybolur.</summary>
         public void Gizle()
         {
             GovdeKontrol.I?.BirakEger(this);

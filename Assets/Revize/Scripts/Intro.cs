@@ -1,3 +1,6 @@
+// Açılışta ekip logosu videosunu, kısa tanıtım filmini ve oyunun adını oynatır; herhangi bir tuşla geçilir.
+// Plays the team logo video, a short intro film and the game title at startup; any key skips.
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,17 +9,13 @@ using UnityEngine.Video;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Oyun açılırken: önce ekip logosu (VARKHUN videosu), sonra oyunun kendi sahnesinden çekilmiş
-    /// kısa bir tanıtım (İngilizce anlatım, Türkçe altyazı), en sonda oyunun adı. Herhangi bir tuşla geçilir.
-    /// Oyun oturumu başına bir kez oynar (odadan ayrılıp menüye dönünce tekrar oynamaz).
-    /// </summary>
+    /// <summary>Oturum başına bir kez oynar (menüye dönünce tekrar oynamaz) — Plays once per session (not again on return to menu)</summary>
     public class Intro : MonoBehaviour
     {
         public static bool Aktif { get; private set; }
         static bool gosterildi;
 
-        // Editörde "Domain Reload" kapalıysa statikler Play'ler arasında kalır: her Play'de sıfırla
+        // Editörde "Domain Reload" kapalıysa statikler kalır: her Play'de sıfırla — Reset statics each Play when Domain Reload is off
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla() { gosterildi = false; Aktif = false; }
 
@@ -48,7 +47,6 @@ namespace KafaNereye
         GameObject arayuzTuval;
         bool gec;
 
-        // Sahnede geçici olarak değiştirdiklerimiz (bitince geri koyarız)
         Transform kutu;
         Vector3 kutuKonum;
         Quaternion kutuDonus;
@@ -65,37 +63,35 @@ namespace KafaNereye
         {
             var kb = Keyboard.current;
             var fare = Mouse.current;
-            if ((kb != null && kb.anyKey.wasPressedThisFrame) || (fare != null && fare.leftButton.wasPressedThisFrame))
+            if ((kb != null && kb.anyKey.wasPressedThisFrame) || (fare != null && fare.leftButton.wasPressedThisFrame) || Kumanda.GecBasildi())
                 gec = true;
         }
 
         IEnumerator Oynat()
         {
-            yield return null; // diğer sistemler (kamera, arayüz, gövdeler) kurulsun
+            yield return null;
             kam = KameraRig.Kamera;
             TuvalKur();
             var a = Arayuz.I != null ? Arayuz.I.transform.Find("Arayuz_Canvas") : null;
             if (a != null) { arayuzTuval = a.gameObject; arayuzTuval.SetActive(false); }
 
-            // Videoları baştan hazırla: logo oynarken tanıtım filmi de yüklensin, arada bekleme/siyah ekran olmasın
+            // Videoları baştan hazırla: logo oynarken film yüklensin, siyah ekran olmasın — Preload videos to avoid a black gap
             VideoPlayer vpLogo = LogoVideosu != null ? Oynatici(LogoVideosu) : null;
             VideoPlayer vpFilm = TanitimVideosu != null ? Oynatici(TanitimVideosu) : null;
 
-            // 1) Ekip logosu
             if (vpLogo != null)
             {
                 yield return Oynat(vpLogo, true);
                 if (gec) { yield return Bitir(); yield break; }
             }
 
-            // 2) Tanıtım filmi (Türkçe altyazı ve İngilizce anlatım videonun içinde)
+            // 2) Tanıtım filmi (altyazı ve anlatım videonun içinde) — 2) Intro film (subtitles and narration baked in)
             if (vpFilm != null)
             {
                 yield return Oynat(vpFilm, vpLogo == null);
                 if (gec) { yield return Bitir(); yield break; }
             }
 
-            // 3) Oyunun adı
             yield return Baslik();
             yield return Bitir();
         }
@@ -113,7 +109,7 @@ namespace KafaNereye
             vp.renderMode = VideoRenderMode.RenderTexture;
             vp.targetTexture = new RenderTexture((int)Mathf.Max(16, klip.width), (int)Mathf.Max(16, klip.height), 0);
             if (klip == TanitimVideosu && FilmSesi != null)
-                vp.audioOutputMode = VideoAudioOutputMode.None; // ses ayrı dosyadan çalınır
+                vp.audioOutputMode = VideoAudioOutputMode.None; // Ses ayrı dosyadan çalınır — Audio plays from a separate file
             else if (klip.audioTrackCount > 0)
             {
                 var kaynak = go.AddComponent<AudioSource>();
@@ -135,7 +131,7 @@ namespace KafaNereye
             if (!vp.isPrepared || gec) yield break;
 
             vp.Play();
-            // İlk kare gelene kadar önceki görüntü ekranda kalsın (siyah boşluk olmasın)
+            // İlk kare gelene kadar önceki görüntü kalsın (siyah boşluk olmasın) — Keep previous image until first frame (no black gap)
             float ilk = Time.unscaledTime + 1f;
             while (vp.frame < 1 && Time.unscaledTime < ilk && !gec) yield return null;
             videoEkrani.texture = vp.targetTexture;
@@ -153,7 +149,7 @@ namespace KafaNereye
             {
                 float g = Time.unscaledTime - bas;
                 karartma.color = new Color(0, 0, 0, karadanAc ? Mathf.Clamp01(1f - g / 0.4f) : 0f);
-                // Bitiş: oynatıcı durduysa ya da süre dolduysa (zaman damgası kaysa bile takılmasın)
+                // Oynatıcı durduysa ya da süre dolduysa bitir (zaman damgası kaysa bile takılmasın) — End on stop or timeout, robust to timestamp drift
                 if ((!vp.isPlaying && g > 0.5f) || g > sure + 0.5f || vp.time >= sure - 0.05) break;
                 yield return null;
             }
@@ -181,7 +177,7 @@ namespace KafaNereye
 
         IEnumerator Bitir()
         {
-            // Karart, her şeyi geri koy, menüyü aç, aydınlat
+            // Karart, her şeyi geri koy, menüyü aç, aydınlat — Fade out, restore, open menu, fade in
             float bas = Time.unscaledTime;
             float ilk = karartma.color.a;
             while (Time.unscaledTime - bas < 0.3f)
@@ -224,7 +220,6 @@ namespace KafaNereye
             Destroy(gameObject);
         }
 
-        // ---------------- Arayüz ----------------
         void TuvalKur()
         {
             var tg = new GameObject("Intro_Canvas");

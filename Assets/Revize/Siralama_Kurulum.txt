@@ -1,0 +1,33 @@
+SIRALAMA KURULUMU (bir kez, 5 dakika)
+=====================================
+
+Oyun sıralamaları Unity'nin "Leaderboards" servisinde tutar. Paket projeye eklendi
+(Packages/manifest.json: com.unity.services.leaderboards 2.3.4); Unity açılınca kendisi indirir.
+
+Tablolar Unity Cloud panelinde bir kez oluşturulmalı:
+
+1) https://cloud.unity.com  >  projeni seç (Relay/Vivox'u kullandığın proje)
+2) Products > Leaderboards > Create leaderboard
+
+   Tablo 1 (günün bulmacası)
+     Leaderboard ID : kn_gunluk
+     Name           : Günün Bulmacası
+     Sort order     : Ascending   (küçük süre önde)
+     Update type    : Keep best score
+     Reset          : her gün, 00:00 UTC  (Reset schedule: Daily)
+
+   Tablo 2 (toplam yıldız)
+     Leaderboard ID : kn_yildiz
+     Name           : Toplam Yıldız
+     Sort order     : Descending  (çok yıldız önde)
+     Update type    : Keep best score
+     Reset          : yok
+
+3) Bitti. Oyunda: ana menü > SIRALAMA.
+
+Notlar
+- ID'ler tam olarak "kn_gunluk" ve "kn_yildiz" olmalı (küçük harf).
+- İnternet yoksa ya da tablolar kurulmadıysa oyun etkilenmez; sıralama sayfası bunu yazar.
+- Sıralamada görünen ad, oyuncunun çevrimiçi adıdır (ONLINE sayfasından değiştirilebilir).
+  İki kişi oynadıysa ortağın adı da yanında görünür ("Keos & Ali").
+- Sunum modunda (tek kişi) skor gönderilmez.

@@ -1,3 +1,6 @@
+// Aynı ağdaki (okul, ev) odaları otomatik bulur; IP yazmaya gerek kalmaz.
+// Finds rooms on the same local network (school, home) automatically, so no IP typing is needed.
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -8,10 +11,6 @@ using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Aynı ağdaki (okul, ev) odaları otomatik bulur: odayı kuran saniyede bir "buradayım" yayını yapar,
-    /// LAN sayfasındaki oyuncu bu yayınları dinleyip listeler. IP yazmaya gerek kalmaz.
-    /// </summary>
     public class LanBulucu : MonoBehaviour
     {
         public const int Port = 47777;
@@ -20,9 +19,9 @@ namespace KafaNereye
         public struct Oda { public string Ip, Isim; public float Zaman; }
 
         public static LanBulucu I { get; private set; }
-        /// <summary>LAN sayfası açıkken true: ağı dinler.</summary>
+        /// <summary>LAN sayfası açıkken true: ağı dinler — True while the LAN page is open: listens to the network</summary>
         public bool Dinle;
-        /// <summary>LAN odası kurulduğunda true: ağa yayın yapar.</summary>
+        /// <summary>LAN odası kurulunca true: ağa yayın yapar — True when hosting a LAN room: broadcasts</summary>
         public bool Yayinla;
 
         UdpClient dinleyici, yayinci;
@@ -36,7 +35,7 @@ namespace KafaNereye
         {
             simdi = Time.unscaledTime;
 
-            // --- Yayın (oda kuran): oda dolu değilken saniyede bir
+            // Yayın (oda kuran): oda dolu değilken saniyede bir — Broadcast (host): once per second while the room isn't full
             var nm = Unity.Netcode.NetworkManager.Singleton;
             bool yayinda = Yayinla && nm != null && nm.IsServer && nm.ConnectedClientsIds.Count < 2;
             if (yayinda && Time.unscaledTime - sonYayin > 1f)
@@ -51,16 +50,15 @@ namespace KafaNereye
                 catch (Exception e) { Debug.LogWarning("LAN yayını yapılamadı: " + e.Message); }
             }
 
-            // --- Dinleme (katılan)
+            // Dinleme (katılan) — Listening (joiner)
             if (Dinle && dinleyici == null && Time.unscaledTime - sonDeneme > 3f) { sonDeneme = Time.unscaledTime; DinlemeyiBaslat(); }
             if (!Dinle && dinleyici != null) DinlemeyiDurdur();
 
-            // Eski kayıtları temizle
             foreach (var k in bulunan)
                 if (Time.unscaledTime - k.Value.Zaman > 3.5f) bulunan.TryRemove(k.Key, out _);
         }
 
-        /// <summary>Şu an ağda görünen odalar.</summary>
+        /// <summary>Şu an ağda görünen odalar — Rooms currently visible on the network</summary>
         public List<Oda> Odalar()
         {
             var l = new List<Oda>(bulunan.Values);
@@ -81,7 +79,7 @@ namespace KafaNereye
             {
                 Debug.LogWarning("LAN dinlenemedi: " + e.Message);
                 try { dinleyici?.Close(); } catch { }
-                dinleyici = null; // 3 sn sonra yeniden denenir
+                dinleyici = null; // 3 sn sonra yeniden denenir — Retried after 3 s
             }
         }
 

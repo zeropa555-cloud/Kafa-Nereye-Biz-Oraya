@@ -1,9 +1,12 @@
+// Baskı plakası: üstüne kutu gelince kutuyu oturtur ve bölümün kilidini açar (sadece sunucu).
+// Pressure plate: locks a box onto itself and unlocks the level (server only).
+
 using Unity.Netcode;
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>Kutu üstüne gelince oturur ve bölümün kilidini açar.</summary>
+    /// <summary>Kutu üstüne gelince oturur ve bölümü açar — Seats the box on contact and unlocks the level</summary>
     public class BaskiPlakasiNet : MonoBehaviour
     {
         public Bolum Bolum;

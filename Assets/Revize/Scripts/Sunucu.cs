@@ -1,3 +1,6 @@
+// Bu bilgisayarın sunucu (oda kurucu) olup olmadığını söyleyen kısa yardımcı.
+// Small helper that tells whether this PC is the server (host).
+
 using Unity.Netcode;
 using UnityEngine;
 

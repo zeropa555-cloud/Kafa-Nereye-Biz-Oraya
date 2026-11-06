@@ -1,18 +1,16 @@
+// Odadaki kutu ışıklı şeritteyse gölgesini KAFA'nın sayfasına aynı x/y'de bir platform olarak düşürür.
+// Casts a box's shadow onto KAFA's page as a platform at the same x/y when the box sits in the room's light strip.
+
 using UnityEngine;
 
 namespace KafaNereye
 {
-    /// <summary>
-    /// Odadaki kutunun gölgesini defter sayfasına düşürür: kutu odanın ışıklı şeridindeyse
-    /// sayfada aynı x/y konumunda, kutunun boyunda bir platform belirir. Kutu taşınırsa gölge de taşınır.
-    /// Kutu elde ama şeridin dışındaysa sayfada kesik çizgili bir önizleme görünür ("ışığa koyarsan burada olur").
-    /// Her bilgisayar kendi kopyasını kutunun ağdan gelen konumuna göre günceller.
-    /// </summary>
+    /// <summary>Elde ama şerit dışındaki kutu için kesik önizleme; her PC kendi kopyası — Held box outside strip: dashed preview; each PC updates locally</summary>
     [RequireComponent(typeof(BoxCollider))]
     public class GolgeYansitici : MonoBehaviour
     {
         public Bolum Bolum;
-        /// <summary>Gölgenin üst yüzeyi kutudan biraz geniş: kenardan kayıp düşmesin.</summary>
+        /// <summary>Üst yüzey kutudan biraz geniş: kenardan kayıp düşmesin — Top a bit wider than the box so KAFA doesn't slip off</summary>
         public float EkGenislik = 0.35f;
 
         BoxCollider kutuCol;
@@ -38,8 +36,7 @@ namespace KafaNereye
             rb2.bodyType = RigidbodyType2D.Kinematic;
             rb2.interpolation = RigidbodyInterpolation2D.Interpolate;
             col2 = golge.AddComponent<BoxCollider2D>();
-            // Tek yönlü platform: gölgeye sadece üstten basılır. Yandan ya da alttan çarpışma yok,
-            // bu yüzden hareket eden gölge KAFA'yı asla itemez (duvardan geçiremez).
+            // Tek yönlü platform: hareket eden gölge KAFA'yı itemez, duvardan geçiremez — One-way platform: a moving shadow can't push KAFA through walls
             col2.usedByEffector = true;
             var efektor = golge.AddComponent<PlatformEffector2D>();
             efektor.useOneWay = true;
@@ -63,7 +60,6 @@ namespace KafaNereye
             Guncelle(true);
         }
 
-        /// <summary>Kesik çizgili çerçeve: 4 kenar × 3 parça.</summary>
         void OnizlemeKur()
         {
             onizleme = new GameObject(name + "_Onizleme");
@@ -93,7 +89,7 @@ namespace KafaNereye
             {
                 bool yatay = kenar < 2;
                 float uzun = yatay ? boyut.x : boyut.y;
-                float parca = uzun / 5f; // 3 çizgi, 2 boşluk
+                float parca = uzun / 5f; // 3 çizgi, 2 boşluk — 3 dashes, 2 gaps
                 for (int p = 0; p < 3; p++)
                 {
                     float ofset = -uzun / 2f + parca * (p * 2 + 0.5f);
@@ -117,7 +113,6 @@ namespace KafaNereye
 
         void Update()
         {
-            // Gölge yeni belirdiyse kısa bir "pof" büyümesi
             if (golge != null && golge.activeSelf && gorsel != null)
             {
                 float t = Time.time - sonAktifOlma;
@@ -137,7 +132,6 @@ namespace KafaNereye
             Vector2 hedef = new Vector2(b.center.x, b.center.y);
             Vector2 boyut = new Vector2(b.size.x, b.size.y) * 0.98f;
 
-            // Önizleme: kutu elde ama ışığın dışında
             bool onizle = gorunur && !seritte && kutu != null && kutu.Tutuluyor.Value;
             if (onizleme.activeSelf != onizle) onizleme.SetActive(onizle);
             if (onizle) OnizlemeYerlestir(hedef, boyut);
@@ -148,21 +142,20 @@ namespace KafaNereye
             oncekiAktif = seritte;
             if (!seritte) { platform.Hiz = Vector2.zero; return; }
 
-            // Çarpışma sadece gölgenin üst yüzünde ince bir tabaka: Kafa zıplarken gölgenin
-            // içinden yükselse bile içinde "takılı" kalmaz, inince üst yüze basar (tek yönlü platform)
+            // Çarpışma üst yüzde ince tabaka: içinden yükselen KAFA takılmaz — Collider is a thin top layer: KAFA rising through doesn't get stuck
             gorselYukseklik = boyut.y;
             const float kalinlik = 0.25f;
             col2.size = new Vector2(boyut.x + EkGenislik, kalinlik);
             col2.offset = new Vector2(0f, boyut.y / 2f - kalinlik / 2f);
             Vector2 hiz = ani ? Vector2.zero : (hedef - rb2.position) / Time.fixedDeltaTime;
-            platform.Hiz = hiz.sqrMagnitude > 400f ? Vector2.zero : hiz; // ışınlanma
+            platform.Hiz = hiz.sqrMagnitude > 400f ? Vector2.zero : hiz; // Çok hızlıysa ışınlanma say, platform hızı verme — Too fast means teleport: don't pass platform velocity
             if (ani || hiz.sqrMagnitude > 400f) { rb2.position = hedef; golge.transform.position = hedef; }
             else rb2.MovePosition(hedef);
         }
 
         void GolgeBelirdi()
         {
-            // Aynı kutu şeride girip çıkıp duruyorsa her seferinde bağırmasın
+            // Kutu şeride girip çıkıyorsa her seferinde ses çalmasın — Don't replay the sound when a box flickers in and out
             bool yeni = Time.time - sonPasif > 1.5f;
             sonAktifOlma = Time.time;
             if (!yeni || OyunDurumu.I == null || !OyunDurumu.I.OyunAktif) return;
