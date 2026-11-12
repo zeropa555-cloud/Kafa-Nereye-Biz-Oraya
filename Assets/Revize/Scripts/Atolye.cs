@@ -27,6 +27,20 @@ namespace KafaNereye
         public ZamanHareketli[] ZamanSilgileri, ZamanPlatformlari;
         public KaranlikSayfa Karanlik;
         public CamKoprusu Kopru;
+        [Header("Yeni parçalar (#48): kodda yoksa kapalı — New parts (#48): disabled when not in the code")]
+        public BalonAlani Balon;
+        public Transform BalonPompa, BalonSepet;
+        public SapanAlani Sapan;
+        public Transform SapanOda;
+        public Transform[] SapanSayfa;
+        public TersAlani Ters;
+        public Transform TersSovale;
+        public MuzikKutusuAlani Muzik;
+        public Transform MuzikOda;
+        public Rigidbody2D[] NotaHavuz;
+        public SlaytAlani Slayt;
+        public Transform SlaytOda;
+        public GameObject[] SlaytHavuz;            // Her birinde üç model: Model_0 (kütük), Model_1 (sal), Model_2 (çatı) — three models each
         [Header("Izgaraların dünyadaki yeri")]
         public float SayfaX0 = 3708f;
         public float OdaX0 = 3705f, OdaZ0 = 40f;
@@ -148,6 +162,119 @@ namespace KafaNereye
             float d0 = v.Demir.Count > 0 ? SayfaHucre(v.Demir[0].x, 0).x : SayfaX0;
             float d1 = v.Demir.Count > 1 ? SayfaHucre(v.Demir[1].x, 0).x : SayfaX0;
             Bolum.DemirBaslangic = new Vector2(d0, d1);
+            Bolum.OlumUstY = AtolyeVeri.Var(v.Sovale) ? Y0Ust : 1000f;   // Ters yer çekiminde tavanın üstünden de düşülür — with reverse gravity you can fall off the top too
+        }
+
+        float Y0Ust => AtolyeVeri.Y + 5f;
+
+        /// <summary>Yeni parçaları koddaki yerlerine taşır, kullanılmayanları kapatır — Moves the new parts to their coded spots, disables unused ones</summary>
+        void YeniParcalar(AtolyeVeri v)
+        {
+            // Balon: odada pompa, sayfada sepet — Balloon: pump in the room, basket on the page
+            if (Balon != null)
+            {
+                bool pompa = AtolyeVeri.Var(v.Pompa), sepet = AtolyeVeri.Var(v.Sepet);
+                if (BalonPompa != null) { BalonPompa.gameObject.SetActive(pompa); if (pompa) BalonPompa.position = OdaHucre(v.Pompa.x, v.Pompa.z); }
+                if (BalonSepet != null)
+                {
+                    BalonSepet.gameObject.SetActive(sepet);
+                    if (sepet)
+                    {
+                        Vector3 h = SayfaHucre(v.Sepet.x, v.Sepet.y);
+                        Balon.SepetX = h.x; Balon.TabanY = h.y + 0.5f;
+                        BalonSepet.position = new Vector3(h.x, h.y + 0.5f, 0f);
+                        if (Balon.Sepet != null) Balon.Sepet.position = BalonSepet.position;
+                    }
+                }
+                Balon.Yukseklik = 7f; Balon.IgneYuksekligi = 999f;   // Atölyede iğne yok: fazla şişen balon yine patlar — no pin in the workshop: overinflating still pops it
+                Balon.enabled = pompa && sepet;
+            }
+
+            // Sapan: odada dev sapan, sayfada en çok iki küçük sapan (önündeki 3 m fırlatır) — Slingshot: giant one in the room, up to two small ones on the page
+            if (Sapan != null)
+            {
+                bool oda = AtolyeVeri.Var(v.DevSapan);
+                if (SapanOda != null) { SapanOda.gameObject.SetActive(oda); if (oda) SapanOda.position = OdaHucre(v.DevSapan.x, v.DevSapan.z); }
+                var rampalar = new List<SapanAlani.Rampa>();
+                for (int i = 0; SapanSayfa != null && i < SapanSayfa.Length; i++)
+                {
+                    if (SapanSayfa[i] == null) continue;
+                    bool var_ = i < v.Sapanlar.Count;
+                    SapanSayfa[i].gameObject.SetActive(var_);
+                    if (!var_) continue;
+                    Vector3 h = SayfaHucre(v.Sapanlar[i].x, v.Sapanlar[i].y);
+                    float taban = h.y - 0.5f;
+                    SapanSayfa[i].position = new Vector3(h.x, taban, 0.7f);
+                    rampalar.Add(new SapanAlani.Rampa { X0 = h.x - 1.5f, X1 = h.x + 1.5f, YMax = taban + 3f });
+                }
+                Sapan.Rampalar = rampalar.ToArray();
+                Sapan.enabled = oda;   // Sayfada sapan yoksa da lastikler çizilsin — draw the bands even without a page slingshot
+            }
+
+            // Ters yer çekimi: odada şövale, bütün sayfa döner — Reverse gravity: easel in the room, the whole page flips
+            if (Ters != null)
+            {
+                bool var_ = AtolyeVeri.Var(v.Sovale);
+                if (TersSovale != null) { TersSovale.gameObject.SetActive(var_); if (var_) TersSovale.position = OdaHucre(v.Sovale.x, v.Sovale.z); }
+                Ters.X0 = SayfaX0 - 2f; Ters.X1 = SayfaX0 + AtolyeVeri.G + 2f;
+                Ters.enabled = var_;
+            }
+
+            // Müzik kutusu: odada kutu, sayfada en çok dört nota (çeyrek tur arayla) — Music box: box in the room, up to four notes (a quarter turn apart)
+            if (Muzik != null)
+            {
+                bool kutu = AtolyeVeri.Var(v.MuzikKutusu);
+                if (MuzikOda != null) { MuzikOda.gameObject.SetActive(kutu); if (kutu) MuzikOda.position = OdaHucre(v.MuzikKutusu.x, v.MuzikKutusu.z); }
+                var notalar = new List<MuzikKutusuAlani.Nota>();
+                for (int i = 0; NotaHavuz != null && i < NotaHavuz.Length; i++)
+                {
+                    if (NotaHavuz[i] == null) continue;
+                    bool var_ = i < v.Notalar.Count;
+                    NotaHavuz[i].gameObject.SetActive(var_);
+                    if (!var_) continue;
+                    Vector3 h = SayfaHucre(v.Notalar[i].x, v.Notalar[i].y);
+                    var n = new MuzikKutusuAlani.Nota { Rb = NotaHavuz[i], TabanY = h.y + 0.5f, Genlik = 3f, Faz0 = i * Mathf.PI / 2f };
+                    n.Gp = NotaHavuz[i].GetComponent<GolgePlatform>();
+                    float y0 = n.TabanY + n.Genlik * (0.5f - 0.5f * Mathf.Cos(n.Faz0));
+                    NotaHavuz[i].position = new Vector2(h.x, y0); NotaHavuz[i].transform.position = new Vector3(h.x, y0, 0f);
+                    n.Y = y0;
+                    notalar.Add(n);
+                }
+                Muzik.Notalar = notalar.ToArray();
+                Muzik.enabled = kutu;
+            }
+
+            // Slayt makinesi: odada projektör, sayfada üç slaydın platformları — Slide projector: projector in the room, the three slides' platforms on the page
+            if (Slayt != null)
+            {
+                bool makine = AtolyeVeri.Var(v.Projektor);
+                if (SlaytOda != null) { SlaytOda.gameObject.SetActive(makine); if (makine) SlaytOda.position = OdaHucre(v.Projektor.x, v.Projektor.z); }
+                var platlar = new List<GameObject>();
+                var slayt = new List<int>();
+                for (int i = 0; SlaytHavuz != null && i < SlaytHavuz.Length; i++)
+                {
+                    var p = SlaytHavuz[i];
+                    if (p == null) continue;
+                    bool var_ = i < v.Slaytlar.Count;
+                    p.SetActive(var_);
+                    if (!var_) continue;
+                    var s = v.Slaytlar[i];
+                    Vector3 h = SayfaHucre(s.x, s.y);
+                    p.transform.position = new Vector3(h.x, h.y + 0.5f, 0f);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        var m = p.transform.Find("Model_" + k);
+                        if (m != null) m.gameObject.SetActive(k == s.s);
+                    }
+                    var c = p.GetComponent<Collider2D>();
+                    if (c != null) c.enabled = true;
+                    platlar.Add(p); slayt.Add(s.s);
+                }
+                Slayt.Platformlar = platlar.ToArray();
+                Slayt.PlatformSlayt = slayt.ToArray();
+                Slayt.enabled = makine;
+                Slayt.Yenile();
+            }
         }
 
         static int SahteMaske(AtolyeVeri v)
@@ -248,6 +375,7 @@ namespace KafaNereye
                 }
             }
             CamlariKur(v);
+            YeniParcalar(v);
             if (Bolum.Cikis3D != null) Bolum.Cikis3D.position = OdaHucre(v.Cikis3DX, v.Cikis3DZ) + Vector3.up * 1.5f;
 
             // Kapılar (KAFA şaltere basınca iner), plaka, hedef, saat, ayna — Doors (lower when KAFA hits the switch), plate, target, clock, mirror

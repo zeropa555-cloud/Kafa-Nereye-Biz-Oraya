@@ -107,9 +107,30 @@ namespace KafaNereye
             /* 31 İp Makarası (Çatı Katı) */ new[] {
                 "KAFA sol asansöre binsin, BEDEN sarsın: sol asansör ortadaki rafa (6 m) gelince KAFA rafa geçsin.",
                 "Sonra BEDEN bıraksın: sağ asansör yükselir. Rafın hizasından geçerken KAFA atlasın, asansör onu en üste taşır. Kaçarsa BEDEN biraz sarıp geri indirsin." },
-            /* 32 Son Sayfa */ new[] {
-                "Mor takas noktalarından biri sayfada, biri odada. İkiniz aynı anda basınca roller değişir; takas yapmadan bölüm bitmez.",
-                "Takastan sonra öbür karakteri oynuyorsunuz: gizli platformları artık ötekiniz tarif edecek." },
+            /* 32 Sayfa Katlama (Çocuk Odası) */ new[] {
+                "BEDEN kitaba tıklayıp sayfayı katlasın: kanattaki basamak KAFA'nın tarafına gelir. KAFA basamağa çıksın.",
+                "KAFA basamaktayken BEDEN sayfayı geri açsın: basamak KAFA'yı karşıya taşır. KAFA oradan son zemine atlayıp şaltere bassın, BEDEN'in kapısı açılır." },
+            /* 33 Daktilo (Çatı Katı) */ new[] {
+                "Her tuş KAFA'nın önüne bir harf basar ve harf orada kalır. Önce tek satırda üç-dört harf yazın, KAFA üstünden yürüsün.",
+                "Yükselmek için BEDEN masanın yanındaki büyük kolu çeksin (satır) ve sonra harf bassın: harf bir üst satıra çıkar, basamak olur. Takılırsanız sağ düğme imleci başa alır." },
+            /* 34 Ev Kedisi (Bahçe) */ new[] {
+                "Kedi en yakın saksıya yürür. BEDEN yün yumağını tutup gezdirsin ya da kedinin önüne atsın: kedi yumakla oynarken KAFA asma saksılardan hızla geçsin.",
+                "Yumak durursa kedi birkaç saniyede sıkılır; BEDEN yumağı arada bir oynatsın. Saksı devrilirse BEDEN ona sol tıklasın, ama tıklarken elindeki yumağı bırakır." },
+            /* 35 Kar Küresi (Çalışma Masası) */ new[] {
+                "BEDEN küreyi iki kez sallasın: sol yığın iki kat olunca KAFA ondan ilk bloğa zıplar.",
+                "Lamba yanarken altındaki kar hemen erir. BEDEN önce lambayı kapatsın, sonra küreyi üç kez sallasın; KAFA hemen yığından yüksek bloğa çıksın. Lamba birkaç saniye sonra yeniden yanar." },
+            /* 36 Tren Makası (Çocuk Odası) */ new[] {
+                "KAFA vagona binsin. BEDEN 1. makası düze çevirsin: yukarı giden yol çıkmaz.",
+                "2. makas yaylı, 3 saniye açık kalır. Vagon 2. makasa yaklaşınca KAFA \"şimdi!\" desin, BEDEN kolu çevirsin: vagon yukarıdaki çıkış istasyonuna çıkar." },
+            /* 37 Slayt Makinesi (Çatı Katı) */ new[] {
+                "Sıra orman, deniz, şehir, orman, deniz. KAFA her platformda dursun; BEDEN ancak KAFA \"şimdi!\" deyince makineye tıklasın.",
+                "Geçişten sonra eski platform 1 saniye kadar yanıp söner ama tutar: KAFA bu sürede yeni platforma zıplasın. Düşerseniz BEDEN slaydı ormana getirsin." },
+            /* 38 Sulama (Bahçe) */ new[] {
+                "BEDEN kovayı alıp 1. tarha döksün, KAFA yaprağa çıkınca 2. tarha. Kovada iki dökümlük su var: boşalınca BEDEN kovayı ortadaki hortum makarasına götürüp doldursun, sonra 3. tarha koşsun.",
+                "Sırık 9 saniye taze kalır, sonra solar. KAFA bir sonraki sırığı söylesin; BEDEN 3. ve 4. tarhı KAFA yaklaşınca sulasın ki yapraklar tam o sırada büyümüş olsun." },
+            /* 39 Son Sayfa */ new[] {
+                "Her istasyonu geçince kontrol noktası açılır: düşen ya da suya batan o istasyonun başına döner. Acele etmeyin; BEDEN her odada KAFA'nın istasyonunu bekleyip sırayla ilerlesin.",
+                "En sonda mor takas noktalarına ikiniz aynı anda basın: roller değişir. Gizli platformları artık öbürünüz görür ve tarif eder; takas yapmadan bölüm bitmez." },
         };
 
         /// <summary>Geçen süreye göre açık ipucu sayısı (0, 1, 2) — Number of unlocked hints for elapsed time</summary>

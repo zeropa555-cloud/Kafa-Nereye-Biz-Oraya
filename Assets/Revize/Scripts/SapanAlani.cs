@@ -33,7 +33,7 @@ namespace KafaNereye
         bool oncekiGeriliyor;
         readonly List<Transform> noktalar = new List<Transform>();
 
-        public static SapanAlani Bul(Bolum b) => b != null ? b.GetComponent<SapanAlani>() : null;
+        public static SapanAlani Bul(Bolum b) => b != null && b.GetComponent<SapanAlani>() is SapanAlani a && a.enabled ? a : null;   // Atölyede kullanılmayan parça kapalı durur — unused workshop parts stay disabled
 
         public float Gerginlik => Bolum != null && Bolum.IsSpawned ? Bolum.SapanGerginlik.Value : 0f;
         public bool Geriliyor => Bolum != null && Bolum.IsSpawned && Bolum.SapanGeriliyor.Value;

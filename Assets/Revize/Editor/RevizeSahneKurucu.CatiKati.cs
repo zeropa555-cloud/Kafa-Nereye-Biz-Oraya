@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static partial class RevizeSahneKurucu
 {
-    const float CatiX0 = 6180f, CatiX1 = 6662f;
+    const float CatiX0 = 6180f, CatiX1 = 6942f;   // 6796-6840: daktilo (#42), 6876-6926: slayt makinesi (#45) — typewriter, slide projector
 
     static Material mCatiIsik2D, mCatiIsik3D, mCatiIsikHuzme, mCatiIp2D, mCatiKiris2D;
 

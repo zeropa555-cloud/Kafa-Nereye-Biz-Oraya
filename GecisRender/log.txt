@@ -1,0 +1,16 @@
+11:39:45 basladi / started
+11:39:45 Mutfak basliyor / starting
+11:42:30 Mutfak bitti / done  kod=0  165 sn
+11:42:30 Cocuk basliyor / starting
+11:45:16 Cocuk bitti / done  kod=0  166 sn
+11:45:16 Bahce basliyor / starting
+11:48:01 Bahce bitti / done  kod=0  165 sn
+11:48:01 Banyo basliyor / starting
+11:51:07 Banyo bitti / done  kod=0  186 sn
+11:51:07 OyunOdasi basliyor / starting
+11:54:09 OyunOdasi bitti / done  kod=0  182 sn
+11:54:09 CatiKati basliyor / starting
+11:56:49 CatiKati bitti / done  kod=0  160 sn
+11:56:49 SonSayfa basliyor / starting
+11:59:28 SonSayfa bitti / done  kod=0  160 sn
+11:59:28 HEPSI BITTI / ALL DONE

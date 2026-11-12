@@ -38,6 +38,7 @@ namespace KafaNereye
         Vector2 bedenGirdi;   // x: yana, y: ileri (kameraya göre) — x: sideways, y: forward (camera-relative)
         bool bedenKosu;
         float bedenZiplaZamani = -10f;
+        float sonKafaZiplama = -10f, sonBedenZiplama = -10f; // Sessiz bölüm: art arda zıplama — quiet level: jumping again
         float sonCizim = -10f;
         float dikeyHiz;
         KutuNet tutulan;
@@ -183,11 +184,38 @@ namespace KafaNereye
             MakaraAlani.HepsiniBirak();
         }
 
+        /// <summary>Bakış ışınının değdiği ilk daktilo parçası (yarım metre geriden atılır: masaya dayanınca da çalışsın)
+        /// The first typewriter part the look ray touches (cast from half a metre back so it works when leaning on the desk)</summary>
+        DaktiloAleti BakilanDaktiloParcasi()
+        {
+            Vector3 yon = BakisYonu;
+            var vurus = Physics.SphereCastAll(GogusNoktasi - yon * 0.5f, 0.05f, yon, Ayar.TutmaMesafesi + 0.5f,
+                Katman.Maske3D, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(vurus, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var h in vurus)
+            {
+                var d = DaktiloAleti.Bul(h.collider);
+                if (d != null && d.Alan != null) return d;
+            }
+            return null;
+        }
+
         [Rpc(SendTo.Server)]
         public void BedenTutRpc(bool muslukDahil = false, bool tekBasis = false, RpcParams p = default)
         {
             if (!Gonderen(Rol.Beden, p)) return;
             if (tutulan != null) { Birak(); SesYonetici.Herkese(Ses.Tut); SessizBekci.Duyur(Ayar.GurultuBirak); return; }
+            // Elde sulama kovası varken sol tık: tarha dök, makarada doldur ya da yere bırak — with the watering can in hand: pour, fill or put down
+            var eldeKova = SulamaAlani.KovaEldeki();
+            if (eldeKova != null) { eldeKova.EldeTikla(this); return; }
+
+            // Daktilo: kalın SphereCast göğüs hizasındaki boşluk çubuğuna takılıp tuşlara ulaşamıyordu; ince ışınla tam bakılan parçayı bul
+            // Typewriter: the thick SphereCast caught the space bar at chest height and never reached the keys; find the exact part with a thin ray
+            if (DaktiloAlani.Yakindaki(GogusNoktasi, 4f) != null)
+            {
+                var dkp = BakilanDaktiloParcasi();
+                if (dkp != null) { dkp.Alan.Bas(dkp.Tur); return; }
+            }
 
             // Ayna: sağına tıklanırsa sağa, soluna tıklanırsa sola döner — Mirror turns toward the clicked side
             if (Physics.SphereCast(GogusNoktasi, 0.3f, BakisYonu, out RaycastHit ah, Ayar.TutmaMesafesi,
@@ -218,6 +246,49 @@ namespace KafaNereye
                 if (sa != null && sa.Alan != null)
                 {
                     sa.Alan.Tikla(sa.Tur);
+                    SesYonetici.Herkese(Ses.Tik);
+                    return;
+                }
+                var dk = DaktiloAleti.Bul(ah.collider);
+                if (dk != null && dk.Alan != null)
+                {
+                    dk.Alan.Bas(dk.Tur);   // Sesi Bas çalar (tık ya da zil) — Bas plays the sound (click or bell)
+                    return;
+                }
+                var sk = SaksiAleti.Bul(ah.collider);
+                if (sk != null && sk.Alan != null && sk.Alan.Devrik(sk.No))
+                {
+                    sk.Alan.Dik(sk.No);   // Devrik saksıyı tabureye geri koy (sesi Dik çalar) — put the fallen pot back on its stool (Dik plays the sound)
+                    return;
+                }
+                var ka = KarAleti.Bul(ah.collider);
+                if (ka != null && ka.Alan != null)
+                {
+                    if (ka.Cesit == KarAleti.Tur.Kure) ka.Alan.Salla(); else ka.Alan.Lamba();   // Sesi alan çalar — the area plays the sound
+                    return;
+                }
+                var su = SulamaAleti.Bul(ah.collider);
+                if (su != null && su.Alan != null)
+                {
+                    su.Alan.Tikla(su.No);   // Kova yerdeyse: kovayı al; değilse "önce kovayı al" tıkı (sesi alan çalar) — pick up the can, or a "get the can first" click
+                    return;
+                }
+                var sl = SlaytAleti.Bul(ah.collider);
+                if (sl != null && sl.Alan != null)
+                {
+                    sl.Alan.Ilerle();   // Sesi alan çalar — the area plays the sound
+                    return;
+                }
+                var tr = TrenAleti.Bul(ah.collider);
+                if (tr != null && tr.Alan != null)
+                {
+                    tr.Alan.Makasla(tr.No);   // Sesi alan çalar — the area plays the sound
+                    return;
+                }
+                var kt = KatlamaAleti.Bul(ah.collider);
+                if (kt != null && kt.Alan != null)
+                {
+                    kt.Alan.Tikla();
                     SesYonetici.Herkese(Ses.Tik);
                     return;
                 }
@@ -273,7 +344,7 @@ namespace KafaNereye
                 var van = VantilatorAleti.Bul(ah.collider);
                 if (van != null && van.Alan != null)
                 {
-                    van.Alan.Tikla();
+                    van.Bas();   // Tuşsa o yön, gövdeyse sıradaki — a button picks its direction, the body cycles
                     SesYonetici.Herkese(Ses.Tik);
                     return;
                 }
@@ -314,6 +385,13 @@ namespace KafaNereye
             if (yakinSandik != null)
             {
                 yakinSandik.Tikla(sandikTur);
+                SesYonetici.Herkese(Ses.Tik);
+                return;
+            }
+            var yakinKitap = KatlamaAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
+            if (yakinKitap != null)
+            {
+                yakinKitap.Tikla();
                 SesYonetici.Herkese(Ses.Tik);
                 return;
             }
@@ -368,7 +446,7 @@ namespace KafaNereye
             var yakinVan = onundeVan != null ? onundeVan.Alan : VantilatorAlani.Yakindaki(GogusNoktasi, MuslukMenzili);
             if (yakinVan != null)
             {
-                yakinVan.Tikla();
+                if (onundeVan != null) onundeVan.Bas(); else yakinVan.Tikla();
                 SesYonetici.Herkese(Ses.Tik);
                 return;
             }
@@ -589,7 +667,15 @@ namespace KafaNereye
             Quaternion kamYaw = Quaternion.Euler(0f, Bakis.Value.x, 0f);
             Vector3 yon = kamYaw * new Vector3(bedenGirdi.x, 0f, bedenGirdi.y);
             float hiz = (Egik.Value ? Ayar.EgikYurume3D : Ayar.Yurume3D) * Gunluk.HizCarpani;
-            if (bedenKosu && !Egik.Value && tutulan == null) hiz *= 1.5f;
+            bool sessizBolum = SessizBekci.Etkin;
+            // Sessiz bölüm: Shift koşturmaz, yavaş ve sessiz yürütür; normal yürümek gürültüdür (eğilerek yürümek de sessiz)
+            // Quiet level: Shift doesn't run but sneaks; normal walking is noisy (crouch-walking is quiet too)
+            if (sessizBolum)
+            {
+                if (bedenKosu) hiz *= Ayar.SessizYurume;
+                else if (!Egik.Value && Cc.isGrounded && bedenGirdi.sqrMagnitude > 0.04f) SessizBekci.Duyur(Ayar.GurultuAdim * Time.deltaTime);
+            }
+            else if (bedenKosu && !Egik.Value && tutulan == null) hiz *= 1.5f;
             if (tutulan != null) hiz *= 0.75f;
             Vector3 hareket = yon * hiz;
 
@@ -606,7 +692,7 @@ namespace KafaNereye
                 dikeyHiz = Ayar.Zipla3D;
                 bedenZiplaZamani = -10f;
                 SesYonetici.Herkese(Ses.Zipla);
-                SessizBekci.Duyur(Ayar.GurultuZiplaBeden);
+                ZiplamaGurultusu(ref sonBedenZiplama, Ayar.GurultuZiplaBeden);
             }
 
             dikeyHiz += Ayar.Yercekimi3D * Time.deltaTime;
@@ -674,8 +760,10 @@ namespace KafaNereye
                 v.y = Ayar.Zipla2D * yon;
                 kafaZiplaZamani = -10f;
                 SesYonetici.Herkese(Ses.Zipla);
-                SessizBekci.Duyur(Ayar.GurultuZiplaKafa);
+                ZiplamaGurultusu(ref sonKafaZiplama, Ayar.GurultuZiplaKafa);
             }
+            // Sessiz bölüm: KAFA normal hızda yürürse ses çıkar; Shift ile (yarım hız) sessiz — quiet level: KAFA walking at full speed is noisy; sneaking (half speed) is silent
+            if (zemin != null && Mathf.Abs(kafaYatay) > 0.6f && SessizBekci.Etkin) SessizBekci.Duyur(Ayar.GurultuAdim * Time.fixedDeltaTime);
             // Mutfak: buhar sütunu KAFA'yı yukarı taşır — Kitchen: steam column lifts KAFA
             float buhar = MutfakAlani.BuharItisi(Rb2.position);
             if (buhar > 0f) v.y = Mathf.Max(v.y, buhar);
@@ -725,12 +813,32 @@ namespace KafaNereye
             // Kutu bakış yönünde göğüs önünde: yukarı bakınca yükselir (Kafa için asansör) — Box follows gaze; looking up lifts it (an elevator for Kafa)
             Vector3 hedef = GogusNoktasi + BakisYonu * 1.9f;
             hedef.y = Mathf.Max(hedef.y, Cc.transform.position.y - 0.4f);
-            tutulan.HedefeCek(hedef);
+            tutulan.HedefeCek(hedef, Cc.enabled ? Cc.velocity : Vector3.zero);   // BEDEN'in hızı: kutu geride kalmasın — BEDEN's velocity: the box keeps up
         }
 
         float sonTehlike = -10f;
 
         /// <summary>Kafa silgiye değdi (sunucu): düşmüş sayılır, başa döner — Kafa touched an eraser (server): counts as a fall, respawns</summary>
+        /// <summary>Sessiz bölüm: tek zıplama sessiz, ArdArdaSure içindeki ikinci zıplama gürültü — quiet level: one jump is silent, a second one soon after is noise</summary>
+        void ZiplamaGurultusu(ref float son, float miktar)
+        {
+            if (Time.time - son < Ayar.ArdArdaSure) SessizBekci.Duyur(miktar);
+            son = Time.time;
+        }
+
+        /// <summary>Sunucu: bekçi uyandı — KAFA ve BEDEN başa döner, kutular yerine (düşme sayılır)
+        /// Server: the guard woke — KAFA and BEDEN go back to the start, boxes reset (counts as a fall)</summary>
+        public void BekciUyandi()
+        {
+            if (!IsServer || OyunDurumu.I == null || !OyunDurumu.I.OyunAktif) return;
+            Bolum b = Bolum.Get(OyunDurumu.I.BolumNo.Value);
+            if (b == null) return;
+            KafaTehlikeyeDegdi();
+            Birak();
+            BedenDog(b);
+            b.KutulariSifirla();
+        }
+
         public void KafaTehlikeyeDegdi()
         {
             if (!IsServer || OyunDurumu.I == null || !OyunDurumu.I.OyunAktif || Time.time - sonTehlike < 1f) return;

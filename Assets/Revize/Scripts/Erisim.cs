@@ -289,7 +289,7 @@ namespace KafaNereye
         {
             typeof(KutuNet), typeof(SuMuslugu), typeof(Salter2D), typeof(CamParca), typeof(GolgePlatform),
             typeof(Tehlike2D), typeof(BaskiPlakasiNet), typeof(HedefNet), typeof(AynaIsigi), typeof(ZamanSaati),
-            typeof(TakasNoktasi), typeof(BolumCikisi), typeof(KapiInen), typeof(RolIpucu), typeof(MutfakAleti), typeof(VantilatorAleti), typeof(MuzikKutusuAleti), typeof(TersAleti), typeof(RenkliKalemAleti), typeof(SapanAleti), typeof(DominoAleti), typeof(BalonAleti), typeof(PencereAleti), typeof(SandikAleti), typeof(MakaraAleti)
+            typeof(TakasNoktasi), typeof(BolumCikisi), typeof(KapiInen), typeof(RolIpucu), typeof(MutfakAleti), typeof(VantilatorAleti), typeof(MuzikKutusuAleti), typeof(TersAleti), typeof(RenkliKalemAleti), typeof(SapanAleti), typeof(DominoAleti), typeof(BalonAleti), typeof(PencereAleti), typeof(SandikAleti), typeof(MakaraAleti), typeof(KatlamaAleti), typeof(DaktiloAleti), typeof(SaksiAleti), typeof(SulamaAleti), typeof(KarAleti), typeof(TrenAleti), typeof(SlaytAleti)
         };
 
         class Cerceve { public Renderer Kaynak, Kendi; }

@@ -67,6 +67,27 @@ namespace KafaNereye
             new Arac("SİL", 0, true, "Tıkladığın şeyi kaldırır (sağ tık da siler)."),
         };
 
+        // Yeni parçalar (#48): ayrı palet sayfası — New parts (#48): a separate palette page
+        static readonly Arac[] SayfaYeni =
+        {
+            new Arac("BALON SEPETİ", 13, false, "Odadaki pompa balonu şişirdikçe yükselir. Fazla şişerse patlar."),
+            new Arac("SAPAN", 14, false, "Önünde duran KAFA, odadaki dev sapan bırakılınca fırlar (en çok 2)."),
+            new Arac("NOTA", 15, false, "Müzik kutusu çevrildikçe iner kalkar (en çok 4)."),
+            new Arac("SLAYT: ORMAN", 16, false, "Sadece perdede orman varken katı (kütük)."),
+            new Arac("SLAYT: DENİZ", 17, false, "Sadece perdede deniz varken katı (sal)."),
+            new Arac("SLAYT: ŞEHİR", 18, false, "Sadece perdede şehir varken katı (çatı)."),
+            new Arac("SİL", 0, true, "Tıkladığın şeyi kaldırır (sağ tık da siler)."),
+        };
+        static readonly Arac[] OdaYeni =
+        {
+            new Arac("POMPA", 13, false, "Sol tık basılı: balonu şişirir. Sayfaya BALON SEPETİ de koy."),
+            new Arac("DEV SAPAN", 14, false, "Sol tık basılı ger, bırak: sayfadaki sapanın önündeki KAFA fırlar."),
+            new Arac("ŞÖVALE", 15, false, "Tıklayınca defter döner: sayfada yer çekimi ters olur."),
+            new Arac("MÜZİK KUTUSU", 16, false, "Sol tık basılı: sayfadaki notalar iner kalkar."),
+            new Arac("SLAYT MAKİNESİ", 17, false, "Tıklayınca slayt ilerler: orman, deniz, şehir."),
+            new Arac("SİL", 0, true, "Tıkladığın şeyi kaldırır (sağ tık da siler)."),
+        };
+
         Font baslikFont, metinFont;
         GameObject kok;
         Text rolYazi, ustBilgi, altBilgi, ipucu, mesaj, testYazi, cikisYazi;
@@ -75,7 +96,12 @@ namespace KafaNereye
         Text listeBos;
         /// <summary>Düzenlenen kayıtlı bölümün adı (yeni bölümse null) — Name of the saved level being edited (null if new)</summary>
         string aktifAd;
-        Button[] sayfaBtn, odaBtn;
+        Button[] sayfaBtn, odaBtn, sayfaYeniBtn, odaYeniBtn;
+        Button sayfaGecis, odaGecis;
+        bool yeniSayfa, yeniOda;
+        int secSayfaYeni, secOdaYeni;
+        Arac SayfaArac => yeniSayfa ? SayfaYeni[secSayfaYeni] : SayfaAraclari[secSayfa];
+        Arac OdaArac => yeniOda ? OdaYeni[secOdaYeni] : OdaAraclari[secOda];
         Button karanlikBtn;
         GameObject sayfaPalet, odaPalet;
         int secSayfa, secOda;
@@ -111,7 +137,7 @@ namespace KafaNereye
                 if (!duzen) KameralariBirak();
                 else
                 {
-                    secSayfa = 0; secOda = 0;
+                    secSayfa = 0; secOda = 0; secSayfaYeni = 0; secOdaYeni = 0; yeniSayfa = false; yeniOda = false;
                     if (liste != null) liste.SetActive(false);
                     if (tPanel != null) tPanel.SetActive(false);
                     Mesaj(od.SunumModu.Value
@@ -198,7 +224,7 @@ namespace KafaNereye
                     Mesaj(dunya == 0 ? "Sayfayı KAFA kurar. Sen odayı kur!" : "Odayı BEDEN kurar. Sen sayfayı kur!");
                 return;
             }
-            Arac a = dunya == 0 ? SayfaAraclari[secSayfa] : OdaAraclari[secOda];
+            Arac a = dunya == 0 ? SayfaArac : OdaArac;
             byte kod = sag ? (byte)0 : a.Kod;
             // Hücreler basılı tutup boyanır; tek parça şeyler tek tıkla konur — Cells paint on drag; single objects place per click
             bool boya = sag || a.Boya;
@@ -256,6 +282,10 @@ namespace KafaNereye
             karanlikBtn = Dugme(sayfaPalet.transform, "KARANLIK SAYFA: KAPALI", Vector2.zero, new Vector2(236, 32), Hayalet, Color.white,
                 () => OyunDurumu.I.AtolyeDegistirRpc(0, 0, 0, 12), 13);
             Yer(karanlikBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0, -sira * 36), new Vector2(236, 32));
+            sayfaYeniBtn = YeniDugmeler(sayfaPalet.transform, SayfaYeni, k => secSayfaYeni = k);
+            sayfaGecis = Dugme(sayfaPalet.transform, "YENİ PARÇALAR ▶", Vector2.zero, new Vector2(236, 32), new Color32(197, 139, 255, 255), Koyu,
+                () => yeniSayfa = !yeniSayfa, 13);
+            Yer(sayfaGecis.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0, -(sira + 1) * 36), new Vector2(236, 32));
 
             odaPalet = new GameObject("OdaPaleti", typeof(RectTransform));
             odaPalet.transform.SetParent(kok.transform, false);
@@ -267,6 +297,29 @@ namespace KafaNereye
                 odaBtn[i] = Dugme(odaPalet.transform, OdaAraclari[i].Ad, Vector2.zero, new Vector2(116, 32), Hayalet, Color.white, () => secOda = k, 13);
                 Yer(odaBtn[i].GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(i % 2 == 0 ? -60 : 60, -i / 2 * 36), new Vector2(116, 32));
             }
+            odaYeniBtn = YeniDugmeler(odaPalet.transform, OdaYeni, k => secOdaYeni = k);
+            odaGecis = Dugme(odaPalet.transform, "YENİ PARÇALAR ▶", Vector2.zero, new Vector2(236, 32), new Color32(197, 139, 255, 255), Koyu,
+                () => yeniOda = !yeniOda, 13);
+            Yer(odaGecis.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0, -((OdaAraclari.Length + 1) / 2) * 36), new Vector2(236, 32));
+        }
+
+        /// <summary>Yeni parçaların düğmeleri (eskilerle aynı yerde, sırayla biri görünür) — New part buttons (same spots as the old ones; one set shows at a time)</summary>
+        Button[] YeniDugmeler(Transform ebeveyn, Arac[] araclar, System.Action<int> sec)
+        {
+            var d = new Button[araclar.Length];
+            for (int i = 0; i < araclar.Length; i++)
+            {
+                int k = i;
+                d[i] = Dugme(ebeveyn, araclar[i].Ad, Vector2.zero, new Vector2(116, 32), Hayalet, Color.white, () => sec(k), 12);
+                Yer(d[i].GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(i % 2 == 0 ? -60 : 60, -i / 2 * 36), new Vector2(116, 32));
+                d[i].gameObject.SetActive(false);
+            }
+            return d;
+        }
+
+        static void Goster(Button[] d, bool goster)
+        {
+            foreach (var b in d) if (b != null && b.gameObject.activeSelf != goster) b.gameObject.SetActive(goster);
         }
 
         void Kaydet()
@@ -451,8 +504,13 @@ namespace KafaNereye
             bool sayfaBenim = od.RolunVar(ben, Rol.Kafa), odaBenim = od.RolunVar(ben, Rol.Beden);
             sayfaPalet.SetActive(sayfaBenim);
             odaPalet.SetActive(odaBenim);
-            PaletBoya(sayfaBtn, secSayfa, Rol.Kafa);
-            PaletBoya(odaBtn, secOda, Rol.Beden);
+            Goster(sayfaBtn, !yeniSayfa); Goster(sayfaYeniBtn, yeniSayfa);
+            Goster(odaBtn, !yeniOda); Goster(odaYeniBtn, yeniOda);
+            if (karanlikBtn.gameObject.activeSelf == yeniSayfa) karanlikBtn.gameObject.SetActive(!yeniSayfa);
+            sayfaGecis.GetComponentInChildren<Text>().text = yeniSayfa ? "◀ İLK PARÇALAR" : "YENİ PARÇALAR ▶";
+            odaGecis.GetComponentInChildren<Text>().text = yeniOda ? "◀ İLK PARÇALAR" : "YENİ PARÇALAR ▶";
+            if (yeniSayfa) PaletBoya(sayfaYeniBtn, secSayfaYeni, Rol.Kafa); else PaletBoya(sayfaBtn, secSayfa, Rol.Kafa);
+            if (yeniOda) PaletBoya(odaYeniBtn, secOdaYeni, Rol.Beden); else PaletBoya(odaBtn, secOda, Rol.Beden);
             var vk = Atolye.I != null ? Atolye.I.Veri : null;
             bool karanlik = vk != null && vk.Karanlik;
             karanlikBtn.GetComponentInChildren<Text>().text = karanlik ? "KARANLIK SAYFA: AÇIK" : "KARANLIK SAYFA: KAPALI";
@@ -462,8 +520,8 @@ namespace KafaNereye
                          : r == Rol.Beden ? $"<color={Renkler.Hex(Rol.Beden)}>SEN: BEDEN</color>  ·  odayı kur"
                          : "İZLİYORSUN";
             var v = Atolye.I != null ? Atolye.I.Veri : null;
-            ustBilgi.text = $"<color={Renkler.Hex(Rol.Kafa)}>SAYFA</color>{(tek ? "" : "  ·  KAFA kurar")}  ·  <b>{SayfaAraclari[secSayfa].Ad}</b>: {SayfaAraclari[secSayfa].Aciklama}";
-            altBilgi.text = $"<color={Renkler.Hex(Rol.Beden)}>ODA</color>{(tek ? "" : "  ·  BEDEN kurar")}  ·  <b>{OdaAraclari[secOda].Ad}</b>: {OdaAraclari[secOda].Aciklama}" +
+            ustBilgi.text = $"<color={Renkler.Hex(Rol.Kafa)}>SAYFA</color>{(tek ? "" : "  ·  KAFA kurar")}  ·  <b>{SayfaArac.Ad}</b>: {SayfaArac.Aciklama}";
+            altBilgi.text = $"<color={Renkler.Hex(Rol.Beden)}>ODA</color>{(tek ? "" : "  ·  BEDEN kurar")}  ·  <b>{OdaArac.Ad}</b>: {OdaArac.Aciklama}" +
                             $"   <color=#AAACB4>(kutu {(v != null ? v.Kutular.Count : 0)}/{AtolyeVeri.EnCokKutu}, cam {(v != null ? v.CamSayisi() : 0)}/{AtolyeVeri.EnCokCam})</color>";
             ipucu.text = "Sol tık: yerleştir (basılı tutup boya)   ·   Sağ tık: sil" +
                          (tek ? "   ·   Testte Tab: karakter değiştir" : "");

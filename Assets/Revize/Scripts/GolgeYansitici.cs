@@ -12,6 +12,9 @@ namespace KafaNereye
         public Bolum Bolum;
         /// <summary>Üst yüzey kutudan biraz geniş: kenardan kayıp düşmesin — Top a bit wider than the box so KAFA doesn't slip off</summary>
         public float EkGenislik = 0.35f;
+        /// <summary>Gölgenin düştüğü x aralığı (Son Sayfa'da yalnız masa istasyonu; XMin > XMax: hiç düşmez)
+        /// The x range where the shadow falls (on the Last Page only the desk station; XMin > XMax: never)</summary>
+        public float XMin = float.NegativeInfinity, XMax = float.PositiveInfinity;
 
         BoxCollider kutuCol;
         KutuNet kutu;
@@ -127,7 +130,7 @@ namespace KafaNereye
             Bounds b = kutuCol.bounds;
             float z = b.center.z;
             bool gorunur = gameObject.activeInHierarchy && b.center.y > -20f && Bolum != null;
-            bool seritte = gorunur && z >= Bolum.GolgeZMin && z <= Bolum.GolgeZMax;
+            bool seritte = gorunur && z >= Bolum.GolgeZMin && z <= Bolum.GolgeZMax && b.center.x >= XMin && b.center.x <= XMax;
 
             Vector2 hedef = new Vector2(b.center.x, b.center.y);
             Vector2 boyut = new Vector2(b.size.x, b.size.y) * 0.98f;

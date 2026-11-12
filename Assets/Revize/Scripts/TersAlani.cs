@@ -20,7 +20,7 @@ namespace KafaNereye
         float aci;
         bool oncekiTers, hazir;
 
-        public static TersAlani Bul(Bolum b) => b != null ? b.GetComponent<TersAlani>() : null;
+        public static TersAlani Bul(Bolum b) => b != null && b.GetComponent<TersAlani>() is TersAlani a && a.enabled ? a : null;   // Atölyede kullanılmayan parça kapalı durur — unused workshop parts stay disabled
 
         public bool Ters => Bolum != null && Bolum.IsSpawned && Bolum.Ters.Value;
         bool Aktif => Bolum != null && Bolum.IsSpawned && Bolum.BuBolumde && OyunDurumu.I != null

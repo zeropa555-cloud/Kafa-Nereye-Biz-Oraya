@@ -157,7 +157,8 @@ namespace KafaNereye
 
                 Vector3 c = gk.Cc.transform.position;
                 Vector3 bakis = c + Vector3.up * 0.2f;
-                Vector3 hedef = c + new Vector3(-5.5f, 4.6f, -6.5f);
+                // 1. bölüm artık tavanlı kapalı oda: kamera tavanın (5 m) altında ve duvarların içinde kalır — level 1 is now a closed room: stay under the 5 m ceiling and inside the walls
+                Vector3 hedef = c + new Vector3(-2f, 2.5f, -6f);
                 if (yeniGecis) menuKonum = hedef;
                 menuKonum = Vector3.Lerp(menuKonum, hedef, 2.5f * dt);
                 Quaternion don = Quaternion.LookRotation(bakis - menuKonum);

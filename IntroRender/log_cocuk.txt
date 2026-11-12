@@ -1,0 +1,92 @@
+00:00.031  color_management | Using OCIO=D:\Blender\5.2\datafiles\colormanagement\config.ocio
+D:\Egitim\GitHub\Kafa Nereye Biz Oraya\IntroRender\film3.py:240: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  try: w.use_nodes = True
+D:\Egitim\GitHub\Kafa Nereye Biz Oraya\IntroRender\film3.py:38: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  try: m.use_nodes = True
+D:\Egitim\GitHub\Kafa Nereye Biz Oraya\IntroRender\film3.py:38: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  try: m.use_nodes = True
+00:05.313  render           | Video append frame 658
+00:06.625  render           | Video append frame 659
+00:07.953  render           | Video append frame 660
+00:09.250  render           | Video append frame 661
+00:10.563  render           | Video append frame 662
+00:11.891  render           | Video append frame 663
+00:13.219  render           | Video append frame 664
+00:14.531  render           | Video append frame 665
+00:15.860  render           | Video append frame 666
+00:17.172  render           | Video append frame 667
+00:18.563  render           | Video append frame 668
+00:19.875  render           | Video append frame 669
+00:21.156  render           | Video append frame 670
+00:22.485  render           | Video append frame 671
+00:23.797  render           | Video append frame 672
+00:25.094  render           | Video append frame 673
+00:26.391  render           | Video append frame 674
+00:27.750  render           | Video append frame 675
+00:29.078  render           | Video append frame 676
+00:30.375  render           | Video append frame 677
+00:31.656  render           | Video append frame 678
+00:32.953  render           | Video append frame 679
+00:34.250  render           | Video append frame 680
+00:35.625  render           | Video append frame 681
+00:37.000  render           | Video append frame 682
+00:38.313  render           | Video append frame 683
+00:39.672  render           | Video append frame 684
+00:41.016  render           | Video append frame 685
+00:42.360  render           | Video append frame 686
+00:43.672  render           | Video append frame 687
+00:45.000  render           | Video append frame 688
+00:46.266  render           | Video append frame 689
+00:47.485  render           | Video append frame 690
+00:48.703  render           | Video append frame 691
+00:50.000  render           | Video append frame 692
+00:51.219  render           | Video append frame 693
+00:52.422  render           | Video append frame 694
+00:53.610  render           | Video append frame 695
+00:54.781  render           | Video append frame 696
+00:55.969  render           | Video append frame 697
+00:57.110  render           | Video append frame 698
+00:58.313  render           | Video append frame 699
+00:59.516  render           | Video append frame 700
+01:00.750  render           | Video append frame 701
+01:01.922  render           | Video append frame 702
+01:03.094  render           | Video append frame 703
+01:04.281  render           | Video append frame 704
+01:05.406  render           | Video append frame 705
+01:06.531  render           | Video append frame 706
+01:07.750  render           | Video append frame 707
+01:08.906  render           | Video append frame 708
+01:10.047  render           | Video append frame 709
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

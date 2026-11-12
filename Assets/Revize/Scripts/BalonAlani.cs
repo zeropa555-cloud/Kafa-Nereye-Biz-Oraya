@@ -33,7 +33,7 @@ namespace KafaNereye
         int oncekiPatlama = -1;
         Vector3 odaBalonTaban, sayfaBalonTaban, kolTaban;
 
-        public static BalonAlani Bul(Bolum b) => b != null ? b.GetComponent<BalonAlani>() : null;
+        public static BalonAlani Bul(Bolum b) => b != null && b.GetComponent<BalonAlani>() is BalonAlani a && a.enabled ? a : null;   // Atölyede kullanılmayan parça kapalı durur — unused workshop parts stay disabled
 
         public float Hava => Bolum != null && Bolum.IsSpawned ? Bolum.BalonHava.Value : 0f;
         public bool Pompalaniyor => Bolum != null && Bolum.IsSpawned && Bolum.BalonPompa.Value;

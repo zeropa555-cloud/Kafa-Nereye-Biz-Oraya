@@ -128,6 +128,8 @@ namespace KafaNereye
             if (Tuslar.Basili(kb, Eylem.KafaSol) || kb.leftArrowKey.isPressed) yatay -= 1f;
             var gp = Kumanda.G;
             if (gp != null) yatay = Mathf.Clamp(yatay + Kumanda.Cubuk(gp.leftStick).x, -1f, 1f);
+            // Sessiz bölüm: Shift (kumandada LB) basılıyken KAFA yarım hızla, sessizce yürür — quiet level: Shift (LB) makes KAFA sneak at half speed
+            if (SessizBekci.Etkin && (Tuslar.Basili(kb, Eylem.BedenKos) || (gp != null && gp.leftShoulder.isPressed))) yatay *= 0.5f;
             if (Mathf.Abs(yatay - sonKafaYatay) < 0.05f) yatay = sonKafaYatay; // çubuk titremesiyle sürekli gönderme — don't resend on stick jitter
             if (yatay != sonKafaYatay || Time.unscaledTime - sonKafaGonderim > 0.1f)
             {

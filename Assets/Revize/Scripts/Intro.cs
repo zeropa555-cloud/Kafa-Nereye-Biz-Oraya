@@ -1,5 +1,7 @@
 // Açılışta ekip logosu videosunu, kısa tanıtım filmini ve oyunun adını oynatır; herhangi bir tuşla geçilir.
+// Yeni tanıtım filmi (~57 sn): yedi dünya; anlatım ve altyazı oyunun diline göre Türkçe ya da İngilizce.
 // Plays the team logo video, a short intro film and the game title at startup; any key skips.
+// New intro film (~57 s): seven worlds; narration and subtitles follow the game language, Turkish or English.
 
 using System.Collections;
 using UnityEngine;
@@ -24,6 +26,8 @@ namespace KafaNereye
         public VideoClip TanitimVideosu;
         [Tooltip("Tanıtım filminin sesi ayrı dosya olarak (videonun kendi sesi Unity'de cızırdayabiliyor)")]
         public AudioClip FilmSesi;
+        [Tooltip("Filmin İngilizce anlatımlı sesi; boşsa hep Türkçe çalar — the film's English-narrated audio; Turkish when empty")]
+        public AudioClip FilmSesiEN;
         public AudioClip[] Anlatim = new AudioClip[6];
         public Font BaslikFont, MetinFont;
         public Sprite LogoSprite;
@@ -37,6 +41,49 @@ namespace KafaNereye
             "Birinin gördüğünü diğeri göremez. Konuşun, birlikte kurun ve birlikte kaçın.",
             "Kafa nereye, biz oraya.",
         };
+
+        // Yeni filmin altyazıları, cümle cümle (anlatım filmin sesinde): başlangıç, bitiş, metin — new film subtitles, sentence by sentence
+        struct Satir
+        {
+            public float Bas, Bitis; public string Metin;
+            public Satir(float bas, float bitis, string metin) { Bas = bas; Bitis = bitis; Metin = metin; }
+        }
+        static readonly Satir[] AltyaziTr =
+        {
+            new Satir(1.00f, 4.96f, "Her defterde, oradan kaçmayı hayal eden bir çizim vardır."),
+            new Satir(5.61f, 8.96f, "Kafa, defterin sayfasına sıkışmış küçük bir karakter."),
+            new Satir(9.57f, 13.15f, "Beden ise dev eşyalarla dolu gerçek dünyada yaşıyor."),
+            new Satir(13.80f, 16.03f, "Lamba yanınca gölgeler sayfaya düşer."),
+            new Satir(16.60f, 20.34f, "Beden'in odada yaptığı her şey, Kafa'nın sayfasını değiştirir."),
+            new Satir(21.70f, 24.77f, "Ama bu sefer defter, bir masadan çok daha büyük."),
+            new Satir(25.50f, 28.96f, "Mutfakta ocak yanar, çocuk odasında trenin makası döner,"),
+            new Satir(29.22f, 30.74f, "bahçede bir kedi dolaşır."),
+            new Satir(33.81f, 36.83f, "Banyoda su yükselir, oyun odasında balon şişer,"),
+            new Satir(37.04f, 40.56f, "çatı katında eski bir slayt makinesi yeni dünyalar yansıtır."),
+            new Satir(43.17f, 45.23f, "Yedi dünya, otuz dokuz bölüm."),
+            new Satir(46.20f, 48.08f, "Birinin gördüğünü diğeri göremez."),
+            new Satir(48.46f, 51.34f, "Konuşun, birlikte kurun ve birlikte kaçın."),
+            new Satir(51.99f, 53.91f, "Kafa nereye, biz oraya."),
+        };
+        static readonly Satir[] AltyaziEn =
+        {
+            new Satir(1.00f, 4.72f, "In every notebook, there is a drawing that dreams of escaping."),
+            new Satir(5.61f, 8.33f, "Kafa is a tiny character stuck on the page."),
+            new Satir(9.13f, 12.41f, "Beden lives in the real world, among giant things."),
+            new Satir(13.80f, 16.77f, "When the lamp is on, shadows fall onto the page."),
+            new Satir(17.54f, 21.05f, "Everything Beden does in the room changes Kafa's page."),
+            new Satir(21.70f, 24.85f, "But this time, the notebook is much bigger than one desk."),
+            new Satir(25.50f, 30.25f, "In the kitchen the stove lights up, in the kids' room the train switch turns,"),
+            new Satir(30.66f, 33.16f, "and in the garden a cat wanders by."),
+            new Satir(33.81f, 38.39f, "In the bathroom the water rises, in the playroom a balloon swells,"),
+            new Satir(38.95f, 42.52f, "and in the attic an old slide projector shows new worlds."),
+            new Satir(43.17f, 45.55f, "Seven worlds, thirty-nine levels."),
+            new Satir(46.20f, 47.92f, "One sees what the other can't."),
+            new Satir(48.48f, 51.16f, "Talk, build together, and escape together."),
+            new Satir(51.99f, 54.30f, "Wherever Kafa goes, we go."),
+        };
+        /// <summary>Film kendi anlatımını taşıyorsa (yeni film) başlıkta eski ses çalmaz — with a self-narrated film the title doesn't replay the old line</summary>
+        bool AnlatimliFilm => FilmSesi != null && TanitimVideosu != null && TanitimVideosu.length > 40;
 
         Camera kam, ikinci;
         Image karartma, baslik;
@@ -136,10 +183,11 @@ namespace KafaNereye
             while (vp.frame < 1 && Time.unscaledTime < ilk && !gec) yield return null;
             videoEkrani.texture = vp.targetTexture;
             videoEkrani.gameObject.SetActive(true);
-            if (vp.clip == TanitimVideosu && FilmSesi != null)
+            bool film = vp.clip == TanitimVideosu && FilmSesi != null;
+            if (film)
             {
-                ses.clip = FilmSesi;
-                ses.time = Mathf.Clamp((float)vp.time, 0f, FilmSesi.length - 0.01f);
+                ses.clip = Dil.Ingilizce && FilmSesiEN != null ? FilmSesiEN : FilmSesi;   // Oyunun diline göre anlatım — narration in the game language
+                ses.time = Mathf.Clamp((float)vp.time, 0f, ses.clip.length - 0.01f);
                 ses.Play();
             }
 
@@ -151,17 +199,31 @@ namespace KafaNereye
                 karartma.color = new Color(0, 0, 0, karadanAc ? Mathf.Clamp01(1f - g / 0.4f) : 0f);
                 // Oynatıcı durduysa ya da süre dolduysa bitir (zaman damgası kaysa bile takılmasın) — End on stop or timeout, robust to timestamp drift
                 if ((!vp.isPlaying && g > 0.5f) || g > sure + 0.5f || vp.time >= sure - 0.05) break;
+                if (film && AnlatimliFilm) FilmAltyazisi((float)vp.time);
                 yield return null;
             }
             vp.Stop();
+            if (film) altyaziKutu.SetActive(false);
+        }
+
+        /// <summary>Filmin o anki altyazısı (dile göre) — the film's current subtitle (by language)</summary>
+        void FilmAltyazisi(float t)
+        {
+            string s = null;
+            foreach (var x in Dil.Ingilizce ? AltyaziEn : AltyaziTr)
+                if (t >= x.Bas && t < x.Bitis) { s = x.Metin; break; }
+            if (s == null) { if (altyaziKutu.activeSelf) altyaziKutu.SetActive(false); return; }
+            if (!altyaziKutu.activeSelf) altyaziKutu.SetActive(true);
+            if (altyazi.text != s) altyazi.text = s;
         }
 
         IEnumerator Baslik()
         {
             if (gec) yield break;
             altyaziKutu.SetActive(true);
-            altyazi.text = Altyazi[5];
-            if (Anlatim != null && Anlatim.Length > 5 && Anlatim[5] != null) ses.PlayOneShot(Anlatim[5]);
+            altyazi.text = AnlatimliFilm && Dil.Ingilizce ? "Wherever Kafa goes, we go." : Altyazi[5];
+            // Yeni film son cümleyi zaten söyledi: başlıkta tekrar çalma — the new film already said the last line
+            if (!AnlatimliFilm && Anlatim != null && Anlatim.Length > 5 && Anlatim[5] != null) ses.PlayOneShot(Anlatim[5]);
             baslik.gameObject.SetActive(LogoSprite != null);
             float bas = Time.unscaledTime;
             while (!gec && Time.unscaledTime - bas < 3.2f)
@@ -250,14 +312,15 @@ namespace KafaNereye
 
             var kutuIm = Ogeler<Image>(tg.transform, "AltyaziKutu");
             kutuIm.color = new Color32(18, 19, 24, 220);
-            Yer(kutuIm.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 110), new Vector2(1500, 110));
+            Yer(kutuIm.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 110), new Vector2(1500, 130));   // İki satır sığar — fits two lines
             altyaziKutu = kutuIm.gameObject;
             altyazi = Ogeler<Text>(kutuIm.transform, "Altyazi");
             altyazi.font = MetinFont != null ? MetinFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             altyazi.fontSize = 36;
             altyazi.alignment = TextAnchor.MiddleCenter;
             altyazi.color = Color.white;
-            Yer(altyazi.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1440, 100));
+            Yer(altyazi.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1440, 120));
+            altyazi.horizontalOverflow = HorizontalWrapMode.Wrap; altyazi.verticalOverflow = VerticalWrapMode.Overflow;   // Uzun cümle kesilmesin — long lines never get cut
             altyaziKutu.SetActive(false);
 
             gecIpucu = Ogeler<Text>(tg.transform, "Gec");

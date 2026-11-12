@@ -1,0 +1,18 @@
+10:11:27 basladi / started
+10:11:27 mutfak basliyor / starting
+10:13:24 mutfak bitti / done  kod=0  117 sn
+10:13:24 cocuk basliyor / starting
+10:14:35 cocuk bitti / done  kod=0  71 sn
+10:14:35 banyo basliyor / starting
+10:15:39 banyo bitti / done  kod=0  64 sn
+10:15:39 oyun basliyor / starting
+10:16:40 oyun bitti / done  kod=0  61 sn
+10:16:40 bahce basliyor / starting
+10:17:58 bahce bitti / done  kod=0  78 sn
+10:17:58 cati basliyor / starting
+10:20:25 cati bitti / done  kod=0  146 sn
+10:20:25 masaB basliyor / starting
+10:24:02 masaB bitti / done  kod=0  217 sn
+10:24:02 masaA basliyor / starting
+10:32:20 masaA bitti / done  kod=0  498 sn
+10:32:20 HEPSI BITTI / ALL DONE

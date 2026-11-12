@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace KafaNereye
 {
@@ -36,6 +37,17 @@ namespace KafaNereye
         public static string KademeAdi(int k) => k == 2 ? "ALTIN SON" : k == 1 ? "BİRLEŞME" : "BULUŞMA";
         static float Sure(int k) => k == 2 ? 28.5f : k == 1 ? 23.5f : 20.5f;
 
+        // ---------------- Blender bitiş filmi — the Blender ending film ----------------
+        // Resources/Bitis/Bitis_<Bulusma|Birlesme|Altin>.mp4: 30 sn ortak + 10 sn kapanış (sessiz; müzik SesYonetici'den, anlatıcı Hikaye.Son'dan).
+        // 30 s shared + 10 s closing (silent; music from SesYonetici, narrator from Hikaye.Son). Film yoksa eski oyun içi sahne oynar — without a film the old in-game scene plays.
+        public const float FilmSure = 40f, JenerikSure = 7f;
+        static string FilmAdi(int k) => k == 2 ? "Bitis_Altin" : k == 1 ? "Bitis_Birlesme" : "Bitis_Bulusma";
+        VideoPlayer film;
+        RenderTexture filmDoku;
+        RawImage filmResim;
+        bool filmli;
+        float SureSimdi => filmli ? FilmSure + JenerikSure : Sure(kademe);
+
         static readonly Vector3 O = new Vector3(900f, -1f, 82f); // Sahnenin ortası (masanın üstü) — Scene center (on top of the desk)
 
         Font baslikFont, metinFont;
@@ -64,6 +76,14 @@ namespace KafaNereye
         {
             baslikFont = baslikF;
             metinFont = metinF;
+            filmDoku = new RenderTexture(1920, 1080, 0) { name = "BitisFilmi" };
+            film = gameObject.AddComponent<VideoPlayer>();
+            film.playOnAwake = false;
+            film.isLooping = false;
+            film.renderMode = VideoRenderMode.RenderTexture;
+            film.targetTexture = filmDoku;
+            film.audioOutputMode = VideoAudioOutputMode.None;   // Film sessiz: bitiş şarkısı ve anlatıcı ayrı çalar — silent film: the song and narrator play separately
+            film.skipOnDrop = true;
             TuvalKur();
         }
 
@@ -87,7 +107,7 @@ namespace KafaNereye
             }
 
             float t = (float)(od.NetworkManager.ServerTime.Time - baslangic);
-            if (t > Sure(kademe)) { atlandi = true; Bitir(); return; }
+            if (t > SureSimdi) { atlandi = true; Bitir(); return; }
 
             var kb = Keyboard.current;
             var fare = Mouse.current;
@@ -99,8 +119,12 @@ namespace KafaNereye
             }
 
             Gecen = Mathf.Max(0f, t);
-            Oynat(Gecen);
-            ParcaciklariIlerlet();
+            if (filmli) FilmOynat(Gecen);
+            else
+            {
+                Oynat(Gecen);
+                ParcaciklariIlerlet();
+            }
         }
 
         void Basla(OyunDurumu od)
@@ -113,8 +137,18 @@ namespace KafaNereye
             kademe = Kademe(yildiz);
             Basarim.Son(kademe);
             tuval.SetActive(true);
-            SahneKur(od);
-            SesYonetici.Cal(Ses.Boyut, 0.8f);
+            var klip = Resources.Load<VideoClip>("Bitis/" + FilmAdi(kademe));
+            filmli = klip != null;
+            if (filmli)
+            {
+                film.clip = klip;
+                film.Prepare();
+            }
+            else
+            {
+                SahneKur(od);
+                SesYonetici.Cal(Ses.Boyut, 0.8f);
+            }
         }
 
         void Bitir()
@@ -123,6 +157,9 @@ namespace KafaNereye
             Aktif = false;
             calanSatir = -2;
             if (anlatici != null) anlatici.Stop();
+            if (film != null && film.isPlaying) film.Stop();
+            if (filmResim != null) filmResim.color = Color.clear;
+            filmli = false;
             tuval.SetActive(false);
             Temizle();
             var kam = KameraRig.Kamera;
@@ -350,6 +387,58 @@ namespace KafaNereye
             }
         }
 
+        /// <summary>Filmi sunucu saatine göre oynatır (geç gelen de aynı yerden görür), sonda son karede durur; üstte bantlar, altyazı ve jenerik
+        /// Plays the film on server time (late joiners see the same moment), holds the last frame at the end; bands, subtitles and credits on top</summary>
+        void FilmOynat(float t)
+        {
+            if (film.isPrepared)
+            {
+                if (t < FilmSure - 0.05f)
+                {
+                    if (!film.isPlaying) { film.time = t; film.Play(); }
+                    else if (Mathf.Abs((float)film.time - t) > 0.35f) film.time = t;   // Kayma düzeltmesi — drift correction
+                }
+                else if (film.isPlaying) film.Pause();   // Son karede durur, jenerik üstünde akar — holds the last frame under the credits
+            }
+            float sure = SureSimdi, jenerikBasi = FilmSure;
+            float goster = film.isPrepared && film.frame > 0 ? 1f : 0f;
+            filmResim.color = new Color(1f, 1f, 1f, goster);
+            float bant = Ara(t, 0f, 0.6f) * (1f - Ara(t, sure - 0.6f, sure));
+            ustBant.sizeDelta = new Vector2(0f, 120f * bant);
+            altBant.sizeDelta = new Vector2(0f, 120f * bant);
+            // Başta siyahtan açılır; jenerikte film koyulaşır, sonda kararır — fades in from black; the film darkens under the credits and at the end
+            karartma.color = new Color(0f, 0f, 0f, Mathf.Max((1f - Ara(t, 0f, 0.8f)) * (1f - goster * 0.1f), 0.55f * Ara(t, jenerikBasi, jenerikBasi + 1.2f) + 0.45f * Ara(t, sure - 0.8f, sure)));
+            baslik.text = $"SON  ·  {KademeAdi(kademe)}   <color=#FFD54A>{yildiz} / {Bolum.Sayi * 3} yıldız</color>";
+            yazi.text = Altyazi(t, jenerikBasi);
+            Erisim.AltyaziUygula(yazi, 34);
+            gec.text = "Geçmek için bir tuşa bas";
+            float j = Ara(t, jenerikBasi, jenerikBasi + 0.8f);
+            jenerik.gameObject.SetActive(j > 0f);
+            if (j > 0f)
+            {
+                int satir = Mathf.Clamp(Mathf.FloorToInt((t - jenerikBasi) / 0.8f), 0, Jenerik.Length - 1);
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i <= satir; i++) sb.Append(i == 0 ? $"<size=64>{Jenerik[i]}</size>\n\n" : Jenerik[i] + "\n");
+                jenerik.text = sb.ToString();
+                jenerik.color = new Color(1f, 1f, 1f, j);
+            }
+        }
+
+        /// <summary>Filmdeki anlatıcı satırı (−2: sessiz, anı sayfaları) — the narrator line in the film (−2: silent, the memory pages)</summary>
+        int FilmSatir(float t, float jenerikBasi)
+        {
+            if (t >= jenerikBasi) return kademe == 2 ? 8 : -1;
+            if (t < 7.2f) return 0;     // Son sayfa da bitti... — The last page is done...
+            if (t < 12f) return 1;      // Kafa sayfadan çıkıp... — Kafa steps into the real world
+            if (t < 20.5f) return -2;   // Uçuşan anı sayfaları: yalnız müzik — flying memory pages: music only
+            if (t < 26.8f) return 2;    // Ve sonunda Beden'le buluşuyor — And finally meets Beden
+            if (t < 30.4f) return 3;    // Kafa nereye, biz oraya — Where Kafa goes, we follow
+            if (kademe == 0) return 4;  // Birlikte başardınız — You did it, together
+            if (t < 32.9f) return 5;    // Peki ya hiç ayrılmasalar? — What if they never parted?
+            if (kademe == 1 || t < 36.4f) return 6;   // Artık tek vücut — Now they are one
+            return 7;                   // Mükemmel! — Perfect!
+        }
+
         // Anlatıcı satırları Hikaye.Son içinde (İngilizce ses, Türkçe altyazı) — Narrator lines live in Hikaye.Son
         int SonSatir(float t, float jenerikBasi)
         {
@@ -366,8 +455,9 @@ namespace KafaNereye
 
         string Altyazi(float t, float jenerikBasi)
         {
-            int i = SonSatir(t, jenerikBasi);
+            int i = filmli ? FilmSatir(t, jenerikBasi) : SonSatir(t, jenerikBasi);
             SesliSatir(i, t, jenerikBasi);
+            if (i == -2) return "";
             if (i < 0 || i >= Hikaye.Son.Length) return Dil.T(SonrakiHedef());
             return Erisim.Altyazi(Hikaye.Son[i]);
         }
@@ -491,6 +581,11 @@ namespace KafaNereye
             olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             olcek.referenceResolution = new Vector2(1920, 1080);
             olcek.matchWidthOrHeight = 0.5f;
+
+            filmResim = Ogeler<RawImage>(tuval.transform, "BitisFilmi");   // Filmin resmi en altta: karartma, bantlar ve yazılar üstünde — the film image at the bottom
+            Tam(filmResim.rectTransform);
+            filmResim.texture = filmDoku;
+            filmResim.color = Color.clear;
 
             karartma = Ogeler<Image>(tuval.transform, "Karartma");
             Tam(karartma.rectTransform);

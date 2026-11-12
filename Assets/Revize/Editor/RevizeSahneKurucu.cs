@@ -84,7 +84,14 @@ public static partial class RevizeSahneKurucu
         BolumPencere(); // 30: çatı katı, çatı penceresi — attic, skylight
         BolumSandik(); // 31: çatı katı, eski sandık — attic, old chest
         BolumMakara(); // 32: çatı katı, ip makarası — attic, rope reel
-        Bolum10();
+        BolumKatlama(); // 33: çocuk odası, sayfa katlama (#41) — kids' room, page folding
+        BolumDaktilo(); // 34: çatı katı, daktilo (#42) — attic, typewriter
+        BolumKedi(); // 35: bahçe, ev kedisi (#46) — garden, house cat
+        BolumKarKuresi(); // 36: çalışma masası, kar küresi (#43) — desk, snow globe
+        BolumTren(); // 37: çocuk odası, tren makası (#44) — kids' room, train switch
+        BolumSlayt(); // 38: çatı katı, slayt makinesi (#45) — attic, slide projector
+        BolumSulama(); // 39: bahçe, sulama (#49) — garden, watering
+        BolumSonSayfa(); // 40: Son Sayfa, büyük final (RevizeSahneKurucu.SonSayfa.cs) — Last Page, the grand finale
         Ortam();
         Dunyalar(); // Bazı bölümler yeni dünyalarda: mutfak, çocuk odası, bahçe — Some levels are in new worlds: kitchen, kids' room, garden
         DefterParcalariYerlestir(); // 39: her bölüme gizli defter parçası — a hidden notebook piece in every level
@@ -331,11 +338,23 @@ public static partial class RevizeSahneKurucu
         arayuz.IkonCikis = ArayuzSprite("Ikon_Cikis");
         arayuz.IkonGeri = ArayuzSprite("Ikon_Geri");
 
-        // Açılış: ekip logosu + İngilizce anlatımlı, Türkçe altyazılı tanıtım — Intro: team logo, English narration, Turkish subtitles
+        // Açılış: ekip logosu + tanıtım filmi — Intro: team logo + intro film
         var intro = new GameObject("Intro").AddComponent<Intro>();
         intro.LogoVideosu = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(Kok + "/Intro/VARKHUN_Logo.mp4");
-        intro.TanitimVideosu = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(Kok + "/Intro/Intro_Oyun.mp4");
-        intro.FilmSesi = PcmSes(SesKlasor + "/Intro_Ses.wav");
+        // Yeni tanıtım filmi (yedi dünya, Atölye); varsa o, yoksa eskisi. Anlatım dile göre: Türkçe ya da İngilizce
+        // New intro film (seven worlds, Workshop); falls back to the old one. Narration follows the language: Turkish or English
+        var yeniFilm = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(Kok + "/Intro/Intro_Oyun_Yeni.mp4");
+        if (yeniFilm != null)
+        {
+            intro.TanitimVideosu = yeniFilm;
+            intro.FilmSesi = PcmSes(SesKlasor + "/Intro_Ses_TR.wav");
+            intro.FilmSesiEN = PcmSes(SesKlasor + "/Intro_Ses_EN.wav");
+        }
+        else
+        {
+            intro.TanitimVideosu = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(Kok + "/Intro/Intro_Oyun.mp4");
+            intro.FilmSesi = PcmSes(SesKlasor + "/Intro_Ses.wav");
+        }
         intro.Anlatim = new AudioClip[6];
         for (int i = 0; i < 6; i++)
             intro.Anlatim[i] = PcmSes(SesKlasor + "/Intro_" + (i + 1) + ".wav");
@@ -348,6 +367,10 @@ public static partial class RevizeSahneKurucu
         ses.Kliplar = System.Enum.GetNames(typeof(Ses))
             .Select(a => AssetDatabase.LoadAssetAtPath<AudioClip>(SesKlasor + "/" + a + ".wav")).ToArray();
         ses.Muzik = AssetDatabase.LoadAssetAtPath<AudioClip>(SesKlasor + "/Muzik.wav");
+        // Dinamik müzik katmanları (#49) Resources'tan yüklenir; PCM: döngü dikişsiz ve dört katman aynı adımda kalsın
+        // Dynamic music layers (#49) load from Resources; PCM so the loop is seamless and the four layers stay in step
+        foreach (var ad in new[] { "Dinamik_Taban", "Dinamik_Ritim", "Dinamik_Melodi", "Dinamik_Gerilim" })
+            PcmSes(Kok + "/Resources/" + ad + ".wav");
 
         var kamGo = new GameObject("YerelKamera");
         kamGo.tag = "MainCamera";
@@ -504,6 +527,7 @@ public static partial class RevizeSahneKurucu
             Kutu(new Vector3(6f, 0.6f, 52f), "Kutu_B1a", b),
             Kutu(new Vector3(9f, 0.6f, 54f), "Kutu_B1b", b),
         };
+        MasaGolgeOdasi(b); // RevizeSahneKurucu.MasaMerdiven.cs: kapalı kitap duvarlı oda, kapı dev kitap, kutular pastel kutusu ve not küpü — closed book-walled room, the door a giant book, the boxes a crayon box and a note cube
     }
 
     static void Bolum2()
@@ -545,6 +569,7 @@ public static partial class RevizeSahneKurucu
         kopru.Parcalar = parcalar;
         Cikis3D(b, new Vector3(242f, 0f, 50f));
         b.Kutular = new[] { Kutu(new Vector3(204f, 0.6f, 50f), "Kutu_B2", b) };
+        MasaCamOdasi(b); // RevizeSahneKurucu.MasaMerdiven.cs: kitap duvarlı kapalı oda, dipsiz kuyu, şeffaf cetvel camlar, kutu kalemtıraş — closed book-walled room, bottomless pit, clear-ruler panes, the box a sharpener
     }
 
     static void Bolum3()
@@ -576,6 +601,7 @@ public static partial class RevizeSahneKurucu
         Hedef(b, new Vector3(421.7f, 3.5f, 50f));
         Cikis3D(b, new Vector3(409.5f, 0f, 43.5f));
         b.Kutular = new[] { Kutu(new Vector3(404f, 0.6f, 45f), "Kutu_B3", b) };
+        MasaAtisOdasi(b); // RevizeSahneKurucu.MasaMerdiven.cs: mantar pano duvarda kâğıt hedef, kutu dev silgi, sapan — paper target on a cork wall, the box is a giant eraser, a slingshot
     }
 
     // Bölüm 4-10: mekanikler birleşir, her bölüm 200 m sağda — Levels 4-10: mechanics combine, each 200 m further right
@@ -603,6 +629,7 @@ public static partial class RevizeSahneKurucu
             Kutu(new Vector3(603f, 0.6f, 50f), "Kutu_B4a", b),
             Kutu(new Vector3(606f, 0.6f, 46f), "Kutu_B4b", b),
         };
+        MasaMerdivenOdasi(b); // RevizeSahneKurucu.MasaMerdiven.cs: kitap duvarlar, kareli kâğıt zemin, not küpleri, kalemlik — book walls, graph-paper floor, sticky-note cubes, pencil cup
     }
 
     static void Bolum5()
@@ -635,6 +662,7 @@ public static partial class RevizeSahneKurucu
         Cikis3D(b, new Vector3(834f, 0f, 44f));
         Tabela(t, "Kutuyu sarı plakaya koy:\nKAFA'nın duvarı kalkar", new Vector3(826f, 2.2f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new[] { Kutu(new Vector3(804f, 0.6f, 50f), "Kutu_B5", b) };
+        TersMutfakOdasi(b); // RevizeSahneKurucu.MutfakTelasi.cs: sigorta panosundan çapraz kablolar, kutu un kasası, plaka baskül — crossed cables from a fuse box, the box is a flour crate, the plate a platform scale
     }
 
     static void Bolum6()
@@ -701,6 +729,7 @@ public static partial class RevizeSahneKurucu
         Tabela(t, "AYNA: sağına tıkla sağa, soluna tıkla sola döner.\nIşık lekesi KAFA'nın köprüsü", new Vector3(1012f, 2.4f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
         Tabela(t, "Kapıyı KAFA açar:\nkarşıdaki şaltere bassın", new Vector3(1033f, 2.2f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
+        AynaMutfakOdasi(b); // RevizeSahneKurucu.MutfakTelasi.cs: pastane mutfağı, pirinç fener, bakır aynalı tuvalet aynası, kiler kapısı — pastry kitchen, brass lantern, copper mirror, pantry door
     }
 
     static void Bolum7()
@@ -721,18 +750,18 @@ public static partial class RevizeSahneKurucu
         Oda3D(t, new Vector3(1219f, 0f, 50f), new Vector2(46f, 20f));
         IsikSeridi(b, 1198f, 1241f);
         Cikis3D(b, new Vector3(1236f, 0f, 44f));
-        Tabela(t, "Kutuları KAFA'nın boşluğunun ortasına diz", new Vector3(1220f, 2.2f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new[]
         {
             Kutu(new Vector3(1203f, 0.6f, 50f), "Kutu_B7a", b),
             Kutu(new Vector3(1206f, 0.6f, 46f), "Kutu_B7b", b),
         };
+        AdacikMutfakOdasi(b); // RevizeSahneKurucu.MutfakTelasi.cs: manav günü, kutular meyve kasası, yazı kara tahtada — market day, the boxes are fruit crates
     }
 
     static void Bolum8()
     {
         var b = YeniBolum(7, "Çifte Sır",
-            "İkiniz de kör yürüyorsunuz: sahte camları sadece KAFA, gizli platformları sadece BEDEN görür. Birbirinize sırayla tarif edin.",
+            "Yer lav! İkiniz de kör yürüyorsunuz: köprüdeki sahte minderleri sadece KAFA, sayfadaki gizli uçan halıları sadece BEDEN görür. Birbirinize sırayla tarif edin.",
             new Vector3(1400f, 1.2f, 0f), true, new Vector3(1399f, 1.1f, 50f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f;
@@ -772,12 +801,13 @@ public static partial class RevizeSahneKurucu
         kopru.Parcalar = parcalar;
         Cikis3D(b, new Vector3(1440f, 0f, 50f));
         b.Kutular = new KutuNet[0];
+        LavCocukOdasi(b); // RevizeSahneKurucu.CocukLav.cs: "yer lav!" odası — "floor is lava!" room
     }
 
     static void Bolum9()
     {
         var b = YeniBolum(8, "Kapı Bekçisi",
-            "KAFA şalterde beklesin, BEDEN kapıdan geçsin. Öbür tarafta kutuyu yüksekteki hedefe fırlatınca sayfadaki duvar kalkar.",
+            "KAFA şalterde beklesin, BEDEN karton kalenin kapısından geçsin. Öbür tarafta cırt cırtlı topu duvardaki kalkan hedefe fırlatsın: top kalkana yapışır, sayfadaki kale burcu kalkar.",
             new Vector3(1598f, 1.2f, 0f), false, new Vector3(1599f, 1.1f, 50f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f;
@@ -800,17 +830,18 @@ public static partial class RevizeSahneKurucu
         kapi3.AddComponent<KapiInen>().Bolum = b;
         b.KapiGecisX = 1606.8f;
         Kutu3D(t, "HedefDuvari", new Vector3(1633.5f, 3f, 50f), new Vector3(1f, 10f, 20f), mDuvar3D);
-        Hedef(b, new Vector3(1632.7f, 5.5f, 50f));
+        Hedef(b, new Vector3(1632.7f, 3.7f, 50f)); // Tavan 5 m: hedef hâlâ yüksekte ama tavanın altında — 5 m ceiling: still high, but under it
         Cikis3D(b, new Vector3(1626f, 0f, 44f));
-        Tabela(t, "Hedef yüksekte: E'yi uzun bas,\nyukarı nişan al", new Vector3(1620f, 2.2f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "Hedef yüksekte: E'yi uzun bas,\nyukarı nişan al", new Vector3(1620f, 2.2f, 59.84f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new[] { Kutu(new Vector3(1612f, 0.6f, 50f), "Kutu_B9", b) };
+        KaleCocukOdasi(b, kapi3.transform); // RevizeSahneKurucu.CocukKale.cs: karton kale oyunu — cardboard castle game
     }
 
     // Zaman bölümü: sahnede x 2000'de ama Son Sayfa'dan önce oynanır (sıra numarayla) — Time level: at x 2000, played before Last Page
     static void BolumZaman()
     {
         var b = YeniBolum(9, "Zaman",
-            "Sayfada çok hızlı silgiler ve inip çıkan platformlar var, kalem tutmaz. BEDEN odadaki saate tıklayınca sayfada zaman 4 saniye durur: KAFA \"şimdi!\" desin, BEDEN durdursun.",
+            "Sayfada koşturan kızgın çalar saatler ve inip çıkan çark platformları var, kalem tutmaz. BEDEN duvardaki guguklu saate tıklayınca sayfada zaman 4 saniye durur: KAFA \"şimdi!\" desin, BEDEN durdursun.",
             new Vector3(1998f, 1.2f, 0f), true, new Vector3(1999f, 1.1f, 47f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f; // Gölge yok — No shadows
@@ -827,7 +858,7 @@ public static partial class RevizeSahneKurucu
         ZamanPlatformu(b, "Platform_3", 2033f, periyot, 0.12f);
         Kutu2D(t, "Zemin_Son", 2041f, -0.5f, 10f, 1f, mKagitZemin);         // 2036 .. 2046
         Cikis(b, 2042.5f, out GameObject _);
-        Tabela(t, "Silgiler çok hızlı!\nBEDEN saati durdursun, üstünden atla", new Vector3(2015f, 5f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
+        Tabela(t, "Çalar saatler çok hızlı!\nBEDEN saati durdursun, üstünden atla", new Vector3(2015f, 5f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
         Tabela(t, "Platformlar en tepedeyken:\n\"ŞİMDİ!\"", new Vector3(2029f, 6f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
 
         Oda3D(t, new Vector3(2018f, 0f, 50f), new Vector2(44f, 20f));
@@ -836,7 +867,7 @@ public static partial class RevizeSahneKurucu
         var saat = new GameObject("Saat");
         saat.layer = d3;
         saat.transform.SetParent(t, false);
-        saat.transform.position = new Vector3(2020f, 1.6f, 59.85f);
+        saat.transform.position = new Vector3(2020f, 2.2f, 59.55f); // Guguklu saatin kadranı: sarkaç altına sığsın diye yüksekte — the cuckoo clock's dial: raised so the pendulum fits below
         var tik = saat.AddComponent<BoxCollider>();
         tik.center = new Vector3(0f, 0f, -0.4f);
         tik.size = new Vector3(2.8f, 2.8f, 1.2f);
@@ -865,8 +896,9 @@ public static partial class RevizeSahneKurucu
         zs.Periyot = periyot;
         zs.TepeFazi = 0.25f - 0.06f; // Ortadaki platform tepedeyken yelkovan sarı çizgide — Clock hand on the yellow line when the middle platform peaks
 
-        Tabela(t, "SAAT: tıkla, sayfada zaman 4 saniye durur.\nYelkovan sarı çizgideyken KAFA'nın platformları tepede.", new Vector3(2009f, 2.4f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "SAAT: tıkla, sayfada zaman 4 saniye durur.\nYelkovan sarı çizgideyken\nplatformlar tepede: \"ŞİMDİ!\"", new Vector3(2007f, 2.5f, 59.84f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
+        ZamanCocukOdasi(b, saat.transform); // RevizeSahneKurucu.CocukZaman.cs: uyku vakti yatak odası — bedtime bedroom
     }
 
     /// <summary>Zaman bölümü: ileri geri koşan, değince başa gönderen silgi — Patrolling eraser that sends you back on touch</summary>
@@ -913,7 +945,7 @@ public static partial class RevizeSahneKurucu
     static void BolumMiknatis()
     {
         var b = YeniBolum(10, "Mıknatıs",
-            "Sayfada iki demir platform var, kalem tutmaz. BEDEN mıknatısı tutup arka duvara yaklaştırsın: platform peşinden kayar ve KAFA'yı taşır. Mıknatıs uzaklaşınca platform olduğu yerde kalır.",
+            "Sayfada iki demir platform var, kalem tutmaz. BEDEN at nalı mıknatısı tutup arka duvardaki demir çite yaklaştırsın: platform peşinden kayar ve KAFA'yı taşır. Mıknatıs uzaklaşınca platform olduğu yerde kalır.",
             new Vector3(2198f, 1.2f, 0f), true, new Vector3(2200f, 1.1f, 47f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f; // Gölge yok: mıknatıs bir kutu, gölgesi sayfaya düşmesin — No shadows: the magnet is a box
@@ -945,7 +977,7 @@ public static partial class RevizeSahneKurucu
         Object.DestroyImmediate(serit.GetComponent<Collider>());
         Kutu3D(t, "Kitaplik", new Vector3(2218f, 1.5f, 57.4f), new Vector3(1.4f, 3f, 5.2f), mAhsapKoyu);  // z 54,8 .. 60
         Cikis3D(b, new Vector3(2236f, 0f, 44f));
-        Tabela(t, "MIKNATIS: tut ve şeride yaklaştır.\nSayfadaki demir platformlar peşinden gelir", new Vector3(2207f, 2.4f, 59.88f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "MIKNATIS: tut, demir çite yaklaştır.\nDemir platformlar peşinden gelir", new Vector3(2207f, 2.4f, 59.88f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
 
         var miknatis = Kutu(new Vector3(2203f, 0.6f, 52f), "Miknatis", b);
         foreach (Transform c in miknatis.transform.Cast<Transform>().ToList()) Object.DestroyImmediate(c.gameObject);
@@ -963,6 +995,7 @@ public static partial class RevizeSahneKurucu
         alan.Raylar = new[] { new Vector2(2206.5f, 2217f), new Vector2(2219f, 2231.5f) };
         alan.PlatformY = new[] { yA, yB };
         alan.DuvarSeridi = serit.GetComponent<Renderer>();
+        MiknatisBahce(b, miknatis, serit.transform); // RevizeSahneKurucu.BahceMiknatis.cs: bahçıvanın demir köşesi — the gardener's iron corner
     }
 
     /// <summary>Mıknatıs bölümü: rayında kayan tek yönlü demir platform — One-way iron platform sliding on its rail</summary>
@@ -988,7 +1021,7 @@ public static partial class RevizeSahneKurucu
     static void BolumKaranlik()
     {
         var b = YeniBolum(11, "Karanlık Sayfa",
-            "Sayfanın ışığı söndü. BEDEN nereye bakarsa feneri orayı aydınlatır; KAFA platformları ve silgileri sadece ışıkta görür. Odadaki dolaplar ışığı keser: BEDEN yer değiştirsin, KAFA \"biraz sağa!\" desin.",
+            "Bahçede gece oldu, sayfa karanlık. BEDEN nereye bakarsa feneri orayı aydınlatır; KAFA taşları ve kirpileri sadece ışıkta görür. Çalı ve bahçe dolabı ışığı keser: BEDEN yer değiştirsin, KAFA \"biraz sağa!\" desin.",
             new Vector3(2398f, 1.2f, 0f), true, new Vector3(2400f, 1.1f, 46f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f;
@@ -1027,20 +1060,21 @@ public static partial class RevizeSahneKurucu
         Kutu3D(t, "Dolap_1", new Vector3(2414f, 1.4f, 55.5f), new Vector3(2.4f, 2.8f, 1.6f), mAhsapKoyu);
         Kutu3D(t, "Dolap_2", new Vector3(2430f, 1.4f, 55.5f), new Vector3(2.4f, 2.8f, 1.6f), mAhsapKoyu);
         Cikis3D(b, new Vector3(2440f, 0f, 44f));
-        Tabela(t, "KAFA'nın sayfası karanlık: senin fenerin onun gözü.\nNereye bakarsan orası aydınlanır, dolaplar ışığı keser", new Vector3(2404f, 2.4f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "KAFA'nın sayfası karanlık: fenerin onun gözü.\nÇalı ve dolap ışığı keser", new Vector3(2404f, 2.4f, 59.95f), Quaternion.identity, 0.05f, new Color32(240, 230, 200, 255), d3); // Gece çitinde açık renk — light text on the night hedge
         b.Kutular = new KutuNet[0];
 
         var ks = b.gameObject.AddComponent<KaranlikSayfa>();
         ks.Bolum = b;
         ks.Gizliler = gizli.ToArray();
         ks.Sayfa = new Rect(2402f, -2f, 44f, 16f);
+        KaranlikBahce(b); // RevizeSahneKurucu.BahceGece.cs: gece bahçesi — night garden
     }
 
     // Sessiz Bölüm: gürültü ölçeği dolarsa bekçi uyanır, KAFA başa döner; x 2600 — Quiet level: guard wakes if noise meter fills
     static void BolumSessiz()
     {
         var b = YeniBolum(12, "Sessiz Bölüm",
-            "Sayfada bir bekçi uyuyor. Yüksek sesle konuşmak, zıplamak, kutu fırlatmak ya da düşürmek gürültü ölçeğini doldurur; dolarsa bekçi uyanır, KAFA başa döner. Fısıldaşın, işaret ve hızlı mesaj kullanın. BEDEN kutuyu sessizce plakaya taşısın.",
+            "Sayfada bir baykuş bekçi uyuyor. Yüksek sesle konuşmak, normal yürümek, art arda zıplamak, kutu fırlatmak ya da düşürmek gürültü ölçeğini doldurur. Shift'e basılı tutup yavaş ve sessiz yürüyün, fısıldaşın. Bekçi uyanırsa ikiniz de başa dönersiniz. BEDEN kutuyu sessizce plakaya taşısın.",
             new Vector3(2598f, 1.2f, 0f), false, new Vector3(2600f, 1.1f, 48f));
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f;
@@ -1057,7 +1091,7 @@ public static partial class RevizeSahneKurucu
         Cikis(b, 2643f, out GameObject kapi);
         b.AcilincaGizle = new[] { engel };
         b.AcilincaGoster = new[] { kapi };
-        Tabela(t, "ŞŞŞT! Bekçi uyuyor.\nFısıldaşın, zıplamayın", new Vector3(2603f, 5f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
+        Tabela(t, "ŞŞŞT! Baykuş uyuyor.\nShift ile yavaş yürü", new Vector3(2603f, 5f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
         Tabela(t, "Bu duvarı BEDEN kaldırır\n(odadaki sarı plaka)", new Vector3(2613.5f, 6.6f, -0.4f), Quaternion.identity, 0.05f, new Color32(181, 70, 52, 255), d2);
 
         var bekci = new GameObject("Bekci");
@@ -1082,8 +1116,8 @@ public static partial class RevizeSahneKurucu
         Kutu3D(t, "AlcakDuvar", new Vector3(2620f, 0.5f, 48f), new Vector3(1f, 1f, 16f), mDuvar3D); // z 40 .. 56, geçit 56 .. 60 — passage 56 .. 60
         Plaka(b, new Vector3(2638f, 0f, 53f));
         Cikis3D(b, new Vector3(2642f, 0f, 44f));
-        var metre3 = Metre(t, "Metre3D", new Vector3(2610f, 2.35f, 59.9f), new Vector3(5f, 0.35f, 0.05f), mMetreArka, mMetre, d3, out Renderer dolu3);
-        Tabela(t, "GÜRÜLTÜ: dolarsa KAFA'nın bekçisi uyanır.\nFısılda, zıplama, kutuyu fırlatma", new Vector3(2610f, 1.7f, 59.95f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3);
+        var metre3 = Metre(t, "Metre3D", new Vector3(2610f, 2.35f, 59.84f), new Vector3(5f, 0.35f, 0.05f), mMetreArka, mMetre, d3, out Renderer dolu3);
+        Tabela(t, "GÜRÜLTÜ: dolarsa bekçi uyanır\nShift ile yavaş yürü, fısılda", new Vector3(2610f, 1.7f, 59.87f), Quaternion.identity, 0.05f, new Color32(42, 44, 51, 255), d3); // Panonun önünde — in front of the board
         b.Kutular = new[] { Kutu(new Vector3(2600f, 0.6f, 45f), "Kutu_Sessiz", b) };
 
         var sb = b.gameObject.AddComponent<SessizBekci>();
@@ -1094,6 +1128,7 @@ public static partial class RevizeSahneKurucu
         sb.Metre2D = metre2;
         sb.Metre3D = metre3;
         sb.MetreGorselleri = new[] { dolu2, dolu3 };
+        SessizBahce(b, bekci, kapakSol, kapakSag); // RevizeSahneKurucu.Bahce.cs: uyuyan bahçe ve dalda baykuş — sleeping garden, owl on a branch
     }
 
     /// <summary>Dolum çubuğu: iç çubuk x ölçeğiyle dolar (yerel x -0,5 .. 0,5) — Fill bar; inner bar scales on x</summary>
@@ -1435,6 +1470,38 @@ public static partial class RevizeSahneKurucu
         Primitif(PrimitiveType.Cube, kok.transform, "Bayrak", new Vector3(1.2f, 1.1f, 1.6f), new Vector3(0.05f, 0.5f, 0.8f), mCikis3D, d3);
         b.Cikis3D = kok.transform;
         b.Cikis3DBoyut = new Vector3(3f, 4f, 3f);
+        Cikis3DGorunumu(b, kok.transform);
+    }
+
+    /// <summary>Banyo, Oyun Odası ve Çatı Katı'nda bitiş noktası dünyaya özel (Blender): paspas+havlu+ördek / gökkuşağı halı+damalı bayrak / kilim+fener.
+    /// Yeşil kenar halkası hepsinde kalır (çıkış rengi). Bathroom, Playroom and Attic get a world-specific finish point (Blender);
+    /// the green rim stays in all of them (the exit colour).</summary>
+    static void Cikis3DGorunumu(Bolum b, Transform kok)
+    {
+        if (b.Baslangic2D == null) return;
+        string dunya = DunyaAdi(b.Baslangic2D.position.x);
+        string model = dunya == "Banyo" ? "Banyo_Cikis" : dunya == "Oyun Odası" ? "Oyun_Cikis" : dunya == "Çatı Katı" ? "Cati_Cikis" : dunya == "Bahçe" ? "Bahce_Cikis"
+            : dunya == "Çocuk Odası" ? "Cocuk_Cikis" : dunya == "Mutfak" ? "Mutfak_Cikis" : MasaYeni(b.Baslangic2D.position.x) ? "Masa_Cikis" : null;
+        if (model == null) return;
+        MasaModelMateryalleri();
+        MutfakModelMateryalleri(); // Çocuk odası, bahçe, banyo ve oyun odası malzemelerini de kurar — also sets up the kids' room, garden, bathroom and playroom materials
+        malzHaritasi["CikisYesil"] = mCikis3D;
+        float boy = model == "Banyo_Cikis" ? 3.007f : model == "Oyun_Cikis" ? 3.05f : model == "Bahce_Cikis" ? 2.6f : model == "Cocuk_Cikis" ? 2.71f : model == "Mutfak_Cikis" ? 2.674f : model == "Masa_Cikis" ? 2.6f : 2.941f;
+        if (Model(model, kok, new Vector3(0f, -1.5f, 0f), new Vector3(0f, boy, 0f), d3) == null) return;
+        foreach (var ad in new[] { "Zemin", "Direk", "Bayrak" })
+        {
+            var c = kok.Find(ad);
+            if (c != null) Object.DestroyImmediate(c.gameObject);
+        }
+        if (model == "Cati_Cikis")
+        {
+            // Fener gerçekten ışık versin: karanlık çatıda çıkışı gösterir — the lantern really glows: it marks the exit in the dark attic
+            var lg = new GameObject("FenerIsigi").AddComponent<Light>();
+            lg.transform.SetParent(kok, false);
+            lg.transform.localPosition = new Vector3(0.6f, 1.0f, 1.2f);
+            lg.type = LightType.Point; lg.color = new Color32(255, 214, 140, 255);
+            lg.range = 6f; lg.intensity = 2.5f; lg.shadows = LightShadows.None;
+        }
     }
 
     // Parçalar — Building blocks
@@ -1658,10 +1725,10 @@ public static partial class RevizeSahneKurucu
     static void Cikis(Bolum b, float x, float y, out GameObject acikKapi)
     {
         var t = b.transform;
-        var cerceve = Model("Kapi_Cerceve", t, new Vector3(x, y, 0.3f), new Vector3(0f, 2.6f, 0f), d2);
+        var cerceve = Kapi2DParcasi(t, x, y, true); // Banyo / Oyun Odası / Çatı Katı'nda dünyaya özel kapı — world-specific door in those worlds
         if (cerceve == null)
             Primitif(PrimitiveType.Cube, t, "Kapi_Cerceve", new Vector3(x, y + 1.3f, 0.3f), new Vector3(1.6f, 2.6f, 0.2f), mKapiCerceve, d2);
-        acikKapi = Model("Kapi_Panel", t, new Vector3(x, y, 0.22f), new Vector3(0f, 2.4f, 0f), d2);
+        acikKapi = Kapi2DParcasi(t, x, y, false);
         if (acikKapi == null)
             acikKapi = Primitif(PrimitiveType.Cube, t, "Kapi_Acik", new Vector3(x, y + 1.25f, 0.1f), new Vector3(1.3f, 2.4f, 0.2f), mKapi, d2);
 

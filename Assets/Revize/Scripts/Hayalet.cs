@@ -171,7 +171,7 @@ namespace KafaNereye
                     rd.receiveShadows = false;
                     tepe = Mathf.Max(tepe, rd.bounds.max.y - kok.transform.position.y); // Kök henüz orijinde — Root is still at the origin
                 }
-                Etiket(kok, katman, tepe + 0.35f, out etiket);
+                Etiket(kok, katman, tepe + 0.35f, out etiket, !ikiBoyut);
                 kok.SetActive(false);
                 return kok;
             }
@@ -184,12 +184,12 @@ namespace KafaNereye
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            Etiket(kok, katman, 1.55f, out etiket);
+            Etiket(kok, katman, 1.55f, out etiket, !ikiBoyut);
             kok.SetActive(false);
             return kok;
         }
 
-        static void Etiket(GameObject kok, int katman, float y, out TextMesh etiket)
+        static void Etiket(GameObject kok, int katman, float y, out TextMesh etiket, bool kameraya)
         {
             var e = new GameObject("Etiket");
             e.layer = katman;
@@ -199,6 +199,28 @@ namespace KafaNereye
             etiket.fontSize = 48; etiket.characterSize = 0.05f;
             etiket.anchor = TextAnchor.MiddleCenter; etiket.alignment = TextAlignment.Center;
             etiket.color = new Color(0.85f, 0.9f, 1f, 0.8f);
+            // Yazı eşyaların içine gömülmesin: en üstte çizilir — keep the label from sinking into props: drawn on top
+            var mr = e.GetComponent<MeshRenderer>();
+            if (mr != null && mr.sharedMaterial != null)
+            {
+                var m = new Material(mr.sharedMaterial);
+                m.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always);
+                m.renderQueue = 4000;
+                mr.sharedMaterial = m;
+            }
+            if (kameraya) e.AddComponent<KameraYuzu>();   // 3D'de hep kameraya döner — faces the camera in 3D
+        }
+
+        /// <summary>Yazıyı her karede 3D kameraya çevirir — Turns the label toward the 3D camera every frame</summary>
+        class KameraYuzu : MonoBehaviour
+        {
+            void LateUpdate()
+            {
+                // Bu katmanı çizen kamera (rol değişince ana/ortak yer değiştirir) — the camera drawing this layer (main/partner swap with the role)
+                int bit = 1 << gameObject.layer;
+                var k = KameraRig.Kamera != null && (KameraRig.Kamera.cullingMask & bit) != 0 ? KameraRig.Kamera : KameraRig.Ortak;
+                if (k != null) transform.rotation = k.transform.rotation;
+            }
         }
 
         /// <summary>Malzemenin rengini ve dokusunu koruyan yarı saydam kopyası — Semi-transparent copy keeping colour and texture</summary>

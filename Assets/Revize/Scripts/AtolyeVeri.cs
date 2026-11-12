@@ -32,6 +32,14 @@ namespace KafaNereye
         public byte Cikis2DX = G - 3, Cikis2DY = 1;
         public byte Cikis3DX = OG - 4, Cikis3DZ = 8;
 
+        // Yeni parçalar (#48, kod sürüm 3) — New parts (#48, code version 3)
+        public const int EnCokSapan = 2, EnCokNota = 4, EnCokSlayt = 9;
+        public (byte x, byte z) Pompa = (Yok, Yok), DevSapan = (Yok, Yok), Sovale = (Yok, Yok), MuzikKutusu = (Yok, Yok), Projektor = (Yok, Yok);
+        public (byte x, byte y) Sepet = (Yok, Yok);
+        public readonly List<(byte x, byte y)> Sapanlar = new List<(byte, byte)>();
+        public readonly List<(byte x, byte y)> Notalar = new List<(byte, byte)>();
+        public readonly List<(byte x, byte y, byte s)> Slaytlar = new List<(byte, byte, byte)>();   // s: 0 orman, 1 deniz, 2 şehir — forest, sea, city
+
         public static bool Var((byte, byte) p) => p.Item1 != Yok;
         public bool Acici => Var(Plaka) || Var(Hedef); // Kırmızı duvarı kaldıran bir şey var mı — Is there anything that removes the red wall
 
@@ -86,7 +94,7 @@ namespace KafaNereye
 
         public string Kodla()
         {
-            var b = new List<byte>(200) { 2 };
+            var b = new List<byte>(240) { 3 };
             Sikistir(b, Hucre);
             Sikistir(b, OdaHucre);
             b.Add(Cikis2DX); b.Add(Cikis2DY); b.Add(Cikis3DX); b.Add(Cikis3DZ);
@@ -94,6 +102,11 @@ namespace KafaNereye
             Cift(b, Salter); Cift(b, Bekci); Cift(b, Plaka); Cift(b, Hedef); Cift(b, Saat); Cift(b, Ayna); Cift(b, Miknatis);
             Liste(b, Kutular, EnCokKutu); Liste(b, Kapilar, EnCokKapi);
             Liste(b, ZamanSilgi, EnCokZaman); Liste(b, ZamanPlatform, EnCokZaman); Liste(b, Demir, EnCokDemir);
+            // Sürüm 3 eki: yeni parçalar (eski kodlarda bu kısım yok) — Version 3 tail: new parts (old codes lack it)
+            Cift(b, Pompa); Cift(b, DevSapan); Cift(b, Sovale); Cift(b, MuzikKutusu); Cift(b, Projektor); Cift(b, Sepet);
+            Liste(b, Sapanlar, EnCokSapan); Liste(b, Notalar, EnCokNota);
+            b.Add((byte)Math.Min(Slaytlar.Count, EnCokSlayt));
+            for (int i = 0; i < Slaytlar.Count && i < EnCokSlayt; i++) { b.Add(Slaytlar[i].x); b.Add(Slaytlar[i].y); b.Add(Slaytlar[i].s); }
             byte s = 0;
             foreach (var x in b) s = (byte)(s * 31 + x);
             b.Add(s); // Bozuk kopyalamayı yakalamak için sağlama — Checksum to catch broken copy-paste
@@ -116,7 +129,7 @@ namespace KafaNereye
                 for (int i = 0; i < b.Length - 1; i++) sag = (byte)(sag * 31 + b[i]);
                 if (b[b.Length - 1] != sag) return null;
                 if (b[0] == 1) return CozEski(b);
-                if (b[0] != 2) return null;
+                if (b[0] != 2 && b[0] != 3) return null;
                 var v = new AtolyeVeri();
                 int p = 1;
                 p = Ac(b, p, v.Hucre, Yasak);
@@ -130,6 +143,14 @@ namespace KafaNereye
                 Oku(b, ref p, v.Kutular, EnCokKutu, OG, OZ); Oku(b, ref p, v.Kapilar, EnCokKapi, OG, OZ);
                 Oku(b, ref p, v.ZamanSilgi, EnCokZaman, G, Y); Oku(b, ref p, v.ZamanPlatform, EnCokZaman, G, Y);
                 Oku(b, ref p, v.Demir, EnCokDemir, G, Y);
+                if (b[0] >= 3)
+                {
+                    v.Pompa = Tek(b, ref p, OG, OZ); v.DevSapan = Tek(b, ref p, OG, OZ); v.Sovale = Tek(b, ref p, OG, OZ);
+                    v.MuzikKutusu = Tek(b, ref p, OG, OZ); v.Projektor = Tek(b, ref p, OG, OZ); v.Sepet = Tek(b, ref p, G, Y);
+                    Oku(b, ref p, v.Sapanlar, EnCokSapan, G, Y); Oku(b, ref p, v.Notalar, EnCokNota, G, Y);
+                    int ns = Math.Min((int)b[p++], EnCokSlayt);
+                    for (int i = 0; i < ns; i++) { v.Slaytlar.Add((S(b[p], G - 1), S(b[p + 1], Y - 1), S(b[p + 2], 2))); p += 3; }
+                }
                 return v;
             }
             catch { return null; }
@@ -182,6 +203,7 @@ namespace KafaNereye
         /// <summary>Sayfa aracı: 0 sil,1 blok,2 silgi,3 çıkış,4 kırmızı,5 gizli,6 yasak,7 şalter,8-9 zaman,10 demir,11 bekçi,12 karanlık — Page tool ids</summary>
         public bool Sayfa(int x, int y, byte arac)
         {
+            if (arac >= 13) return SayfaYeni(x, y, arac);
             if (arac == 12) { Karanlik = !Karanlik; return true; }
             if (x < 0 || y < 0 || x >= G || y >= Y) return false;
             bool bas = SayfaBaslangic(x, y);
@@ -194,6 +216,7 @@ namespace KafaNereye
                     if ((i = Bul(ZamanSilgi, x, y)) >= 0) { ZamanSilgi.RemoveAt(i); return true; }
                     if ((i = Bul(ZamanPlatform, x, y)) >= 0) { ZamanPlatform.RemoveAt(i); return true; }
                     if ((i = Bul(Demir, x, y)) >= 0) { Demir.RemoveAt(i); return true; }
+                    if (YeniSil(x, y)) return true;
                     if (Al(x, y) == Bos) return false;
                     Koy(x, y, Bos);
                     return true;
@@ -221,6 +244,39 @@ namespace KafaNereye
             return false;
         }
 
+        /// <summary>Yeni sayfa araçları: 13 balon sepeti, 14 sapan, 15 nota, 16-18 slayt platformu (orman, deniz, şehir) — New page tools</summary>
+        bool SayfaYeni(int x, int y, byte arac)
+        {
+            if (x < 0 || y < 0 || x >= G || y >= Y || SayfaBaslangic(x, y)) return false;
+            switch (arac)
+            {
+                case 13: if (Ayni(Sepet, x, y)) return false; Sepet = ((byte)x, (byte)y); return true;
+                case 14: return Ekle(Sapanlar, x, y, EnCokSapan, false);
+                case 15: return Ekle(Notalar, x, y, EnCokNota, false);
+                case 16: case 17: case 18:
+                {
+                    byte s = (byte)(arac - 16);
+                    int i = Slaytlar.FindIndex(k => k.x == x && k.y == y);
+                    if (i >= 0) { if (Slaytlar[i].s == s) return false; Slaytlar[i] = ((byte)x, (byte)y, s); return true; }
+                    if (Slaytlar.Count >= EnCokSlayt) return false;
+                    Slaytlar.Add(((byte)x, (byte)y, s));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Hücredeki yeni sayfa parçasını kaldırır — Removes a new page part from the cell</summary>
+        bool YeniSil(int x, int y)
+        {
+            int i;
+            if (Ayni(Sepet, x, y)) { Sepet = (Yok, Yok); return true; }
+            if ((i = Bul(Sapanlar, x, y)) >= 0) { Sapanlar.RemoveAt(i); return true; }
+            if ((i = Bul(Notalar, x, y)) >= 0) { Notalar.RemoveAt(i); return true; }
+            if ((i = Slaytlar.FindIndex(k => k.x == x && k.y == y)) >= 0) { Slaytlar.RemoveAt(i); return true; }
+            return false;
+        }
+
         static bool Ekle(List<(byte, byte)> l, int x, int y, int enCok, bool yasak)
         {
             if (yasak || Bul(l, x, y) >= 0 || l.Count >= enCok) return false;
@@ -230,9 +286,10 @@ namespace KafaNereye
 
         bool OdaDolu(int x, int z) =>
             Bul(Kutular, x, z) >= 0 || Bul(Kapilar, x, z) >= 0 || Ayni(Plaka, x, z) || Ayni(Hedef, x, z) ||
-            Ayni(Saat, x, z) || Ayni(Ayna, x, z) || Ayni(Miknatis, x, z) || (Cikis3DX == x && Cikis3DZ == z);
+            Ayni(Saat, x, z) || Ayni(Ayna, x, z) || Ayni(Miknatis, x, z) || (Cikis3DX == x && Cikis3DZ == z) ||
+            Ayni(Pompa, x, z) || Ayni(DevSapan, x, z) || Ayni(Sovale, x, z) || Ayni(MuzikKutusu, x, z) || Ayni(Projektor, x, z);
 
-        /// <summary>Oda aracı: 0 sil,1 kutu,2 duvar,3 çıkış,4 kapı,5 plaka,6 hedef,7 çukur,8 cam,9 sahte cam,10 saat,11 ayna,12 mıknatıs — Room tool ids</summary>
+        /// <summary>Oda aracı: 0 sil,1 kutu,2 duvar,3 çıkış,4 kapı,5 plaka,6 hedef,7 çukur,8 cam,9 sahte cam,10 saat,11 ayna,12 mıknatıs, 13 pompa,14 dev sapan,15 şövale,16 müzik kutusu,17 slayt makinesi — Room tool ids</summary>
         public bool Oda(int x, int z, byte arac)
         {
             if (x < 0 || z < 0 || x >= OG || z >= OZ) return false;
@@ -249,6 +306,11 @@ namespace KafaNereye
                     if (Ayni(Saat, x, z)) { Saat = (Yok, Yok); return true; }
                     if (Ayni(Ayna, x, z)) { Ayna = (Yok, Yok); return true; }
                     if (Ayni(Miknatis, x, z)) { Miknatis = (Yok, Yok); return true; }
+                    if (Ayni(Pompa, x, z)) { Pompa = (Yok, Yok); return true; }
+                    if (Ayni(DevSapan, x, z)) { DevSapan = (Yok, Yok); return true; }
+                    if (Ayni(Sovale, x, z)) { Sovale = (Yok, Yok); return true; }
+                    if (Ayni(MuzikKutusu, x, z)) { MuzikKutusu = (Yok, Yok); return true; }
+                    if (Ayni(Projektor, x, z)) { Projektor = (Yok, Yok); return true; }
                     if (h == Zemin) return false;
                     OdaKoy(x, z, Zemin);
                     return true;
@@ -273,6 +335,11 @@ namespace KafaNereye
                 case 10: Saat = ((byte)x, (byte)z); return true;
                 case 11: Ayna = ((byte)x, (byte)z); return true;
                 case 12: Miknatis = ((byte)x, (byte)z); return true;
+                case 13: Pompa = ((byte)x, (byte)z); return true;
+                case 14: DevSapan = ((byte)x, (byte)z); return true;
+                case 15: Sovale = ((byte)x, (byte)z); return true;
+                case 16: MuzikKutusu = ((byte)x, (byte)z); return true;
+                case 17: Projektor = ((byte)x, (byte)z); return true;
             }
             return false;
         }

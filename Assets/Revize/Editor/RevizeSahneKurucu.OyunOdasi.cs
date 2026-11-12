@@ -118,6 +118,23 @@ public static partial class RevizeSahneKurucu
         kok.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
     }
 
+    /// <summary>Dokununca yuvarlanan top: kök topun merkezinde, küre çarpışma + Rigidbody + YuvarlananTop.
+    /// A ball that rolls when touched: root at the ball's centre, sphere collider + Rigidbody + YuvarlananTop.</summary>
+    static void OyuncakTop(Transform t, string model, Vector3 zemin, float boy, float yaricap, float kutle)
+    {
+        var kok = new GameObject(model);
+        kok.layer = d3;
+        kok.transform.SetParent(t, false);
+        kok.transform.position = zemin + Vector3.up * yaricap;
+        Model(model, kok.transform, Vector3.down * yaricap, new Vector3(0f, boy, 0f), d3);
+        kok.AddComponent<SphereCollider>().radius = yaricap;
+        var rb = kok.AddComponent<Rigidbody>();
+        rb.mass = kutle; rb.linearDamping = 0.35f; rb.angularDamping = 0.5f;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        kok.AddComponent<YuvarlananTop>().Yaricap = yaricap;
+    }
+
     // 22. bölüm: Terazi (No 21, x 4600) — Level 22: Scale
     static void BolumTerazi()
     {
@@ -171,17 +188,20 @@ public static partial class RevizeSahneKurucu
 
         // 3D: oda, ortada terazi, başlangıçta 3 kutu — room, scale in the middle, 3 boxes at the start
         Oda3D(t, new Vector3(4618f, 0f, 50f), new Vector2(44f, 20f));
-        const float tx = 4616f, tz = 57f, gobekY = 2.7f, kefeY = 0.5f;
+        const float tx = 4616f, tz = 57f, kaideY = 0.289f, gobekY = 2.7f + kaideY, kefeY = 0.5f + kaideY;   // Terazi kaidenin üstünde: ağır kefe yere gömülmez — scale on a pedestal: the heavy pan never sinks into the floor
         var terazi = new GameObject("Terazi");
         terazi.layer = d3;
         terazi.transform.SetParent(t, false);
         terazi.transform.position = new Vector3(tx, 0f, tz);
         // Gövde (Blender modeli: ahşap kaide, pirinç direk) — Body (Blender model)
-        if (Model("Terazi_Govde", terazi.transform, Vector3.zero, new Vector3(0f, 2.82f, 0f), d3) == null)
+        Model("Terazi_Kaide", terazi.transform, Vector3.zero, new Vector3(0f, kaideY, 0f), d3);
+        if (Model("Terazi_Govde", terazi.transform, Vector3.up * kaideY, new Vector3(0f, 2.82f, 0f), d3) == null)
             Kutu3D(terazi.transform, "Direk", new Vector3(tx, 1.35f, tz), new Vector3(0.3f, 2.7f, 0.3f), mTeraziGovde);
         // Gövdeye çarpışma (ince silindir yerine kutu) — Collision for the body
         var gc = terazi.AddComponent<BoxCollider>();
-        gc.center = new Vector3(0f, 1.4f, 0f); gc.size = new Vector3(0.9f, 2.8f, 0.9f);
+        gc.center = new Vector3(0f, 1.4f + kaideY, 0f); gc.size = new Vector3(0.9f, 2.8f, 0.9f);
+        var kc = terazi.AddComponent<BoxCollider>();
+        kc.center = new Vector3(0f, kaideY / 2f, 0f); kc.size = new Vector3(2.2f, kaideY, 2.2f);
         var kol = new GameObject("Kol").transform;
         kol.SetParent(terazi.transform, false);
         kol.position = new Vector3(tx, gobekY, tz);
@@ -205,15 +225,17 @@ public static partial class RevizeSahneKurucu
         }
         a.SolTabak = Kefe("Kefe_Sol", tx - 3f);
         a.SagTabak = Kefe("Kefe_Sag", tx + 3f);
-        a.KolYari = 3f; a.AciAdim = 4f;
+        a.KolYari = 3f; a.AciAdim = 4f; a.EnAltY = 0.3f;
         Tabela(t, "SOL KEFE", new Vector3(tx - 3f, 0.15f, tz - 1.45f), Quaternion.identity, 0.035f, new Color32(181, 70, 52, 255), d3);
         Tabela(t, "SAĞ KEFE", new Vector3(tx + 3f, 0.15f, tz - 1.45f), Quaternion.identity, 0.035f, new Color32(52, 100, 200, 255), d3);
-        Tabela(t, "TERAZİ: kefelere kutu koy\nağır taraf iner", new Vector3(tx, 4.2f, tz + 0.4f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "TERAZİ: kefelere kutu koy\nağır taraf iner", new Vector3(tx, 4.5f, tz + 0.4f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(4599.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(4599.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Tren", new Vector3(4630f, 0f, 58f), 1.58f, 0f);
         Oyuncak(t, "Oyuncak_Bloklar", new Vector3(4637.5f, 0f, 56.5f), 1.4f, -20f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(4626f, 0f, 42.6f), 1.44f, 0f);
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(4626f, 0f, 42.6f), 1.44f, 0.7f, 0.4f);
+        OyunOdasiKabuk(t, 4618f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
+        TeraziSusleri(t, 4618f);         // Oyuncak bakkal: tezgâh, meyve kasası, sepet, ağırlık takımı — toy grocery corner
         Cikis3D(b, new Vector3(4636f, 0f, 44f));
         b.Kutular = new[]
         {
@@ -308,20 +330,47 @@ public static partial class RevizeSahneKurucu
             Primitif(PrimitiveType.Cylinder, kafa, "Izgara", new Vector3(0f, 0.3f * k, 0f), new Vector3(1.7f * k, 0.15f, 1.7f * k), malzHaritasi["VantilatorMetal"], d3).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         var pervane = new GameObject("Pervane").transform;
         pervane.SetParent(kafa, false);
-        pervane.localPosition = new Vector3(0f, 0.3f * k, 0f);
+        pervane.localPosition = new Vector3(0f, 0.3f * k, 0.47f * k);   // Kafesin içinde, motorun önünde (ayak direği kafese girmez) — inside the cage, in front of the motor (the pole stays out of the cage)
         pervane.gameObject.layer = d3;
         Model("Vantilator_Pervane", pervane, Vector3.zero, new Vector3(0f, 1.52f * k, 0f), d3);
         kafa.localRotation = Quaternion.Euler(0f, 180f, 0f);
         // Tıklama ve çarpışma kutusu — Click and collision box
+        // Kafa, direk ve taban ayrı kutular: tuşlar kafa kutusunun altında kalır, ışın onlara ulaşır
+        // Head, pole and base as separate boxes: the buttons stay below the head box so the ray reaches them
         var fc = fan.AddComponent<BoxCollider>();
-        fc.center = new Vector3(0f, 2.2f, 0f); fc.size = new Vector3(2.4f, 4.4f, 2.4f);
+        fc.center = new Vector3(0f, 1.9f * k, 0f); fc.size = new Vector3(2.8f, 2.9f, 2.8f);
+        var fd = fan.AddComponent<BoxCollider>();
+        fd.center = new Vector3(0f, 0.95f, 0f); fd.size = new Vector3(0.35f, 1.5f, 0.35f);
+        var ft = fan.AddComponent<BoxCollider>();
+        ft.center = new Vector3(0f, 0.1f, 0f); ft.size = new Vector3(2.3f, 0.2f, 2.3f);
         fan.AddComponent<VantilatorAleti>().Alan = v;
+        // Ayaktaki üç tuş (odaya dönük): mavi sola, kırmızı kapalı, sarı sağa; basılı olan içeri iner
+        // Three base buttons facing the room: blue left, red off, yellow right; the active one sinks in
+        int[] tusYon = { -1, 0, 1 };
+        string[] tusModel = { "Vantilator_TusSol", "Vantilator_TusKapat", "Vantilator_TusSag" };
+        var tuslar = new Transform[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var tg = new GameObject("Tus_" + tusModel[i].Substring(14));
+            tg.layer = d3;
+            tg.transform.SetParent(fan.transform, false);
+            tg.transform.localPosition = new Vector3((i - 1) * 0.17f * k, 0.12f * k, -0.5f * k);   // Blender (x, 0.5, 0.12) → Unity (-x, 0.12, -0.5)
+            Model(tusModel[i], tg.transform, Vector3.zero, new Vector3(0f, (i == 1 ? 0.082f : 0.087f) * k, 0f), d3);
+            var tc = tg.AddComponent<BoxCollider>();
+            tc.center = new Vector3(0f, 0.07f, 0f); tc.size = new Vector3(0.25f, 0.2f, 0.3f);
+            var ta = tg.AddComponent<VantilatorAleti>();
+            ta.Alan = v; ta.Tus = tusYon[i];
+            tuslar[i] = tg.transform;
+        }
+        v.Tuslar = tuslar; v.TusYonleri = tusYon;
         v.Kafa = kafa; v.Pervane = pervane; v.KapaliYaw = 180f;
-        Tabela(t, "VANTİLATÖR: sol tık\nkapalı → sağa → sola", new Vector3(vx, 0.15f, vz - 1.6f), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "VANTİLATÖR: tuşa bas\nmavi sola · kırmızı kapalı · sarı sağa", new Vector3(vx, 0.15f, vz - 1.6f), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(4799.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(4799.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Bloklar", new Vector3(4834f, 0f, 57f), 1.4f, 25f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(4808f, 0f, 43f), 1.44f, 0f);
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(4808f, 0f, 43f), 1.44f, 0.7f, 0.4f);
+        OyunOdasiKabuk(t, 4818f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
+        VantilatorSusleri(t, 4818f);     // Rüzgâr köşesi: havuzda yelkenliler, deniz feneri, fırıldaklar, uçurtma — wind corner
         Cikis3D(b, new Vector3(4836f, 0f, 44f));
     }
 
@@ -399,7 +448,7 @@ public static partial class RevizeSahneKurucu
         sil.SetParent(ic, false); sil.localPosition = new Vector3(0f, 0.75f, 0f); sil.gameObject.layer = d3;
         Model("MuzikKutusu_Silindir", sil, Vector3.zero, new Vector3(0f, 0.4f * k, 0f), d3);
         var kol = new GameObject("Kol").transform;
-        kol.SetParent(ic, false); kol.localPosition = new Vector3(-1.16f, 0.6f, 0f); kol.gameObject.layer = d3;
+        kol.SetParent(ic, false); kol.localPosition = new Vector3(-1.16f, 0.75f, 0f); kol.gameObject.layer = d3;   // Silindir ekseninde: kol mili çevirir — on the cylinder axis: the crank turns the shaft
         Model("MuzikKutusu_Kol", kol, Vector3.zero, new Vector3(0f, 0.49f * k, 0f), d3);
         var bc = kutu.AddComponent<BoxCollider>();
         bc.center = new Vector3(0f, 0.5f * k, 0f); bc.size = new Vector3(2.4f * k, 1.0f * k, 1.6f * k);
@@ -407,9 +456,11 @@ public static partial class RevizeSahneKurucu
         mz.Silindir = sil; mz.Kol = kol; mz.Merkez = kutu.transform;
         Tabela(t, "MÜZİK KUTUSU: sol tık basılı\nkolu çevir, bırak: durur", new Vector3(kx, 0.15f, kz - 1.5f * k), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(4999.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(4999.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Tren", new Vector3(5032f, 0f, 58f), 1.58f, 0f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(5006f, 0f, 43f), 1.44f, 0f);
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(5006f, 0f, 43f), 1.44f, 0.7f, 0.4f);
+        OyunOdasiKabuk(t, 5018f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
+        MuzikSusleri(t, 5018f);          // Müzik köşesi: piyano, nota posteri, ksilofon, davul — music corner
         Cikis3D(b, new Vector3(5036f, 0f, 44f));
     }
 
@@ -483,9 +534,11 @@ public static partial class RevizeSahneKurucu
         ta.Defter = defter; ta.Merkez = sov.transform;
         Tabela(t, "DEFTER: sol tık\nters çevir / düzelt", new Vector3(sx, 0.15f, sz - 1.2f * k), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(5199.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(5199.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Bloklar", new Vector3(5232f, 0f, 57f), 1.4f, -20f);
         Oyuncak(t, "Oyuncak_Tren", new Vector3(5208f, 0f, 43f), 1.58f, 0f);
+        OyunOdasiKabuk(t, 5218f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
+        UzaySusleri(t, 5218f);           // Uzay köşesi: gezegen mobili, tavan yıldızları, teleskop, roket — space corner
         Cikis3D(b, new Vector3(5236f, 0f, 44f));
     }
 
@@ -563,9 +616,11 @@ public static partial class RevizeSahneKurucu
         rk.Kalemler = kalemler; rk.Merkez = kok.transform; rk.Kalkma = 0.7f;
         Tabela(t, "KALEMLİK: sol tık\nsarı zıplatır · mavi kaydırır · kahverengi büyür", new Vector3(kx, 0.15f, kz - 0.9f * k), Quaternion.identity, 0.03f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(5399.5f, 0f, 58.9f), 2.4f, 0f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(5432f, 0f, 56f), 1.44f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(5399.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(5432f, 0f, 56f), 1.44f, 0.7f, 0.4f);
         Oyuncak(t, "Oyuncak_Bloklar", new Vector3(5408f, 0f, 43f), 1.4f, 15f);
+        OyunOdasiKabuk(t, 5418f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
+        RenkliKalemSusleri(t, 5418f);    // Resim köşesi: şövale, asılı çizimler, boya masası — art corner
         Cikis3D(b, new Vector3(5436f, 0f, 44f));
     }
 
@@ -638,8 +693,8 @@ public static partial class RevizeSahneKurucu
         sp.Merkez = kok.transform; sp.KeseDinlenme = keseDinlenme; sp.CekmeMesafesi = 0.55f;
         Tabela(t, "SAPAN: sol tık basılı tut\nger · bırak: at", new Vector3(sx, 0.15f, sz - 1.1f * k), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(5599.5f, 0f, 58.9f), 2.4f, 0f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(5626f, 0f, 58f), 1.44f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(5599.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(5626f, 0f, 58f), 1.44f, 0.7f, 0.4f);
         Oyuncak(t, "Oyuncak_Tren", new Vector3(5608f, 0f, 43f), 1.58f, 0f);
         OyunOdasiKabuk(t, 5618f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
         SapanSusleri(t, 5618f);          // Nişan köşesi: hedef tahtası, minder, top sepeti, teneke kule — target corner
@@ -721,9 +776,9 @@ public static partial class RevizeSahneKurucu
         dm.Merkez = taslar[0];
         Tabela(t, "DOMİNO: sol tık\nyere düşen taşı dik · ilk taşı it", new Vector3(5806.5f, 0.15f, dz - 2f), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(5799.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(5799.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Bloklar", new Vector3(5832f, 0f, 58f), 1.4f, -15f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(5830f, 0f, 44f), 1.44f, 0f);
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(5830f, 0f, 44f), 1.44f, 0.7f, 0.4f);
         OyunOdasiKabuk(t, 5818f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
         DominoSusleri(t, 5818f);         // Oyun köşesi: domino kutusu, kara tahta, oyun rafı — games corner
         Cikis3D(b, new Vector3(5836f, 0f, 44f));
@@ -812,9 +867,9 @@ public static partial class RevizeSahneKurucu
         bl.OdaBalonu = odaBalon; bl.PompaKol = kol; bl.Merkez = kok.transform;
         Tabela(t, "POMPA: sol tık basılı tut\npompala · balon patlamasın", new Vector3(px, 0.15f, pz - 1.2f * k), Quaternion.identity, 0.035f, new Color32(42, 44, 51, 255), d3);
         // Oda oyuncakları (Blender) — Room toys (Blender)
-        Oyuncak(t, "Oyuncak_Raf", new Vector3(5999.5f, 0f, 58.9f), 2.4f, 0f);
+        Oyuncak(t, "Oyun_KitapRafi", new Vector3(5999.5f, 0f, 59.65f), 2.87f, 180f);   // Dolu kitap rafı, önü odaya dönük — full bookcase facing the room
         Oyuncak(t, "Oyuncak_Tren", new Vector3(6030f, 0f, 58f), 1.58f, 0f);
-        Oyuncak(t, "Oyuncak_Top", new Vector3(6008f, 0f, 44f), 1.44f, 0f);
+        OyuncakTop(t, "Oyuncak_Top", new Vector3(6008f, 0f, 44f), 1.44f, 0.7f, 0.4f);
         OyunOdasiKabuk(t, 6018f);        // Tavanlı, pencereli gerçek oda — a real room with a ceiling and windows
         DogumGunuSusleri(t, 6018f);      // Balonun sebebi: doğum günü partisi — the reason for the balloon: a birthday party
         Cikis3D(b, new Vector3(6036f, 0f, 44f));

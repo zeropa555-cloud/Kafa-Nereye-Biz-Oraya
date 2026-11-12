@@ -1,5 +1,5 @@
-// Hikâye modundaki KAFA ile BEDEN konuşmalarını, anlatıcı satırlarını ve bunların ses dosyalarını (önce ekip kaydı, yoksa geçici ses) tutar.
-// Holds the story-mode dialogue between KAFA and BEDEN, narrator lines and their audio (team recording first, else placeholder).
+// Hikâye modundaki KAFA ile BEDEN konuşmalarını (her dünyanın girişi ve yeni bölümlerin hepsi), anlatıcı satırlarını ve bunların ses dosyalarını (önce ekip kaydı, yoksa geçici ses) tutar.
+// Holds the story-mode dialogue between KAFA and BEDEN (every world opening and all new levels), narrator lines and their audio (team recording first, else placeholder).
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -73,6 +73,186 @@ namespace KafaNereye
                 new Replik(Kim.Beden, "hikaye_banyo_4", "Burada bir musluk var. Açarsam senin sayfanda su yükselir.", "There's a faucet here. If I turn it on, the water rises on your page."),
                 new Replik(Kim.Kafa, "hikaye_banyo_5", "Ama dikkat et: ben mürekkebim, suya düşersem dağılırım. \"Dur\" dediğimde dur!", "But careful: I'm made of ink, if I fall in I'll wash away. Stop when I say stop!"),
                 new Replik(Kim.Beden, "hikaye_banyo_6", "Söz. Sen bana söyle, ben musluğu ayarlarım.", "Promise. You tell me, I'll handle the faucet."),
+            }),
+            // Yeni bölümlerin konuşmaları (14-37); 21 Oyun Odası ve 29 Çatı Katı dünya girişleri — New level dialogues (14-37); 21 Playroom and 29 Attic are world openings
+            [14] = new Sahne("BANYO", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n14_1", "Duvarlarım damlıyor! Su mürekkebi yiyip bitiriyor.", "My walls are dripping! The water is eating the ink."),
+                new Replik(Kim.Beden, "hikaye_n14_2", "İyi ya. Eriyen duvar, açılan yol demek.", "Good. A melted wall is an open road."),
+                new Replik(Kim.Kafa, "hikaye_n14_3", "Yeter ki su bana ulaşmasın. Ben de eririm!", "Just don't let the water reach me. I melt too!"),
+                new Replik(Kim.Beden, "hikaye_n14_4", "Tıpa suyu boşaltıyor. Sen deyince çekerim.", "The plug drains it. I'll pull it the moment you say."),
+            }),
+            [15] = new Sahne("BANYO", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n15_1", "Gemiler, eriyen duvarlar, tıpa... hepsi birden mi?", "Ships, melting walls, a plug... everything at once?"),
+                new Replik(Kim.Beden, "hikaye_n15_2", "Hepsini tek tek yaptık. Şimdi birlikte yapacağız.", "We've done each of them. Now we do them together."),
+                new Replik(Kim.Kafa, "hikaye_n15_3", "O küçük ada, su yükselince batıyor.", "That little island sinks when the water rises."),
+                new Replik(Kim.Beden, "hikaye_n15_4", "O zaman orada fazla oyalanma. Bir gözüm muslukta.", "Then don't stay there long. I'll keep one eye on the faucet."),
+            }),
+            [16] = new Sahne("BANYO", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n16_1", "Bu platformlar minicik! Ayağım bile sığmıyor.", "These platforms are tiny! I can't even fit my foot."),
+                new Replik(Kim.Beden, "hikaye_n16_2", "Aynanın önünde bir büyüteç var. Bir şey deneyeyim.", "There's a magnifier by the mirror. Let me try something."),
+                new Replik(Kim.Kafa, "hikaye_n16_3", "Vay! Sayfamda dev bir mercek. Altındaki her şey büyüdü!", "Whoa! A giant lens on my page. Everything under it grew!"),
+                new Replik(Kim.Beden, "hikaye_n16_4", "Mercekle birlikte ilerle. Uzaklaştırırsam yine küçülürler.", "Move with the lens. If I pull it away, they shrink again."),
+            }),
+            [17] = new Sahne("BANYO", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n17_1", "İki kapı var. Biri sahte, eminim.", "Two doors. One of them is fake, I just know it."),
+                new Replik(Kim.Beden, "hikaye_n17_2", "Altlarında bir şey yazıyor. Okunmayacak kadar küçük.", "Something is written under them. It's too small to read."),
+                new Replik(Kim.Kafa, "hikaye_n17_3", "Büyüteci yaklaştır. Biraz yukarı... biraz daha!", "Bring the magnifier closer. Higher... a bit more!"),
+                new Replik(Kim.Beden, "hikaye_n17_4", "Yüksek sesle oku. Kapıyı birlikte seçelim.", "Read it out loud. We pick the door together."),
+            }),
+            [18] = new Sahne("MUTFAK", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n18_1", "Mutfağa geri döndük! Burası sıcacık.", "We're back in the kitchen! It's warm in here."),
+                new Replik(Kim.Beden, "hikaye_n18_2", "Ocak yüzünden. Yakınca senin sayfanda buhar yükselir.", "That's the stove. When I light it, steam rises on your page."),
+                new Replik(Kim.Kafa, "hikaye_n18_3", "Buhar mı? Üstüne binebilir miyim? Bulut gibi?", "Steam? Can I ride it? Like a cloud?"),
+                new Replik(Kim.Beden, "hikaye_n18_4", "Bulut gibi. Yalnız söndürmeden önce bana haber ver.", "Like a cloud. Just tell me before I turn it off."),
+            }),
+            [19] = new Sahne("MUTFAK", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n19_1", "Sayfamda su birikintileri var! Basarsam akarım.", "Puddles on my page! If I step in, I'll run."),
+                new Replik(Kim.Beden, "hikaye_n19_2", "Buzdolabı hemen yanımda. Soğuk hava her şeyi dondurur.", "The fridge is right here. Cold air freezes everything."),
+                new Replik(Kim.Kafa, "hikaye_n19_3", "Buz! Buzun üstünde yürüyebilirim. Ama ne kadar?", "Ice! I can walk on ice. But for how long?"),
+                new Replik(Kim.Beden, "hikaye_n19_4", "Yedi saniye, sonra kapı kapanıyor. Ben açınca koş.", "Seven seconds, then the door shuts. Run when I open it."),
+            }),
+            [20] = new Sahne("MUTFAK", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n20_1", "Buzdolabı bir uçta, ocak öbür uçta...", "The fridge at one end, the stove at the other..."),
+                new Replik(Kim.Beden, "hikaye_n20_2", "Ben de arada koşturuyorum. Mutfak telaşı!", "And me running between them. Kitchen rush!"),
+                new Replik(Kim.Kafa, "hikaye_n20_3", "Önce suyu dondur, sonra buharı yak. Bu sırayla!", "First freeze the water, then light the steam. In that order!"),
+                new Replik(Kim.Beden, "hikaye_n20_4", "Anladım. Sen geri say, ben koşarım.", "Got it. Count down for me, I'll sprint."),
+            }),
+            [21] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n21_1", "Balonlar, bloklar, bir müzik kutusu... Neredeyiz biz?", "Balloons, blocks, a music box... Where are we?"),
+                new Replik(Kim.Beden, "hikaye_n21_2", "Oyun odasındayız. Biri defteri oyuncak rafına bırakmış.", "The playroom. Someone left the notebook on the toy shelf."),
+                new Replik(Kim.Kafa, "hikaye_n21_3", "Buradaki her oyuncağın sayfamda bir ikizi var!", "Every toy in here has a twin on my page!"),
+                new Replik(Kim.Beden, "hikaye_n21_4", "O zaman her oyuncak bir bulmaca. Bak, kocaman bir terazi.", "Then every toy is a puzzle. Look, a giant scale."),
+                new Replik(Kim.Kafa, "hikaye_n21_5", "Ağır kefe iner, hafif kefe çıkar. Bunu biliyorum!", "Heavy side goes down, light side goes up. I know this one!"),
+                new Replik(Kim.Beden, "hikaye_n21_6", "O zaman kutuları nereye koyacağımı sen söyle. Hadi oynayalım.", "Then you tell me where to put the boxes. Let's play."),
+            }),
+            [22] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n22_1", "Sayfamda yelkenli küçük arabalar var.", "There are little sailboat carts on my page."),
+                new Replik(Kim.Beden, "hikaye_n22_2", "Burada da kocaman bir vantilatör. Sağa sola çevirebiliyorum.", "And a huge fan over here. I can turn it left and right."),
+                new Replik(Kim.Kafa, "hikaye_n22_3", "Yani rüzgâr nereye eserse arabam oraya mı gider?", "So wherever the wind blows, my cart goes?"),
+                new Replik(Kim.Beden, "hikaye_n22_4", "Aynen öyle. Sıkı tutun, açıyorum.", "Exactly. Hold on tight, I'm switching it on."),
+            }),
+            [23] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n23_1", "Duyuyor musun? Minik bir melodi.", "Do you hear that? A tiny melody."),
+                new Replik(Kim.Beden, "hikaye_n23_2", "Eski bir müzik kutusu. Kolunu çevirince çalıyor.", "It's an old music box. The handle turns the tune."),
+                new Replik(Kim.Kafa, "hikaye_n23_3", "Sayfamdaki notalar da onunla inip kalkıyor!", "The notes on my page jump up and down with it!"),
+                new Replik(Kim.Beden, "hikaye_n23_4", "O zaman doğru notada dururuz. Sen 'şimdi' de.", "Then we stop on the right note. Say when."),
+            }),
+            [24] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n24_1", "Sayfam neden şövalede? Sallanıyor!", "Why is my page on an easel? It's wobbling!"),
+                new Replik(Kim.Beden, "hikaye_n24_2", "Şövaleyi çevirirsem bütün dünyan tepetaklak olur.", "If I flip the easel, your whole world turns upside down."),
+                new Replik(Kim.Kafa, "hikaye_n24_3", "Tepetaklak mı? Yani tavanda mı yürüyeceğim?", "Upside down? So I walk on the ceiling?"),
+                new Replik(Kim.Beden, "hikaye_n24_4", "Zemin, tavan, yine zemin. Her atlayıştan önce haber ver.", "Floor, ceiling, floor again. Warn me before each jump."),
+            }),
+            [25] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n25_1", "Kalemim burada çizmiyor. Sayfa çok kaygan.", "My pencil won't draw here. The page is too slippery."),
+                new Replik(Kim.Beden, "hikaye_n25_2", "Kalemlikte üç dev kalem var. Sarı, mavi ve kahverengi.", "There are three giant pens in the cup. Yellow, blue and brown."),
+                new Replik(Kim.Kafa, "hikaye_n25_3", "Sarı zıplatır, mavi kaydırır, kahverengi büyür. Rengi ben seçerim.", "Yellow bounces, blue slides, brown grows. I'll pick the color."),
+                new Replik(Kim.Beden, "hikaye_n25_4", "Sen seç, ben uzatayım. Takım işi.", "You pick, I hand it over. Teamwork."),
+            }),
+            [26] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n26_1", "O bir sapan mı? Kocaman bir sapan mı?", "Is that a slingshot? A giant slingshot?"),
+                new Replik(Kim.Beden, "hikaye_n26_2", "Evet. Ne kadar çekersem o kadar uzağa uçarsın.", "It is. The further I pull, the further you fly."),
+                new Replik(Kim.Kafa, "hikaye_n26_3", "İlk seferde yavaş ol lütfen. Ben kâğıttanım!", "Gently at first, please. I'm made of paper!"),
+                new Replik(Kim.Beden, "hikaye_n26_4", "Önce yavaş, sonra tam güç. Hazır mısın?", "Gently first, then full power. Ready?"),
+            }),
+            [27] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n27_1", "Dev dominolar! Biri de yere düşmüş.", "Giant dominoes! And one of them is lying on the floor."),
+                new Replik(Kim.Beden, "hikaye_n27_2", "Onu dikip itersem hepsi sırayla devrilir.", "If I set it up and push, they all fall in a row."),
+                new Replik(Kim.Kafa, "hikaye_n27_3", "Her biri sayfamda bir köprü parçası açıyor. Ama sadece bir anlığına!", "Each one opens a piece of bridge on my page. But only for a moment!"),
+                new Replik(Kim.Beden, "hikaye_n27_4", "O zaman ilk tıkı duyduğun an koş.", "Then run the moment you hear the first click."),
+            }),
+            [28] = new Sahne("OYUN ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n28_1", "Sayfamda balonlu bir sepet var.", "There's a basket with a balloon on my page."),
+                new Replik(Kim.Beden, "hikaye_n28_2", "Burada da bir pompa var. Her basışta balon biraz şişiyor.", "And a pump over here. Every push fills the balloon a bit."),
+                new Replik(Kim.Kafa, "hikaye_n28_3", "Ama tavanda bir iğne var. Fazla abartma!", "But there's a needle on the ceiling. Don't overdo it!"),
+                new Replik(Kim.Beden, "hikaye_n28_4", "O zaman bana 'biraz daha' ya da 'dur' de. Seni dinliyorum.", "Then tell me 'more' or 'stop'. I'm listening."),
+            }),
+            [29] = new Sahne("ÇATI KATI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n29_1", "Hapşu! Burada her şey toz içinde.", "Achoo! Everything here is covered in dust."),
+                new Replik(Kim.Beden, "hikaye_n29_2", "Çatı katı. Defteri eski eşyalarla bir kutuya koymuşlar.", "The attic. The notebook was put in a box with old things."),
+                new Replik(Kim.Kafa, "hikaye_n29_3", "Karanlık. Sayfam zar zor görünüyor.", "It's dark. My page is barely visible."),
+                new Replik(Kim.Beden, "hikaye_n29_4", "Yukarıda bir çatı penceresi var. Kolunu çevirirsem ışık girer.", "There's a skylight up there. If I turn the handle, light comes in."),
+                new Replik(Kim.Kafa, "hikaye_n29_5", "Sayfamdaki tahtalar sadece ışıkta sağlam. Yavaş yavaş lütfen.", "The boards on my page only hold in the light. Slowly, please."),
+                new Replik(Kim.Beden, "hikaye_n29_6", "Adım adım. Şimdiye kadar yaptığımız her şey gibi.", "Step by step. Like everything we've done so far."),
+            }),
+            [30] = new Sahne("ÇATI KATI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n30_1", "Eski bir sandık! İçinde ne var?", "An old chest! What's inside?"),
+                new Replik(Kim.Beden, "hikaye_n30_2", "Bir kutu, bir bavul ve birkaç kitap.", "A box, a suitcase and some books."),
+                new Replik(Kim.Kafa, "hikaye_n30_3", "Sayfamda aynı anda sadece biri durabiliyor.", "Only one of them can be on my page at a time."),
+                new Replik(Kim.Beden, "hikaye_n30_4", "O zaman sıradakinin hangisi olduğunu söyle. Ben değiştiririm.", "Then tell me which one comes next. I'll swap them."),
+            }),
+            [31] = new Sahne("ÇATI KATI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n31_1", "Sayfamda iki asansör var, aynı ipe bağlı.", "Two lifts on my page, tied to the same rope."),
+                new Replik(Kim.Beden, "hikaye_n31_2", "Makara duvarda. Biri çıkınca öbürü iniyor.", "The reel is on the wall. When one goes up, the other comes down."),
+                new Replik(Kim.Kafa, "hikaye_n31_3", "Yani hem sarmak hem bırakmak işe yarıyor. Akıllıca!", "So winding and unwinding both help. Clever!"),
+                new Replik(Kim.Beden, "hikaye_n31_4", "Hangi asansörde olduğunu söyle. Gerisini ben hallederim.", "Tell me which lift you're on. I'll do the rest."),
+            }),
+            [32] = new Sahne("ÇOCUK ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n32_1", "Bu sayfa tuhaf. Yarısı öbür yarısına yetişmiyor.", "This page is weird. Half of it doesn't reach the other half."),
+                new Replik(Kim.Beden, "hikaye_n32_2", "Yerde dev bir masal kitabı var. Sayfası katlanıyor.", "There's a giant storybook on the floor. Its page folds."),
+                new Replik(Kim.Kafa, "hikaye_n32_3", "Sen kendininkini katlarsan... benimki de mi katlanır?", "If you fold yours... mine folds too?"),
+                new Replik(Kim.Beden, "hikaye_n32_4", "Görelim bakalım. Kıpırdama, katlıyorum!", "Let's find out. Hold still, here comes the fold!"),
+            }),
+            [33] = new Sahne("ÇATI KATI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n33_1", "Tak, tak, çın! Bu ses ne?", "Clack, clack, ding! What's that sound?"),
+                new Replik(Kim.Beden, "hikaye_n33_2", "Eski bir daktilo. Her tuş sayfana bir harf basıyor.", "An old typewriter. Every key prints a letter on your page."),
+                new Replik(Kim.Kafa, "hikaye_n33_3", "Yani yolumu harf harf sen mi yazıyorsun?", "So you're writing my road, letter by letter?"),
+                new Replik(Kim.Beden, "hikaye_n33_4", "Her sütuna tek harf. Benimle birlikte heceleyelim.", "One letter per column. Spell it with me."),
+            }),
+            [34] = new Sahne("BAHÇE", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n34_1", "Miyav mı? Bahçede bir kedi var!", "Meow? There's a cat in the garden!"),
+                new Replik(Kim.Beden, "hikaye_n34_2", "Bir de saksıları devirmeye bayılıyor.", "And it loves knocking over flowerpots."),
+                new Replik(Kim.Kafa, "hikaye_n34_3", "Asma saksılarım o saksılara bağlı. Onlar düşerse ben de düşerim!", "My hanging pots are tied to those pots. If they fall, I fall!"),
+                new Replik(Kim.Beden, "hikaye_n34_4", "Bende bir yün yumağı var. Onu oyalayalım.", "I've got a ball of yarn. Let's keep it busy."),
+            }),
+            [35] = new Sahne("ÇALIŞMA MASASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n35_1", "Kar! Sayfama kar yağıyor!", "Snow! It's snowing on my page!"),
+                new Replik(Kim.Beden, "hikaye_n35_2", "Kar küresi yüzünden. Her salladığımda daha çok kar yağıyor.", "That's the snow globe. Every time I shake it, more snow falls."),
+                new Replik(Kim.Kafa, "hikaye_n35_3", "Kar yığınlarının üstünde yürüyebiliyorum. Ama lambanın altındakiler eriyor.", "I can walk on the snow piles. But under the lamp they melt."),
+                new Replik(Kim.Beden, "hikaye_n35_4", "O zaman lazım olunca lambayı kapatırım. Sen seslen yeter.", "Then I'll switch the lamp off when you need it. Just shout."),
+            }),
+            [36] = new Sahne("ÇOCUK ODASI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n36_1", "Çuf çuf! Sayfamdan bir tren geçiyor!", "Choo choo! A train is crossing my page!"),
+                new Replik(Kim.Beden, "hikaye_n36_2", "Oyuncak tren seti. Makasları ben yönetiyorum.", "It's the toy train set. I control the switches."),
+                new Replik(Kim.Kafa, "hikaye_n36_3", "Yani sayfamdaki vagon senin raylarını mı izliyor?", "So the wagon on my page follows your tracks?"),
+                new Replik(Kim.Beden, "hikaye_n36_4", "Doğru. Ama ikinci makas yaylı, geri dönüyor. Çabuk ol.", "Right. But the second switch springs back. Be quick."),
+            }),
+            [37] = new Sahne("ÇATI KATI", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n37_1", "Sayfam sürekli değişiyor! Bir orman, şimdi deniz...", "My page keeps changing! A forest, now the sea..."),
+                new Replik(Kim.Beden, "hikaye_n37_2", "Burada bir slayt makinesi var. Ne gösterirse sayfan o olur.", "There's a slide projector here. Whatever it shows, your page becomes."),
+                new Replik(Kim.Kafa, "hikaye_n37_3", "O zaman sadece o manzaranın platformları mı gerçek?", "Then only that landscape's platforms are real?"),
+                new Replik(Kim.Beden, "hikaye_n37_4", "Evet. Hangi slayt lazımsa söyle, ben tıklarım.", "Yes. Tell me which slide you need, I'll click."),
+            }),
+            [38] = new Sahne("BAHÇE", new[]
+            {
+                new Replik(Kim.Kafa, "hikaye_n38_1", "Sayfamın altında dört minik filiz var. Kuru kuru duruyorlar.", "There are four tiny sprouts at the bottom of my page. They look so dry."),
+                new Replik(Kim.Beden, "hikaye_n38_2", "Burada da dört fasulye tarhı var. Bir de sulama kovası.", "There are four bean beds here too. And a watering can."),
+                new Replik(Kim.Kafa, "hikaye_n38_3", "Sularsan sırıklar büyür, ben de yapraklardan yukarı tırmanırım!", "If you water them, the stalks grow and I climb up the leaves!"),
+                new Replik(Kim.Beden, "hikaye_n38_4", "Kovada iki su var. Sıradakini sen söyle, ben dolduruyorum.", "The can holds two pours. You call the next one, I'll keep it filled."),
             }),
             [Ayar.SonSayfa] = new Sahne("SON SAYFA", new[]
             {

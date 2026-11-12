@@ -338,8 +338,9 @@ namespace KafaNereye
         public void BolumSecRpc(int no, RpcParams p = default)
         {
             if (Faz != Asama.Lobi || p.Receive.SenderClientId != NetworkManager.LocalClientId) return;
-            int ust = Mathf.Min(Ayarlar.AcikBolum, Bolum.Sayi - 1);
-            SeciliBolum.Value = Mathf.Clamp(no, 0, ust);
+            int ust = Mathf.Min(Ayarlar.AcikBolum, Bolum.Sayi - 1);   // Açık bölümler sıra numarasıyla — unlocked levels by position
+            no = Mathf.Clamp(no, 0, Bolum.Sayi - 1);
+            SeciliBolum.Value = Bolum.Konum(no) > ust ? Bolum.Sirada(ust) : no;
         }
 
         /// <summary>Çift Yarışı başladı: bölümü hemen başlat (odayı kuran) — Pair Race started: start its level now (host only)</summary>
@@ -546,7 +547,7 @@ namespace KafaNereye
             GovdeKontrol.I.Durdur();
             bool gunluk = GunlukMod.Value && !SunumModu.Value;
             if (AtolyeTest.Value || YarisModu.Value) gunluk = true; // Tek bölüm: ilerlemeye ve sona dokunmaz — Single level: does not affect progress or ending
-            bool son = !gunluk && BolumNo.Value >= Bolum.Sayi - 1;
+            bool son = !gunluk && Bolum.Konum(BolumNo.Value) >= Bolum.Sayi - 1;
             if (!gunluk && BolumNo.Value < yildizlar.Length) yildizlar[BolumNo.Value] = Ayar.Yildiz(BolumNo.Value, GecenSure, Dusme.Value);
             BolumSonuRpc(BolumNo.Value, GecenSure, Dusme.Value, KafaPing.Value, BedenPing.Value, son);
             StartCoroutine(SonrakiBolum(son));
@@ -598,7 +599,7 @@ namespace KafaNereye
             KafaId.Value = BedenId.Value;
             BedenId.Value = k;
 
-            BolumuKur(BolumNo.Value + 1);
+            BolumuKur(Bolum.Sirada(Bolum.Konum(BolumNo.Value) + 1));   // Dünya sırasıyla sonraki bölüm — next level in world order
             Faz = Asama.Oyun;
         }
 

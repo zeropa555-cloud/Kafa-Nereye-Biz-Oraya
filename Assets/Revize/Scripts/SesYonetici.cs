@@ -1,5 +1,9 @@
 // Oyunun müziğini, bitiş şarkısını ve ses efektlerini çalar; sunucudaki olayları iki oyuncuya da duyurur.
+// Dinamik müzik (#49): bölüm oynanırken dört katman aynı anda döner ve iki oyuncunun ilerleyişine göre açılıp kısılır:
+// taban hep çalar, ritim KAFA sayfada ilerledikçe, melodi BEDEN odada ilerledikçe gelir; düşünce ya da süre aşılınca gerilim katmanı girer.
 // Plays the game's music, ending song and sound effects, and broadcasts server events to both players.
+// Dynamic music (#49): during a level four layers loop together and fade with both players' progress:
+// the base always plays, the rhythm comes in as KAFA advances on the page, the melody as BEDEN advances in the room; a fall or running over time brings in the tension layer.
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -33,6 +37,20 @@ namespace KafaNereye
         public float BostaSure = 7f;
         float sonGirdi = -100f;
 
+        // Dinamik müzik (#49) — Dynamic music (#49)
+        static readonly string[] KatmanAdlari = { "Dinamik_Taban", "Dinamik_Ritim", "Dinamik_Melodi", "Dinamik_Gerilim" };
+        /// <summary>Oynarken (tuşlara basılırken) müzik bu oranda çalar; boşta tam açılır — While actively playing the music plays at this share; full when idle</summary>
+        [Range(0, 1)] public float OynarkenOran = 0.55f;
+        public float GerilimSuresi = 10f;           // Düştükten sonra gerilim bu kadar sürer — tension lasts this long after a fall
+        AudioSource[] katmanlar;
+        readonly float[] katmanSes = new float[4];
+        int sonDusme = -1, sonBolum = -1;
+        float gerilimZamani = -100f;
+        Transform kafaBas, kafaSon, bedenBas, bedenSon;
+
+        /// <summary>Katmanların o anki hedef seviyeleri (0-1; arayüz ya da hata ayıklama için) — Current layer levels</summary>
+        public static float Katman(int i) => I != null && i >= 0 && i < 4 ? I.katmanSes[i] : 0f;
+
         void Awake()
         {
             I = this;
@@ -64,6 +82,62 @@ namespace KafaNereye
                 muzikKaynak.clip = Muzik;
                 muzikKaynak.Play();
             }
+            // Dört katman aynı anda başlar: hepsi 20 sn, aynı tempoda, birlikte döner — four layers start together: all 20 s, same tempo, loop in sync
+            katmanlar = new AudioSource[KatmanAdlari.Length];
+            double bas = AudioSettings.dspTime + 0.3;
+            for (int i = 0; i < katmanlar.Length; i++)
+            {
+                var k = gameObject.AddComponent<AudioSource>();
+                k.clip = Resources.Load<AudioClip>(KatmanAdlari[i]);
+                k.loop = true; k.playOnAwake = false; k.volume = 0f;
+                if (k.clip != null) k.PlayScheduled(bas);
+                katmanlar[i] = k;
+            }
+        }
+
+        bool DinamikHazir => katmanlar != null && katmanlar[0] != null && katmanlar[0].clip != null;
+
+        /// <summary>Bölüm değişince başlangıç ve çıkış noktalarını bulur — Finds the start and exit points when the level changes</summary>
+        void BolumNoktalari(int no)
+        {
+            sonBolum = no;
+            kafaBas = kafaSon = bedenBas = bedenSon = null;
+            var b = Bolum.Get(no);
+            if (b == null) return;
+            kafaBas = b.Baslangic2D; bedenBas = b.Baslangic3D; bedenSon = b.Cikis3D;
+            var c = b.GetComponentInChildren<BolumCikisi>(true);
+            if (c != null) kafaSon = c.transform;
+        }
+
+        static float Ilerleme(Transform bas, Transform son, float x)
+        {
+            if (bas == null || son == null || Mathf.Abs(son.position.x - bas.position.x) < 1f) return 0f;
+            return Mathf.InverseLerp(bas.position.x, son.position.x, x);
+        }
+
+        /// <summary>Katmanların hedef seviyeleri — Target levels of the layers</summary>
+        void DinamikHedef(OyunDurumu od, float[] h)
+        {
+            int no = od.BolumNo.Value;
+            if (no != sonBolum) { BolumNoktalari(no); sonDusme = od.Dusme.Value; gerilimZamani = -100f; }
+            if (od.Dusme.Value > sonDusme) gerilimZamani = Time.unscaledTime;   // Düştünüz: gerilim — you fell: tension
+            sonDusme = od.Dusme.Value;
+
+            var gk = GovdeKontrol.I;
+            float pK = gk != null && gk.Rb2 != null ? Ilerleme(kafaBas, kafaSon, gk.Rb2.position.x) : 0f;
+            float pB = gk != null && gk.Cc != null ? Ilerleme(bedenBas, bedenSon, gk.Cc.transform.position.x) : 0f;
+            var b = Bolum.Get(no);
+            byte cikista = b != null && b.IsSpawned ? b.Cikista.Value : (byte)0;
+
+            float gerilim = Time.unscaledTime - gerilimZamani < GerilimSuresi ? 1f : 0f;
+            if (od.GecenSure > Ayar.Hedef(no)) gerilim = Mathf.Max(gerilim, 0.6f);   // Hedef süre geçti — past the target time
+
+            h[0] = 1f;                                                               // Taban — base
+            h[1] = Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, pK / 0.6f));        // Ritim: KAFA ilerledikçe — rhythm: as KAFA advances
+            h[2] = Mathf.SmoothStep(0f, 1f, (pB - 0.1f) / 0.5f);                     // Melodi: BEDEN ilerledikçe — melody: as BEDEN advances
+            if (cikista != 0) { h[1] = 1f; h[2] = Mathf.Max(h[2], cikista == 3 ? 1f : 0.7f); gerilim = 0f; }   // Çıkışa varan: tam koro — at the exit: the full band
+            h[2] *= 1f - 0.5f * gerilim;                                             // Gerilimde melodi geri çekilir — the melody steps back under tension
+            h[3] = gerilim;
         }
 
         void Update()
@@ -101,9 +175,25 @@ namespace KafaNereye
             bool oynuyor = od != null && od.IsSpawned && od.Faz == Asama.Oyun && !AraSahne.Aktif && !od.AraSahnede;
             bool bosta = Time.unscaledTime - sonGirdi > BostaSure;
             bool dinlen = oynuyor && !bosta && !sus;
-            float hedef = sus || dinlen ? 0f : AraSahne.Konusuyor ? MuzikSesi * 0.4f : MuzikSesi;
+            // Bölüm oynanırken dinamik katmanlar çalar (eski şarkı susar); menü, lobi ve ara sahnede eski şarkı — dynamic layers in play (old song rests); old song in menus, lobby and cutscenes
+            bool dinamik = oynuyor && !sus && DinamikHazir;
+            float hedef = sus || dinlen || dinamik ? 0f : AraSahne.Konusuyor ? MuzikSesi * 0.4f : MuzikSesi;
             float hiz = sus ? 2f : dinlen ? 0.6f : oynuyor ? 0.12f : 0.5f; // Boştayken ~3 sn'de yavaşça gelir — Gentle ~3 s fade-in when idle
             muzikKaynak.volume = Mathf.MoveTowards(muzikKaynak.volume, hedef, Time.unscaledDeltaTime * hiz);
+
+            if (katmanlar == null) return;
+            if (dinamik) DinamikHedef(od, katmanSes);
+            else for (int i = 0; i < katmanSes.Length; i++) katmanSes[i] = 0f;
+            // Oynarken kısık (adım ve su sesleri duyulsun), boştayken tam — quieter while active (footsteps, water), full when idle
+            float ana = MuzikSesi * (bosta ? 1f : OynarkenOran);
+            for (int i = 0; i < katmanlar.Length; i++)
+            {
+                var k = katmanlar[i];
+                if (k == null) continue;
+                k.mute = muzikKaynak.mute;
+                float katHiz = i == 3 ? 0.8f : 0.35f;                                  // Gerilim hızlı girer, ötekiler yavaşça — tension enters fast, the others slowly
+                k.volume = Mathf.MoveTowards(k.volume, ana * katmanSes[i], Time.unscaledDeltaTime * katHiz);
+            }
         }
 
         public static bool MuzikKapali => I != null && I.muzikKaynak.mute;

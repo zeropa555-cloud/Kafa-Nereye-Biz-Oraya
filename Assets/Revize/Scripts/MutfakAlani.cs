@@ -155,8 +155,16 @@ namespace KafaNereye
                 bool dolapKapandiSimdi = (d & DolapBit) == 0 && (oncekiDurum & DolapBit) != 0;
                 bool buzEridi = (d & BuzBit) == 0 && (oncekiDurum & BuzBit) != 0;
                 bool dondu = (d & BuzBit) != 0 && (oncekiDurum & BuzBit) == 0;
+                // Buzdolabı her açılışta duyulsun (buz henüz erimemişse "Su dondu" çalmıyordu, açılış sessiz kalıyordu)
+                // The fridge is heard every time it opens (if the ice hadn't melted yet, "water froze" didn't play and the opening was silent)
+                bool dolapAcildiSimdi = (d & DolapBit) != 0 && (oncekiDurum & DolapBit) == 0;
                 if (ocakYandi) SesIsareti.Goster("Ocak yandı", new Color32(255, 138, 61, 255));
                 if (dondu) { SesYonetici.Cal(Ses.CamKirildi, 0.35f); SesIsareti.Goster("Su dondu", new Color32(150, 220, 255, 255)); }
+                if (dolapAcildiSimdi)
+                {
+                    SesYonetici.Cal(Ses.KapiAcildi, 1.1f);
+                    if (!dondu) SesIsareti.Goster("Buzdolabı açıldı", new Color32(150, 220, 255, 255));
+                }
                 if (dolapKapandiSimdi) SesIsareti.Goster("Buzdolabı kapandı", new Color32(150, 220, 255, 255));
                 if (buzEridi)
                 {
@@ -209,16 +217,18 @@ namespace KafaNereye
             if (DolapKapi)
             {
                 kapiAci = ilk ? (dolap ? 100f : 0f) : Mathf.MoveTowards(kapiAci, dolap ? 100f : 0f, dt * 260f);
-                DolapKapi.localRotation = Quaternion.Euler(0f, -kapiAci, 0f);
+                // Kapı odaya doğru açılır: menteşe sol önde, kapı +x'e uzanır; Unity'de +y dönüşü kapıyı -z'ye (odaya) çevirir
+                // The door opens toward the room: hinge at front left, the door reaches +x; a +y turn in Unity swings it to -z (into the room)
+                DolapKapi.localRotation = Quaternion.Euler(0f, kapiAci, 0f);
             }
             if (DolapIsik) DolapIsik.enabled = dolap;
         }
 
-        /// <summary>BEDEN'in arayüz satırı — BEDEN's HUD line</summary>
+        /// <summary>BEDEN'in arayüz satırı; kısa tutulur ki sağ üst kutudan taşmasın — BEDEN's HUD line; kept short so it fits the top-right box</summary>
         public string DurumYazisi()
         {
             var p = new List<string>();
-            if (OcakVar) p.Add(OcakAcik ? (BuharVar ? "<color=#FF8A3D>Ocak AÇIK: buhar var</color>" : "<color=#FF8A3D>Ocak ısınıyor…</color>") : "Ocak kapalı");
+            if (OcakVar) p.Add(OcakAcik ? (BuharVar ? "<color=#FF8A3D>Ocak AÇIK</color>" : "<color=#FF8A3D>Ocak ısınıyor…</color>") : "Ocak kapalı");
             if (DolapVar) p.Add(DolapAcik ? $"<color=#96DCFF>Buzdolabı AÇIK · {Mathf.CeilToInt(DolapKalan)} sn</color>" : "Buzdolabı kapalı");
             return string.Join("  ·  ", p);
         }
@@ -227,8 +237,8 @@ namespace KafaNereye
         public string KafaYazisi()
         {
             var p = new List<string>();
-            if (Buharlar.Length > 0) p.Add(BuharVar ? "<color=#FFFFFF>BUHAR VAR: içine gir, yükselirsin</color>" : "Buhar yok");
-            if (Birikintiler.Length > 0) p.Add(Donmus ? (DolapAcik ? "<color=#96DCFF>Su DONMUŞ</color>" : "<color=#FFD54A>Buz eriyor!</color>") : "Su erimiş: basma!");
+            if (Buharlar.Length > 0) p.Add(BuharVar ? "<color=#FFFFFF>BUHAR VAR: yüksel!</color>" : "Buhar yok");
+            if (Birikintiler.Length > 0) p.Add(Donmus ? (DolapAcik ? "<color=#96DCFF>Su DONMUŞ</color>" : "<color=#FFD54A>Buz eriyor!</color>") : "Su: basma!");
             return string.Join("  ·  ", p);
         }
     }

@@ -19,7 +19,7 @@ namespace KafaNereye
         Rigidbody2D rb;
         GolgePlatform platform;
         Renderer[] gorseller;
-        Color[] asilRenk;
+        Color[][] asilRenk;   // Her renderer'ın her malzemesi ayrı (çok malzemeli Blender modelleri) — per renderer, per material (multi-material Blender models)
         MaterialPropertyBlock blok;
         bool sonDonmus;
 
@@ -28,11 +28,13 @@ namespace KafaNereye
             rb = GetComponent<Rigidbody2D>();
             platform = GetComponent<GolgePlatform>();
             gorseller = GetComponentsInChildren<Renderer>();
-            asilRenk = new Color[gorseller.Length];
+            asilRenk = new Color[gorseller.Length][];
             for (int i = 0; i < gorseller.Length; i++)
             {
-                var m = gorseller[i].sharedMaterial;
-                asilRenk[i] = m == null ? Color.white : m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                var ms = gorseller[i].sharedMaterials;
+                asilRenk[i] = new Color[ms.Length];
+                for (int k = 0; k < ms.Length; k++)
+                    asilRenk[i][k] = ms[k] == null ? Color.white : ms[k].HasProperty("_BaseColor") ? ms[k].GetColor("_BaseColor") : ms[k].color;
             }
         }
 
@@ -66,11 +68,14 @@ namespace KafaNereye
             for (int i = 0; i < gorseller.Length; i++)
             {
                 if (gorseller[i] == null) continue;
-                gorseller[i].GetPropertyBlock(blok);
-                Color c = donmus ? Color.Lerp(asilRenk[i], Donmus, 0.7f) : asilRenk[i];
-                blok.SetColor("_BaseColor", c);
-                blok.SetColor("_Color", c);
-                gorseller[i].SetPropertyBlock(blok);
+                for (int k = 0; k < asilRenk[i].Length; k++)
+                {
+                    gorseller[i].GetPropertyBlock(blok, k);
+                    Color c = donmus ? Color.Lerp(asilRenk[i][k], Donmus, 0.7f) : asilRenk[i][k];
+                    blok.SetColor("_BaseColor", c);
+                    blok.SetColor("_Color", c);
+                    gorseller[i].SetPropertyBlock(blok, k);
+                }
             }
         }
     }

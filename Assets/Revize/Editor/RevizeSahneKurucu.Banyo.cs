@@ -118,6 +118,7 @@ public static partial class RevizeSahneKurucu
         Kutu3D(t, "Kuvet_Arka", new Vector3(cx, h / 2f, zM + d / 2f - 0.15f), new Vector3(w, h, 0.3f), mPorselen);
         Kutu3D(t, "Kuvet_Sol", new Vector3(xMin + 0.15f, h / 2f, zM), new Vector3(0.3f, h, d), mPorselen);
         Kutu3D(t, "Kuvet_Sag", new Vector3(xMax - 0.15f, h / 2f, zM), new Vector3(0.3f, h, d), mPorselen);
+        KuvetGorunumu(t, cx, w, zM, d, h);   // Fayans kaplama ve yuvarlak porselen kenar (Blender) — tiled surround and rounded porcelain rim
         var kok = new GameObject("Kuvet");
         kok.layer = d3;
         kok.transform.SetParent(t, false);
@@ -126,6 +127,8 @@ public static partial class RevizeSahneKurucu
         suyu.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         a.KuvetSu = suyu.transform;
         a.KuvetMinY = 0.15f; a.KuvetMaxY = 0.92f;
+        // Yüzen oyuncaklar: su yükselince onlar da yükselir — floating toys: they rise with the water
+        a.Yuzenler = KuvetYuzenleri(t, xMin, xMax, zM, 0.2f);   // 0,2 = küvet tabanının üstü — top of the tub floor
 
         // Tıklama kutusu öne/yukarı taşar ki küvet kenarından önce musluğa çarpsın — Click box sticks out so the tap is hit before the tub rim
         float mx = xMin + 1.1f;
@@ -137,17 +140,26 @@ public static partial class RevizeSahneKurucu
         mc.center = new Vector3(0f, 1.55f, -0.5f);
         mc.size = new Vector3(1.6f, 1.5f, 1.8f);
         m.AddComponent<SuMuslugu>().Alan = a;
-        Primitif(PrimitiveType.Cylinder, m.transform, "Boru", new Vector3(0f, 1.25f, 0.05f), new Vector3(0.22f, 0.25f, 0.22f), mKrom, d3);
-        var agiz = Primitif(PrimitiveType.Cylinder, m.transform, "Agiz", new Vector3(0f, 1.5f, -0.35f), new Vector3(0.18f, 0.4f, 0.18f), mKrom, d3);
-        agiz.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        // Blender batarya: kenara oturan boru, küvete uzanan ağız, taşma deliği kapağı — Blender tap: riser on the rim, spout into the tub, overflow plate
+        bool modelli = Model("Banyo_Musluk", m.transform, Vector3.zero, new Vector3(0f, 1.49f, 0f), d3) != null;
+        if (!modelli)
+        {
+            Primitif(PrimitiveType.Cylinder, m.transform, "Boru", new Vector3(0f, 1.25f, 0.05f), new Vector3(0.22f, 0.25f, 0.22f), mKrom, d3);
+            var agiz = Primitif(PrimitiveType.Cylinder, m.transform, "Agiz", new Vector3(0f, 1.5f, -0.35f), new Vector3(0.18f, 0.4f, 0.18f), mKrom, d3);
+            agiz.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        }
         var kol = new GameObject("Kol").transform;
         kol.SetParent(m.transform, false);
-        kol.localPosition = new Vector3(0f, 1.8f, 0.05f);
-        Primitif(PrimitiveType.Cylinder, kol, "Mil", Vector3.zero, new Vector3(0.12f, 0.12f, 0.12f), mKrom, d3);
-        Primitif(PrimitiveType.Cube, kol, "KolX", new Vector3(0f, 0.12f, 0f), new Vector3(0.7f, 0.12f, 0.14f), mMuslukKirmizi, d3);
-        Primitif(PrimitiveType.Cube, kol, "KolZ", new Vector3(0f, 0.12f, 0f), new Vector3(0.14f, 0.12f, 0.7f), mMuslukKirmizi, d3);
+        kol.localPosition = new Vector3(0f, modelli ? 1.7f : 1.8f, modelli ? 0.05f : 0.05f);
+        if (Model("Banyo_MuslukKol", kol, Vector3.zero, new Vector3(0f, 0.237f, 0f), d3) == null)
+        {
+            Primitif(PrimitiveType.Cylinder, kol, "Mil", Vector3.zero, new Vector3(0.12f, 0.12f, 0.12f), mKrom, d3);
+            Primitif(PrimitiveType.Cube, kol, "KolX", new Vector3(0f, 0.12f, 0f), new Vector3(0.7f, 0.12f, 0.14f), mMuslukKirmizi, d3);
+            Primitif(PrimitiveType.Cube, kol, "KolZ", new Vector3(0f, 0.12f, 0f), new Vector3(0.14f, 0.12f, 0.7f), mMuslukKirmizi, d3);
+        }
         a.MuslukKolu = kol;
-        var akis = Primitif(PrimitiveType.Cylinder, m.transform, "Akis", new Vector3(0f, 1.0f, -0.72f), new Vector3(0.12f, 0.45f, 0.12f), mKuvetSu, d3);
+        // Su akışı ağzın ucundan suya iner — the stream falls from the spout mouth into the water
+        var akis = Primitif(PrimitiveType.Cylinder, m.transform, "Akis", modelli ? new Vector3(0f, 0.85f, -0.74f) : new Vector3(0f, 1.0f, -0.72f), new Vector3(0.1f, 0.45f, 0.1f), mKuvetSu, d3);
         akis.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         akis.SetActive(false);
         a.MuslukAkis = akis;
@@ -166,9 +178,24 @@ public static partial class RevizeSahneKurucu
             sm.Alan = a; sm.Tipa = true;
             var topuz = new GameObject("Topuz").transform;
             topuz.SetParent(tp.transform, false);
-            topuz.localPosition = new Vector3(0f, 1.15f, 0f);
-            Primitif(PrimitiveType.Sphere, topuz, "Top", Vector3.zero, Vector3.one * 0.38f, mTipa, d3);
-            Primitif(PrimitiveType.Cylinder, topuz, "Zincir", new Vector3(0f, -0.35f, 0.25f), new Vector3(0.05f, 0.35f, 0.05f), mKrom, d3);
+            // Blender tıpa: küvetin dibindeki giderde durur; çekilince zinciriyle kenarın üstüne çıkar
+            // Blender plug: sits in the drain on the tub floor; when pulled it comes up onto the rim on its chain
+            bool tipaModel = Model("Banyo_Tipa", topuz, Vector3.zero, new Vector3(0f, 0.33f, 0f), d3) != null;
+            topuz.localPosition = tipaModel ? new Vector3(0f, 0.29f, 1.1f) : new Vector3(0f, 1.15f, 0f);
+            if (tipaModel)
+            {
+                Model("Banyo_Gider", DuvarKok(t, "Gider", tp.transform.position + new Vector3(0f, 0.2f, 1.1f), 0f), Vector3.zero, new Vector3(0f, 0.02f, 0f), d3);
+                a.TipaAcikOfset = new Vector3(0f, 0.94f, -0.85f);                        // Kenarın üstüne — onto the rim
+                var zincir = Primitif(PrimitiveType.Cylinder, t, "TipaZinciri", Vector3.zero, new Vector3(0.035f, 0.5f, 0.035f), mKrom, d3);
+                var zc = zincir.GetComponent<Collider>(); if (zc != null) Object.DestroyImmediate(zc);
+                a.TipaZincir = zincir.transform;
+                a.TipaZincirUcu = tp.transform.position + new Vector3(0f, 1.14f, 0.36f);  // Kenarın iç ucu — the rim's inner edge
+            }
+            if (!tipaModel)
+            {
+                Primitif(PrimitiveType.Sphere, topuz, "Top", Vector3.zero, Vector3.one * 0.38f, mTipa, d3);
+                Primitif(PrimitiveType.Cylinder, topuz, "Zincir", new Vector3(0f, -0.35f, 0.25f), new Vector3(0.05f, 0.35f, 0.05f), mKrom, d3);
+            }
             a.TipaTopuz = topuz;
             Tabela(t, "TIPA\nsol tık: suyu boşalt", new Vector3(tipaX, 2.3f, zM - d / 2f + 0.1f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
         }
@@ -207,6 +234,9 @@ public static partial class RevizeSahneKurucu
 
         Oda3D(t, new Vector3(2816f, 0f, 50f), new Vector2(44f, 20f));
         Kuvet(b, a, 2805f, 2822f);
+        BanyoKabuk(t, 2816f);            // Tavanlı, fayanslı gerçek banyo — a real tiled bathroom with a ceiling
+        // Kâğıt gemiler, gemi rafı, su ölçer, katlama taburesi; gemiler de suyla yükselir — paper boats, boat shelf, water gauge, folding stool; the boats ride the water too
+        a.Yuzenler = a.Yuzenler.Concat(MuslukSusleri(t, 2816f, 2805f, 2822f, 58f)).ToArray();
         Cikis3D(b, new Vector3(2834f, 0f, 44f));
         Tabela(t, "Sayfadaki su küvetle birlikte yükselir.\nKAFA \"DUR!\" deyince musluğu kapat", new Vector3(2828f, 2.2f, 59.95f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
@@ -245,7 +275,11 @@ public static partial class RevizeSahneKurucu
         Kutu3D(t, "Bolme_B", new Vector3(3031f, 1.5f, 59f), new Vector3(1f, 3f, 2f), mDuvar3D);     // z 58 .. 60
         var kapi = Kutu3D(t, "Kapi3D", new Vector3(3031f, 1.5f, 56.5f), new Vector3(0.6f, 3f, 3f), mKapi3D);
         kapi.AddComponent<KapiInen>().Bolum = b;
+        KapiGorunumu(kapi, "Banyo_Kapi", 3f);   // Buzlu camlı, ördek levhalı banyo kapısı — a bathroom door with frosted glass and a duck plaque
         b.KapiGecisX = 3031.8f;
+        BanyoKabuk(t, 3018f);            // Tavanlı, fayanslı gerçek banyo; bölmeler tavana uzar — a real tiled bathroom; partitions reach the ceiling
+        Kutu3D(t, "Lento", new Vector3(3031f, 4f, 56.5f), new Vector3(1f, 2f, 3f), Mat("3D_BanyoBoya", new Color32(240, 238, 248, 255), false, 0.2f));   // Kapının üstü — above the door
+        MurekkepSusleri(t, 3018f);       // Mürekkep çizimli duvar, mürekkep taburesi, sünger kovası — ink-drawn wall, ink stool, sponge bucket
         Cikis3D(b, new Vector3(3036f, 0f, 44f));
         Tabela(t, "Bu kapıyı KAFA açar\n(sayfanın dibindeki şalter)", new Vector3(3030.35f, 2.2f, 52f), Quaternion.Euler(0f, 90f, 0f), 0.045f, Color.white, d3);
         b.Kutular = new KutuNet[0];
@@ -288,6 +322,8 @@ public static partial class RevizeSahneKurucu
         Oda3D(t, new Vector3(3218f, 0f, 50f), new Vector2(44f, 20f));
         Kuvet(b, a, 3205f, 3227f, 3225.5f);
         Plaka(b, new Vector3(3232f, 0f, 50f));
+        BanyoKabuk(t, 3218f);            // Tavanlı, fayanslı gerçek banyo — a real tiled bathroom with a ceiling
+        TaskinSusleri(t, 3218f);         // Kaygan zemin uyarısı, su birikintileri, kova ve paspas — wet-floor sign, puddles, bucket and mop
         Cikis3D(b, new Vector3(3236f, 0f, 44f));
         Tabela(t, "Kutuyu sarı plakaya koy:\nKAFA'nın kırmızı duvarı kalkar", new Vector3(3233f, 2.2f, 59.95f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new[] { Kutu(new Vector3(3201f, 0.6f, 51f), "Kutu_Banyo", b) };
@@ -346,18 +382,24 @@ public static partial class RevizeSahneKurucu
         BuyutecMateryalleri();
         var t = b.transform;
         b.GolgeZMin = -100f; b.GolgeZMax = -99f; // büyüteç bir kutu: gölgesi sayfaya düşmesin — magnifier is a box; keep its shadow off the page
-        var ayna = Kutu3D(t, "BanyoAynasi", new Vector3((aynaXMin + aynaXMax) / 2f, 1.6f, 59.94f), new Vector3(aynaXMax - aynaXMin, 1.8f, 0.05f), mAyna);
+        // Ayna lavabo tezgâhının üstünde (1,1 .. 2,8 m), çerçeveli; üstünde ampul dizisi — Mirror above the vanity (1.1 .. 2.8 m), framed; bulb bar above
+        var ayna = Kutu3D(t, "BanyoAynasi", new Vector3((aynaXMin + aynaXMax) / 2f, 1.95f, 59.94f), new Vector3(aynaXMax - aynaXMin, 1.7f, 0.05f), mAyna);
         Object.DestroyImmediate(ayna.GetComponent<Collider>());
-        var cerceve = Kutu3D(t, "AynaCerceve", new Vector3((aynaXMin + aynaXMax) / 2f, 1.6f, 59.97f), new Vector3(aynaXMax - aynaXMin + 0.3f, 2.1f, 0.03f), mBuyutecCerceve);
+        var cerceve = Kutu3D(t, "AynaCerceve", new Vector3((aynaXMin + aynaXMax) / 2f, 1.95f, 59.97f), new Vector3(aynaXMax - aynaXMin + 0.3f, 2.0f, 0.03f), mBuyutecCerceve);
         Object.DestroyImmediate(cerceve.GetComponent<Collider>());
+        LavaboTezgahi(t, aynaXMin, aynaXMax, 2.98f);
 
         var k = Kutu(kutuYeri, "Buyutec", b);
         foreach (Transform c in k.transform.Cast<Transform>().ToList()) Object.DestroyImmediate(c.gameObject);
-        Primitif(PrimitiveType.Cylinder, k.transform, "Sap", new Vector3(0f, -0.3f, 0f), new Vector3(0.18f, 0.22f, 0.18f), mBuyutecSap, d3);
-        var cr = Primitif(PrimitiveType.Cylinder, k.transform, "Cerceve", new Vector3(0f, 0.2f, 0f), new Vector3(0.95f, 0.06f, 0.95f), mBuyutecCerceve, d3);
-        cr.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        var cam = Primitif(PrimitiveType.Cylinder, k.transform, "Cam", new Vector3(0f, 0.2f, 0f), new Vector3(0.82f, 0.07f, 0.82f), mBuyutecCam, d3);
-        cam.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        // Blender büyüteç: pirinç çerçeve, cam, ahşap sap; mercek aynaya bakar — Blender magnifier: brass rim, glass, wooden handle; the lens faces the mirror
+        if (Model("Banyo_Buyutec", k.transform, new Vector3(0f, 0.18f, 0f), new Vector3(0f, 1.15f, 0f), d3) == null)   // Sap kutunun tabanına kadar — the handle reaches the box bottom
+        {
+            Primitif(PrimitiveType.Cylinder, k.transform, "Sap", new Vector3(0f, -0.3f, 0f), new Vector3(0.18f, 0.22f, 0.18f), mBuyutecSap, d3);
+            var cr = Primitif(PrimitiveType.Cylinder, k.transform, "Cerceve", new Vector3(0f, 0.2f, 0f), new Vector3(0.95f, 0.06f, 0.95f), mBuyutecCerceve, d3);
+            cr.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var cam = Primitif(PrimitiveType.Cylinder, k.transform, "Cam", new Vector3(0f, 0.2f, 0f), new Vector3(0.82f, 0.07f, 0.82f), mBuyutecCam, d3);
+            cam.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        }
         var gy = k.GetComponent<GolgeYansitici>();
         if (gy != null) Object.DestroyImmediate(gy);
         b.Kutular = new[] { k };
@@ -396,8 +438,10 @@ public static partial class RevizeSahneKurucu
         a.Yazilar = new[] { yazi };
         a.Yaricap = 3.6f;
         a.LensY0 = 0f; a.LensYOlcek = 0f; // tek sıra: mercek hep platformların hizasında — single row: lens stays at platform height
+        BanyoKabuk(t, 3418f);            // Tavanlı, fayanslı gerçek banyo — a real tiled bathroom with a ceiling
+        BuyutecSusleri(t, 3418f);        // Küvet, paspas, minik şişeler rafı, makyaj aynası — tub, mat, wee-bottle shelf, make-up mirror
         Cikis3D(b, new Vector3(3436f, 0f, 44f));
-        Tabela(t, "BÜYÜTEÇ: tut ve aynaya yaklaştır.\nSayfada merceğin içi büyür", new Vector3(3402f, 2.95f, 59.9f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "BÜYÜTEÇ: tut ve aynaya yaklaştır.\nSayfada merceğin içi büyür", new Vector3(3401f, 3.6f, 59.9f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
     }
 
     // 18. bölüm: Minik Yazı (No 17, x 3600) — Level 18: Tiny Text
@@ -417,9 +461,9 @@ public static partial class RevizeSahneKurucu
         Cikis(b, 3645f, 1.6f, out GameObject _);
         SalterY(b, 3639f, 1.6f);
         // Sahte kapı: çıkış tetiği yok — Fake door: no exit trigger
-        if (Model("Kapi_Cerceve", t, new Vector3(3638f, -3.4f, 0.3f), new Vector3(0f, 2.6f, 0f), d2) == null)
+        if (Kapi2DParcasi(t, 3638f, -3.4f, true) == null)
             Primitif(PrimitiveType.Cube, t, "SahteKapi_Cerceve", new Vector3(3638f, -2.1f, 0.3f), new Vector3(1.6f, 2.6f, 0.2f), mKapiCerceve, d2);
-        if (Model("Kapi_Panel", t, new Vector3(3638f, -3.4f, 0.22f), new Vector3(0f, 2.4f, 0f), d2) == null)
+        if (Kapi2DParcasi(t, 3638f, -3.4f, false) == null)
             Primitif(PrimitiveType.Cube, t, "SahteKapi_Panel", new Vector3(3638f, -2.15f, 0.1f), new Vector3(1.3f, 2.4f, 0.2f), mKapi, d2);
         var ps = new Transform[10];
         for (int i = 0; i < 5; i++)
@@ -441,9 +485,13 @@ public static partial class RevizeSahneKurucu
         Kutu3D(t, "Bolme_B", new Vector3(3633f, 1.5f, 59f), new Vector3(1f, 3f, 2f), mDuvar3D);     // z 58 .. 60
         var kapi = Kutu3D(t, "Kapi3D", new Vector3(3633f, 1.5f, 56.5f), new Vector3(0.6f, 3f, 3f), mKapi3D);
         kapi.AddComponent<KapiInen>().Bolum = b;
+        KapiGorunumu(kapi, "Banyo_Kapi", 3f);   // Buzlu camlı, ördek levhalı banyo kapısı — a bathroom door with frosted glass and a duck plaque
         b.KapiGecisX = 3633.8f;
+        BanyoKabuk(t, 3618f);            // Tavanlı, fayanslı gerçek banyo; bölmeler tavana uzar — a real tiled bathroom with a ceiling; partitions reach the ceiling
+        Kutu3D(t, "Lento", new Vector3(3633f, 4f, 56.5f), new Vector3(1f, 2f, 3f), Mat("3D_BanyoBoya", new Color32(240, 238, 248, 255), false, 0.2f));   // Kapının üstü: duvarın boyalı kısmı — above the door: the painted part of the wall
+        MinikYaziSusleri(t, 3618f);      // Göz tablosu, havlu askısı, çamaşır sepeti, paspas — eye chart, towel rail, laundry basket, mat
         Cikis3D(b, new Vector3(3637f, 0f, 44f));
-        Tabela(t, "Yukarı bakarak tutarsan\nmercek de yukarı çıkar", new Vector3(3610f, 2.95f, 59.9f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
+        Tabela(t, "Yukarı bakarak tutarsan\nmercek de yukarı çıkar", new Vector3(3610f, 3.75f, 59.9f), Quaternion.identity, 0.04f, new Color32(42, 44, 51, 255), d3);
         Tabela(t, "Bu kapıyı KAFA açar\n(doğru kapının önündeki şalter)", new Vector3(3632.35f, 2.2f, 52f), Quaternion.Euler(0f, 90f, 0f), 0.045f, Color.white, d3);
     }
 

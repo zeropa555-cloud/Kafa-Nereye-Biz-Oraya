@@ -30,6 +30,10 @@ namespace KafaNereye
         public Transform Pervane;                  // Dönen pervane — Spinning rotor
         public float KapaliYaw = 180f;             // Kapalıyken kameraya bakar — Faces the camera when off
         public float DonmeHizi = 140f;             // Kafa dönüşü (derece/sn) — Head turn speed
+        public Transform[] Tuslar = new Transform[0];   // Ayaktaki tuşlar; seçili olan içeri basılı durur — base buttons; the selected one stays pressed in
+        public int[] TusYonleri = new int[0];
+        public float TusBasma = 0.07f;                   // Basılı tuşun inme payı (m) — press depth (m)
+        Vector3[] tusTaban;
 
         static readonly List<VantilatorAlani> hepsi = new List<VantilatorAlani>();
         float pervaneHiz, kafaYaw;
@@ -55,6 +59,8 @@ namespace KafaNereye
                 a.X = a.Rb.position.x;
             }
             kafaYaw = KapaliYaw;
+            tusTaban = new Vector3[Tuslar.Length];
+            for (int i = 0; i < Tuslar.Length; i++) if (Tuslar[i] != null) tusTaban[i] = Tuslar[i].localPosition;
             ugultu = gameObject.AddComponent<AudioSource>();
             ugultu.clip = SuSesi.Gider; ugultu.loop = true; ugultu.playOnAwake = false; ugultu.volume = 0f; ugultu.pitch = 0.55f;
             hazir = true;
@@ -66,6 +72,13 @@ namespace KafaNereye
             if (Bolum == null || !Bolum.IsServer) return;
             int r = Bolum.Ruzgar.Value;
             Bolum.Ruzgar.Value = r == 0 ? 1 : r == 1 ? -1 : 0;
+        }
+
+        /// <summary>Ayaktaki tuş (sunucu): -1 sola, 0 kapalı, 1 sağa — Base button (server): -1 left, 0 off, 1 right</summary>
+        public void Sec(int yon)
+        {
+            if (Bolum == null || !Bolum.IsServer) return;
+            Bolum.Ruzgar.Value = Mathf.Clamp(yon, -1, 1);
         }
 
         float Hedef(int i) => i == 0 ? Bolum.Yelken.Value.x : Bolum.Yelken.Value.y;
@@ -130,6 +143,13 @@ namespace KafaNereye
             kafaYaw = Mathf.MoveTowardsAngle(kafaYaw, hedefYaw, DonmeHizi * dt);
             if (Kafa) Kafa.localRotation = Quaternion.Euler(0f, kafaYaw, 0f);
             pervaneHiz = Mathf.MoveTowards(pervaneHiz, yon != 0 ? 900f : 0f, 600f * dt);
+            // Seçili tuş içeri iner, ötekiler kalkar — the selected button sinks, the others pop up
+            for (int i = 0; i < Tuslar.Length && i < TusYonleri.Length; i++)
+            {
+                if (Tuslar[i] == null) continue;
+                Vector3 h = tusTaban[i] + Vector3.down * (TusYonleri[i] == yon ? TusBasma : 0f);
+                Tuslar[i].localPosition = Vector3.MoveTowards(Tuslar[i].localPosition, h, dt * 0.8f);
+            }
             if (Pervane) Pervane.Rotate(0f, 0f, pervaneHiz * dt, Space.Self);
             if (ugultu)
             {

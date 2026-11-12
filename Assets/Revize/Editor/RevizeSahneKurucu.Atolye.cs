@@ -179,6 +179,8 @@ public static partial class RevizeSahneKurucu
         kopru.SabitMaske = true;
         at.Kopru = kopru;
 
+        AtolyeYeniParcalar(b, at);   // #48: balon, sapan, ters yer çekimi, müzik kutusu, slayt makinesi — balloon, slingshot, reverse gravity, music box, slide projector
+
         foreach (var go in new GameObject[] { at.Salter, at.Plaka, at.Hedef, at.Saat, at.Ayna.gameObject, md, p1.gameObject, p2.gameObject,
                                               at.Bekci, at.BekciMetre3D, at.KaranlikPerde })
             go.SetActive(false);

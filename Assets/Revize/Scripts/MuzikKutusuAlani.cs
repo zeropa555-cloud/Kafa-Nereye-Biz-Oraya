@@ -34,7 +34,7 @@ namespace KafaNereye
         bool oncekiCaliyor, hazir;
         AudioSource ses;
 
-        public static MuzikKutusuAlani Bul(Bolum b) => b != null ? b.GetComponent<MuzikKutusuAlani>() : null;
+        public static MuzikKutusuAlani Bul(Bolum b) => b != null && b.GetComponent<MuzikKutusuAlani>() is MuzikKutusuAlani a && a.enabled ? a : null;   // Atölyede kullanılmayan parça kapalı durur — unused workshop parts stay disabled
 
         public bool Caliyor => Bolum != null && Bolum.IsSpawned && Bolum.MuzikCevriliyor.Value;
         float AgFaz => Bolum != null && Bolum.IsSpawned ? Bolum.MuzikFaz.Value : 0f;

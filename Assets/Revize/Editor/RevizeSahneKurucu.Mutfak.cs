@@ -166,8 +166,8 @@ public static partial class RevizeSahneKurucu
         Oda3D(t, new Vector3(4018f, 0f, 50f), new Vector2(44f, 20f));
         Ocak3D(b, a, new Vector3(4014f, 0f, 58f));
         Cikis3D(b, new Vector3(4036f, 0f, 44f));
-        Tabela(t, "Ocak yanınca KAFA'nın sayfasında buhar çıkar.\nKAFA tepeye varınca söndürebilirsin", new Vector3(4026f, 2.2f, 59.95f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
+        BuharMutfakOdasi(b, a); // RevizeSahneKurucu.MutfakTelasi.cs: pazar kahvaltısı, yazı kara tahtada — Sunday breakfast, the sign is on the chalkboard
     }
 
     // 20. bölüm: Buz (No 19, x 4200) — Level 20: Ice
@@ -191,8 +191,8 @@ public static partial class RevizeSahneKurucu
         Oda3D(t, new Vector3(4218f, 0f, 50f), new Vector2(44f, 20f));
         Buzdolabi3D(b, a, new Vector3(4228f, 0f, 58.4f));
         Cikis3D(b, new Vector3(4236f, 0f, 44f));
-        Tabela(t, "Buzdolabı açıkken sayfadaki su donar.\nKapanınca buz biraz sonra erir", new Vector3(4214f, 2.2f, 59.95f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
+        BuzMutfakOdasi(b, a); // RevizeSahneKurucu.MutfakTelasi.cs: dondurma günü, yazı kara tahtada — ice cream day, the sign is on the chalkboard
     }
 
     // 21. bölüm: Mutfak Telaşı (No 20, x 4400) — Level 21: Kitchen Rush
@@ -219,8 +219,8 @@ public static partial class RevizeSahneKurucu
         Buzdolabi3D(b, a, new Vector3(4404f, 0f, 58.4f));
         Ocak3D(b, a, new Vector3(4432f, 0f, 58f));
         Cikis3D(b, new Vector3(4436f, 0f, 44f));
-        Tabela(t, "Buzdolabı bu uçta, ocak öbür uçta: koşmanız gerek!", new Vector3(4418f, 2.2f, 59.95f), Quaternion.identity, 0.045f, new Color32(42, 44, 51, 255), d3);
         b.Kutular = new KutuNet[0];
+        MutfakTelasiOdasi(b, a); // RevizeSahneKurucu.MutfakTelasi.cs: retro mutfak, yazı kara tahtada — retro kitchen, the sign is on the chalkboard
     }
 
     // Yeni mutfak köşesinin süsleri (x 3980 .. 4462) — Decor of the new kitchen corner

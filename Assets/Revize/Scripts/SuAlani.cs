@@ -39,6 +39,11 @@ namespace KafaNereye
         public Transform MuslukKolu;
         public GameObject MuslukAkis;
         public Transform TipaTopuz;
+        public Vector3 TipaAcikOfset = new Vector3(0f, 0.45f, 0f);   // Tıpa çekilince gittiği yer (yerel) — where the plug goes when pulled (local)
+        public Transform TipaZincir;                                 // Kenardan tıpaya uzanan zincir (silindir) — chain from the rim to the plug (a cylinder)
+        public Vector3 TipaZincirUcu;                                // Zincirin kenardaki ucu (dünya) — the chain's end on the rim (world)
+        public Transform[] Yuzenler = new Transform[0];   // Küvette yüzen ördek ve tekneler: su seviyesiyle iner kalkar — ducks and boats afloat in the tub: they ride the water level
+        float[] yuzenOfset;                               // Her yüzenin küvet tabanındaki yüksekliği (en alt) — each floater's resting height on the tub floor (lowest)
 
         public float Gorunen { get; private set; }  // Ekranda gösterilen yumuşatılmış seviye — Smoothed level shown on screen
         public bool MuslukAcik => Bolum != null && Bolum.IsSpawned && (Bolum.SuMusluk.Value & 1) != 0;
@@ -80,6 +85,9 @@ namespace KafaNereye
                 duvarKonum[i] = Duvarlar[i].transform.position;
             }
             if (TipaTopuz) tipaAsil = TipaTopuz.localPosition;
+            yuzenOfset = new float[Yuzenler.Length];
+            for (int i = 0; i < Yuzenler.Length; i++)
+                if (Yuzenler[i] != null) yuzenOfset[i] = Yuzenler[i].position.y;   // Kurulduğu yer: tabana oturmuş hâli — where it was built: sitting on the floor
             akisKaynak = DonguKaynak(SuSesi.Akis);
             giderKaynak = DonguKaynak(SuSesi.Gider);
             if (Bolum != null)
@@ -255,12 +263,35 @@ namespace KafaNereye
                 var p = KuvetSu.localPosition;
                 p.y = Mathf.Lerp(KuvetMinY, KuvetMaxY, Oran);
                 KuvetSu.localPosition = p;
+                // Yüzenler suyun üstünde hafifçe sallanır — floaters bob gently on the surface
+                for (int i = 0; yuzenOfset != null && i < Yuzenler.Length && i < yuzenOfset.Length; i++)
+                {
+                    var y = Yuzenler[i];
+                    if (y == null) continue;
+                    var yp = y.position;
+                    // Su yüzeyi (suyun üstü) yüzenin oturduğu yerden yüksekse yüzer, değilse tabanda durur — floats once the surface is above its resting height, else sits on the floor
+                    float yuzey = KuvetSu.position.y + KuvetSu.lossyScale.y / 2f;
+                    yp.y = yuzey > yuzenOfset[i] ? yuzey + Mathf.Sin(Time.time * 1.6f + i * 1.7f) * 0.025f : yuzenOfset[i];
+                    y.position = yp;
+                }
             }
             bool acik = MuslukAcik, tipa = TipaAcik;
             if (MuslukKolu)
                 MuslukKolu.localRotation = Quaternion.Slerp(MuslukKolu.localRotation, Quaternion.Euler(0f, acik ? 90f : 0f, 0f), 1f - Mathf.Exp(-12f * Mathf.Max(dt, 0.001f)));
             if (MuslukAkis && MuslukAkis.activeSelf != acik) MuslukAkis.SetActive(acik);
-            if (TipaTopuz) TipaTopuz.localPosition = tipaAsil + (tipa ? Vector3.up * 0.45f : Vector3.zero);
+            if (TipaTopuz)
+            {
+                // Tıpa yumuşakça gidere oturur ya da kenara çekilir — the plug eases into the drain or is pulled up onto the rim
+                Vector3 hedef = tipaAsil + (tipa ? TipaAcikOfset : Vector3.zero);
+                TipaTopuz.localPosition = Vector3.Lerp(TipaTopuz.localPosition, hedef, 1f - Mathf.Exp(-6f * Mathf.Max(dt, 0.001f)));
+                if (TipaZincir)
+                {
+                    Vector3 u1 = TipaZincirUcu, u2 = TipaTopuz.position + Vector3.up * 0.2f, f = u2 - u1;
+                    TipaZincir.position = (u1 + u2) / 2f;
+                    if (f.sqrMagnitude > 1e-4f) TipaZincir.rotation = Quaternion.FromToRotation(Vector3.up, f);
+                    var sc = TipaZincir.localScale; sc.y = f.magnitude / 2f; TipaZincir.localScale = sc;
+                }
+            }
         }
 
         void DurumDegisti(byte eski, byte yeni)

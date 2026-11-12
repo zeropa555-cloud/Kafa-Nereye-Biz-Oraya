@@ -111,6 +111,41 @@ namespace KafaNereye
         /// <summary>İp makarası (#47): sarım (0-1), sarılıyor mu — Rope reel: winding (0-1), being wound</summary>
         public readonly NetworkVariable<float> MakaraSarim = new NetworkVariable<float>(0f);
         public readonly NetworkVariable<bool> MakaraCevriliyor = new NetworkVariable<bool>(false);
+        /// <summary>Sayfa katlama (#41): kitabın sayfası katlı mı — Page folding: is the book's page folded</summary>
+        public readonly NetworkVariable<bool> KatlamaKatli = new NetworkVariable<bool>(false);
+        /// <summary>Daktilo (#42): sütun başına 3 bit (0 boş, 1..6 satır+1) ve imleç (sütun + satır·32) — Typewriter: 3 bits per column and the cursor</summary>
+        public readonly NetworkVariable<ulong> DaktiloHarfler = new NetworkVariable<ulong>(0UL);
+        public readonly NetworkVariable<int> DaktiloImlec = new NetworkVariable<int>(0);
+        /// <summary>Ev kedisi (#46): kedinin yeri, yönü, ne yaptığı ve devrik saksılar (bit i: saksı i) — House cat: position, heading, state and fallen pots (bit i: pot i)</summary>
+        public readonly NetworkVariable<Vector3> KediKonum = new NetworkVariable<Vector3>(Vector3.zero);
+        public readonly NetworkVariable<float> KediYon = new NetworkVariable<float>(-90f);
+        public readonly NetworkVariable<int> KediDurum = new NetworkVariable<int>(0);
+        public readonly NetworkVariable<int> KediSaksilar = new NetworkVariable<int>(0);
+        public Vector3 KediBaslangic;
+        /// <summary>Kar küresi (#43): iki kar yığınının yüksekliği (m), ocak yanıyor mu, sallama sayacı — Snow globe: the two piles' heights (m), stove burning, shake counter</summary>
+        public readonly NetworkVariable<float> KarA = new NetworkVariable<float>(0f);
+        public readonly NetworkVariable<float> KarB = new NetworkVariable<float>(0f);
+        public readonly NetworkVariable<bool> KarOcak = new NetworkVariable<bool>(true);
+        public readonly NetworkVariable<int> KarSallama = new NetworkVariable<int>(0);
+        /// <summary>Tren makası (#44): vagonun yoldaki yeri (m), yönü (+1, -1, 0 bekliyor), rotası ve makaslar (bit i: makas i yukarı) — Train switch: the wagon's distance, direction, route and switches</summary>
+        public readonly NetworkVariable<float> TrenS = new NetworkVariable<float>(0f);
+        public readonly NetworkVariable<int> TrenYon = new NetworkVariable<int>(0);
+        public readonly NetworkVariable<int> TrenRota = new NetworkVariable<int>(0);
+        /// <summary>Slayt makinesi (#45): perdedeki slayt (0 orman, 1 deniz, 2 şehir) ve toplam ilerletme sayısı (tepsi dönüşü) — Slide projector: the slide on the screen and the advance count (tray turn)</summary>
+        public readonly NetworkVariable<int> SlaytNo = new NetworkVariable<int>(0);
+        public readonly NetworkVariable<int> SlaytSayac = new NetworkVariable<int>(0);
+        /// <summary>Sulama (#49): dört sırığın boyu (0-1), taze kalma süreleri (sn), kovadaki su, sulama ve doldurma sayaçları — Watering: the four stalks' growth (0-1), seconds left fresh, water in the can, pour and refill counters</summary>
+        public readonly NetworkVariable<Vector4> SulamaBoy = new NetworkVariable<Vector4>(Vector4.zero);
+        public readonly NetworkVariable<Vector4> SulamaKalan = new NetworkVariable<Vector4>(Vector4.zero);
+        public readonly NetworkVariable<int> SulamaSu = new NetworkVariable<int>(2);
+        public readonly NetworkVariable<int> SulamaSayac = new NetworkVariable<int>(0);
+        public readonly NetworkVariable<int> SulamaDolum = new NetworkVariable<int>(0);
+        /// <summary>Sulama kovası BEDEN'in elinde mi, yerdeyse nerede (x, y, z, yaw; sıfır = başlangıç yeri), son dökülen tarh
+        /// Is the watering can in BEDEN's hand, where it lies otherwise (x, y, z, yaw; zero = start spot), the last bed poured on</summary>
+        public readonly NetworkVariable<bool> SulamaKovaElde = new NetworkVariable<bool>(false);
+        public readonly NetworkVariable<Vector4> SulamaKovaYer = new NetworkVariable<Vector4>(Vector4.zero);
+        public readonly NetworkVariable<int> SulamaSonTarh = new NetworkVariable<int>(0);
+        public readonly NetworkVariable<int> TrenMakas = new NetworkVariable<int>(1);   // Başta makas 1 yukarı (yanlış yol) — switch 1 starts up (the wrong way)   // Kedinin bölüm başındaki yeri (sahne kurucu yazar) — the cat's start position (set by the scene builder)
         public bool TakasYapildi => (TakasDurum.Value & 4) != 0;
 
         float kafaCikisZamani = -10f, bedenCikisZamani = -10f, salterZamani = -10f;
@@ -144,7 +179,52 @@ namespace KafaNereye
             liste = FindObjectsByType<Bolum>().Where(b => !b.Atolye).OrderBy(b => b.No).ToList();
         }
 
-        void OnDestroy() { liste = null; atolye = null; }
+        // Oynanış ve numara sırası: bölümler dünyalarına göre gruplanır (ilk görünen dünya önce), farklı dünyadaki son bölüm (Son Sayfa) en sonda.
+        // Menü ızgarası da aynı sırayı gösterir: 1-4 Çalışma Masası, 5-10 Mutfak, 11-13 Çocuk Odası ... 33 Son Sayfa.
+        // Play and numbering order: levels are grouped by world (first-seen world first); a last level in another world (Last Page) stays last.
+        // The menu grid shows the same order: 1-4 Desk, 5-10 Kitchen, 11-13 Kids' Room ... 33 Last Page.
+        static int[] sira, konum;   // sira[k] = k. sıradaki bölümün No'su, konum[no] = o bölümün sırası — sira[k] = level No at position k, konum[no] = its position
+
+        static void SiraKur()
+        {
+            Yenile();
+            int n = liste.Count;
+            if (sira != null && sira.Length == n) return;
+            int final = n >= 2 && (liste[n - 1].No == Ayar.SonSayfa || liste[n - 1].Dunya != liste[n - 2].Dunya) ? n - 1 : -1;   // Son Sayfa masada olsa da en sonda — Last Page stays last even in the desk world
+            var dunyalar = new List<string>();
+            var gruplar = new List<List<int>>();
+            for (int i = 0; i < n; i++)
+            {
+                if (i == final) continue;
+                string d = liste[i].Dunya ?? "";
+                int k = dunyalar.IndexOf(d);
+                if (k < 0) { dunyalar.Add(d); gruplar.Add(new List<int>()); k = gruplar.Count - 1; }
+                gruplar[k].Add(i);
+            }
+            var s = new List<int>();
+            foreach (var g in gruplar) s.AddRange(g);
+            if (final >= 0) s.Add(final);
+            sira = s.ToArray();
+            konum = new int[n];
+            for (int k = 0; k < sira.Length; k++) konum[sira[k]] = k;
+        }
+
+        /// <summary>Bölümün oynanış sırası (0'dan; ekranda +1) — the level's play position (from 0; +1 on screen)</summary>
+        public static int Konum(int no)
+        {
+            if (no == AtolyeNo) return no;
+            SiraKur();
+            return konum.Length == 0 ? 0 : konum[Mathf.Clamp(no, 0, konum.Length - 1)];
+        }
+
+        /// <summary>Verilen sıradaki bölümün No'su — the level No at the given position</summary>
+        public static int Sirada(int k)
+        {
+            SiraKur();
+            return sira.Length == 0 ? 0 : sira[Mathf.Clamp(k, 0, sira.Length - 1)];
+        }
+
+        void OnDestroy() { liste = null; atolye = null; sira = null; konum = null; }
 
         public override void OnNetworkSpawn()
         {
@@ -361,6 +441,30 @@ namespace KafaNereye
             SandikEsya.Value = -1;
             MakaraSarim.Value = 0f;
             MakaraCevriliyor.Value = false;
+            KatlamaKatli.Value = false;
+            DaktiloHarfler.Value = 0UL;
+            DaktiloImlec.Value = 0;
+            KediKonum.Value = KediBaslangic;
+            KediYon.Value = -90f;
+            KediDurum.Value = 0;
+            KediSaksilar.Value = 0;
+            KarA.Value = 0f;
+            KarB.Value = 0f;
+            KarOcak.Value = true;
+            KarSallama.Value = 0;
+            TrenS.Value = 0f;
+            TrenYon.Value = 0;
+            TrenRota.Value = 0;
+            TrenMakas.Value = 1;
+            SlaytNo.Value = 0;
+            SlaytSayac.Value = 0;
+            SulamaBoy.Value = Vector4.zero;
+            SulamaKalan.Value = Vector4.zero;
+            SulamaSu.Value = 2;
+            SulamaKovaElde.Value = false;
+            SulamaKovaYer.Value = Vector4.zero;
+            SulamaAlani.Bul(this)?.Sifirla();
+            GetComponent<SonSayfaKontrol>()?.Sifirla();   // Son Sayfa: kontrol noktaları başa — Last Page: checkpoints back to the start
             Gurultu.Value = 0f;
             ZamanDonma.Value = -1;
             ZamanBirikmis.Value = 0;

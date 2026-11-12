@@ -13,6 +13,11 @@ namespace KafaNereye
         public Renderer[] Gozbebekleri;
         public Transform Metre2D, Metre3D;              // Dolum çubukları (x ölçeği 0..1) — Fill bars (x scale 0..1)
         public Renderer[] MetreGorselleri;
+        [Header("Uyanınca — On waking")]
+        public Transform Sallanan2D;                    // Sayfadaki baykuş: kanat çırpar gibi sarsılır — the page owl shakes as if flapping
+        public Transform Sallanan3D;                    // Odadaki köpek: kalkıp zıplar — the room dog jumps up
+        public GameObject Uyari2D, Uyari3D;             // "HUU HUU!" ve "HAV HAV!" yazıları — the "HOO HOO!" and "WOOF WOOF!" texts
+        const float UyanmaSuresi = 2.6f;                // Uyanma gösterisi kaç saniye sürer — how long the waking show lasts
 
         // Birden çok bekçi olabilir (sessiz bölüm, atölye): sadece oynanan bölümünki duyar — Several guards may exist: only the active level's one listens
         static readonly System.Collections.Generic.List<SessizBekci> hepsi = new System.Collections.Generic.List<SessizBekci>();
@@ -20,19 +25,32 @@ namespace KafaNereye
         Vector3 kapakSolUst, kapakSagUst;
         float gorselUyanik;
         MaterialPropertyBlock blok;
+        Vector3 sallanan2DYer, sallanan2DOlcek, sallanan3DYer;
+
+        /// <summary>Oynanan bölümde dinleyen bir bekçi var mı (Shift = yavaş ve sessiz yürüme) — Is a guard listening on the current level (Shift = sneak)</summary>
+        public static bool Etkin
+        {
+            get { foreach (var b in hepsi) if (Dinliyor(b)) return true; return false; }
+        }
 
         void Start()
         {
             if (!hepsi.Contains(this)) hepsi.Add(this);
             if (GozKapagiSol) kapakSolUst = GozKapagiSol.localPosition;
             if (GozKapagiSag) kapakSagUst = GozKapagiSag.localPosition;
+            if (Sallanan2D) { sallanan2DYer = Sallanan2D.localPosition; sallanan2DOlcek = Sallanan2D.localScale; }
+            if (Sallanan3D) sallanan3DYer = Sallanan3D.localPosition;
+            if (Uyari2D) Uyari2D.SetActive(false);
+            if (Uyari3D) Uyari3D.SetActive(false);
             Bolum.UyanmaSayisi.OnValueChanged += (_, __) =>
             {
-                gorselUyanik = 1f;
+                gorselUyanik = UyanmaSuresi;
                 SesYonetici.Cal(Ses.Dustu, 0.6f);
+                SesYonetici.Cal(Ses.KapiAcildi, 0.5f);
                 if (Bolum.BuBolumde) SesIsareti.Goster("Bekçi uyandı!", new Color32(235, 40, 40, 255));
                 if (Arayuz.I != null && Bolum.BuBolumde)
-                    Arayuz.I.Bildir(Rol.Kafa, "Bekçi uyandı! Başa döndün. Sessiz olun!", Rol.Beden, "Çok ses yaptınız, bekçi uyandı! KAFA başa döndü.");
+                    Arayuz.I.Bildir(Rol.Kafa, "Bekçi uyandı! İkiniz de başa döndünüz. Shift ile sessiz yürüyün!",
+                                    Rol.Beden, "Bekçi uyandı! İkiniz de başa döndünüz, kutu da yerine döndü.");
             };
         }
 
@@ -56,7 +74,7 @@ namespace KafaNereye
             {
                 Bolum.Gurultu.Value = 0f;
                 Bolum.UyanmaSayisi.Value++;
-                if (GovdeKontrol.I != null) GovdeKontrol.I.KafaTehlikeyeDegdi(); // Başa döner, düşme sayılır — Back to start, counts as a fall
+                if (GovdeKontrol.I != null) GovdeKontrol.I.BekciUyandi(); // İkisi de başa döner, kutu yerine — both back to start, the box too
             }
             else Bolum.Gurultu.Value = Mathf.Max(0f, g);
         }
@@ -87,8 +105,10 @@ namespace KafaNereye
             }
 
             float o = Bolum.IsSpawned ? Bolum.Gurultu.Value : 0f;
-            gorselUyanik = Mathf.MoveTowards(gorselUyanik, 0f, Time.deltaTime * 0.6f);
-            float acik = Mathf.Max(gorselUyanik, Mathf.InverseLerp(0.55f, 1f, o) * 0.6f); // 0 = uyuyor — 0 = asleep
+            gorselUyanik = Mathf.MoveTowards(gorselUyanik, 0f, Time.deltaTime);
+            float uyanik = Mathf.Clamp01(gorselUyanik);                                      // Son saniyede yavaşça kapanır — closes slowly in the last second
+            float acik = Mathf.Max(uyanik, Mathf.InverseLerp(0.55f, 1f, o) * 0.6f); // 0 = uyuyor — 0 = asleep
+            UyanmaGosterisi();
             if (GozKapagiSol) GozKapagiSol.localPosition = kapakSolUst + Vector3.up * (acik * 0.9f);
             if (GozKapagiSag) GozKapagiSag.localPosition = kapakSagUst + Vector3.up * (acik * 0.9f);
             foreach (var t in new[] { Metre2D, Metre3D })
@@ -102,6 +122,25 @@ namespace KafaNereye
             foreach (var r in MetreGorselleri) Boya(r, mc);
             Color gc = gorselUyanik > 0.05f ? new Color(0.9f, 0.15f, 0.15f) : new Color(0.08f, 0.08f, 0.1f);
             foreach (var r in Gozbebekleri) Boya(r, gc);
+        }
+
+        /// <summary>Uyanınca: baykuş kanat çırpar gibi sarsılır, köpek zıplar, "HUU HUU!" / "HAV HAV!" yazıları çıkar.
+        /// On waking: the owl shakes as if flapping, the dog jumps, "HOO HOO!" / "WOOF WOOF!" pop up.</summary>
+        void UyanmaGosterisi()
+        {
+            bool gosteri = gorselUyanik > 0.05f;
+            float g = Mathf.Clamp01(gorselUyanik);
+            if (Uyari2D && Uyari2D.activeSelf != gosteri) Uyari2D.SetActive(gosteri);
+            if (Uyari3D && Uyari3D.activeSelf != gosteri) Uyari3D.SetActive(gosteri);
+            float t = Time.time;
+            if (Sallanan2D)
+            {
+                Sallanan2D.localPosition = sallanan2DYer + new Vector3(Mathf.Sin(t * 38f) * 0.12f, Mathf.Abs(Mathf.Sin(t * 9f)) * 0.35f, 0f) * g;
+                Sallanan2D.localScale = sallanan2DOlcek * (1f + Mathf.Sin(t * 18f) * 0.06f * g);
+            }
+            if (Sallanan3D) Sallanan3D.localPosition = sallanan3DYer + Vector3.up * (Mathf.Abs(Mathf.Sin(t * 10f)) * 0.35f * g);
+            if (Uyari2D && gosteri) Uyari2D.transform.localScale = Vector3.one * (1f + Mathf.Sin(t * 12f) * 0.08f);
+            if (Uyari3D && gosteri) Uyari3D.transform.localScale = Vector3.one * (1f + Mathf.Sin(t * 12f) * 0.08f);
         }
 
         void Boya(Renderer r, Color c)

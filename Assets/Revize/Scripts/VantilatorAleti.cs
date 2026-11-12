@@ -10,7 +10,16 @@ namespace KafaNereye
     public class VantilatorAleti : MonoBehaviour
     {
         public VantilatorAlani Alan;
+        public int Tus = 2;   // -1 sola, 0 kapalı, 1 sağa (ayaktaki tuşlar); 2 = gövde: sırayla değiştirir — -1 left, 0 off, 1 right (base buttons); 2 = body: cycles
         Collider tik;
+
+        /// <summary>Sunucu: tuşsa o yöne geçer, gövdeyse sırayla değiştirir — Server: a button picks its direction, the body cycles</summary>
+        public void Bas()
+        {
+            if (Alan == null) return;
+            if (Tus >= -1 && Tus <= 1) Alan.Sec(Tus);
+            else Alan.Tikla();
+        }
 
         static readonly List<VantilatorAleti> hepsi = new List<VantilatorAleti>();
         void OnEnable() { if (!hepsi.Contains(this)) hepsi.Add(this); }

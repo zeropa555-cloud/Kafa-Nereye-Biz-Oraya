@@ -14,6 +14,7 @@ namespace KafaNereye
         public Rigidbody SolTabak, SagTabak;             // Kefeler: kolun ucunda asılı, üstündeki kutularla iner-kalkar — Pans hang from the beam ends, carrying their boxes
         public float KolYari = 3f;                       // Göbekten kancaya — Hub to hook
         public float AciAdim = 4f;                       // Kutu farkı başına eğim (derece) — Tilt per box of difference
+        public float EnAltY = 0.3f;                      // Kefe en çok bu yüksekliğe iner (yere gömülmez) — a pan never drops below this height (no sinking into the floor)
         [Header("Sayfa (2D)")]
         public Rigidbody2D SolPlatform, SagPlatform;
         public float TabanY = 0f;                        // Denge hâlinde platform üstü — Platform top when balanced
@@ -34,7 +35,8 @@ namespace KafaNereye
         GolgePlatform solGp, sagGp;
         float solY, sagY;
         Vector3 solTabakAsil, sagTabakAsil;
-        float Aci => Gorunen * AciAdim;
+        float enFazlaAci = 90f;                          // Kefe yere değince kol daha fazla eğilmez — the beam stops tilting once a pan reaches the floor
+        float Aci => Mathf.Clamp(Gorunen * AciAdim, -enFazlaAci, enFazlaAci);
         float Sarkma => KolYari * Mathf.Sin(Aci * Mathf.Deg2Rad); // Sol uç bu kadar iner, sağ uç çıkar — Left end drops, right end rises
         int oncekiFark;
         bool hazir;
@@ -51,6 +53,8 @@ namespace KafaNereye
             solY = sagY = TabanY - Kalinlik / 2f;
             if (SolTabak) solTabakAsil = SolTabak.position;
             if (SagTabak) sagTabakAsil = SagTabak.position;
+            if (SolTabak && KolYari > 0.01f)
+                enFazlaAci = Mathf.Asin(Mathf.Clamp01((solTabakAsil.y - EnAltY) / KolYari)) * Mathf.Rad2Deg;
             hazir = true;
         }
 

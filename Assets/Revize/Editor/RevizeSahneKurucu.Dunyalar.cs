@@ -21,13 +21,21 @@ public static partial class RevizeSahneKurucu
     static readonly Bolge[] Bolgeler =
     {
         new Bolge("Mutfak", 780f, 1262f),
-        new Bolge("Çocuk Odası", 1380f, 1662f),
-        new Bolge("Çocuk Odası", 1980f, 2062f),
-        new Bolge("Bahçe", 2180f, 2662f),
+        new Bolge("Çocuk Odası", 1380f, 1740f),   // 1688-1729: sayfa katlama (#41) — page folding
+        new Bolge("Çocuk Odası", 1980f, 2142f),   // 2088-2134: tren makası (#44) — train switch
+        new Bolge("Bahçe", 2180f, 2742f),   // 2694-2740: ev kedisi (#46) — house cat
         new Bolge("Banyo", 2780f, 3662f),
         new Bolge("Mutfak", 3980f, 4462f), // #31 ocak ve buzdolabı bölümleri — stove and fridge levels
         new Bolge("Oyun Odası", 4580f, 6162f), // #32-#40 yeni mekanikler — new mechanics #32-#40
-        new Bolge("Çatı Katı", 6180f, 6662f), // #47 kendine özel üç bölüm — three levels of its own
+        new Bolge("Bahçe", 6950f, 7012f),   // 6962-7004: sulama (#49) — watering
+        // Son Sayfa (40): her istasyon kendi dünyasında; masa istasyonu ve final masada kalır — Last Page: each station in its own world
+        new Bolge("Mutfak", SonMutfakX0, SonCocukX0),
+        new Bolge("Çocuk Odası", SonCocukX0, SonBanyoX0),
+        new Bolge("Banyo", SonBanyoX0, SonOyunX0),
+        new Bolge("Oyun Odası", SonOyunX0, SonBahceX0),
+        new Bolge("Bahçe", SonBahceX0, SonCatiX0),
+        new Bolge("Çatı Katı", SonCatiX0, SonFinalX0),
+        new Bolge("Çatı Katı", 6180f, 6942f),   // 6796-6840: daktilo (#42), 6876-6926: slayt makinesi (#45) — typewriter, slide projector // #47 kendine özel üç bölüm — three levels of its own
     };
 
     static string DunyaAdi(float x)
@@ -62,10 +70,13 @@ public static partial class RevizeSahneKurucu
             }
         }
 
+        Dunya2DGiydir(); // RevizeSahneKurucu.Dunya2D.cs: KAFA'nın platformları dünyaya özel — KAFA's platforms per world
+
         Mutfak(kok);
         CocukOdasi(kok, 1380f, 1662f, true);
-        CocukOdasi(kok, 1980f, 2062f, false);
+        CocukOdasi(kok, 1980f, 2142f, false);
         Bahce(kok);
+        Ortu(kok, "Bahce_2", 6950f, 7012f, DunyaMat("Cim", new Color32(126, 186, 92, 255)));   // Sulama bölümünün çimi — the watering level's lawn
         Banyo(kok); // RevizeSahneKurucu.Banyo.cs
         MutfakYeni(kok); // RevizeSahneKurucu.Mutfak.cs
         OyunOdasi(kok); // RevizeSahneKurucu.OyunOdasi.cs
@@ -85,8 +96,15 @@ public static partial class RevizeSahneKurucu
         SayfaKagidi(kok, "Oyun Odası", OyunOdasiX0, OyunOdasiX1, "NoktaliKagit", NoktaliKagit);
         SayfaKagidi(kok, "Çatı Katı", CatiX0, CatiX1, "EskiKagit", EskiKagit);
         SayfaKagidi(kok, "Çocuk Odası", 1380f, 1662f, "RenkliKareli", RenkliKare);
-        SayfaKagidi(kok, "Çocuk Odası", 1980f, 2062f, "RenkliKareli", RenkliKare);
-        SayfaKagidi(kok, "Bahçe", 2180f, 2662f, "YaprakKagidi", (x, y) =>
+        SayfaKagidi(kok, "Çocuk Odası", 1980f, 2142f, "RenkliKareli", RenkliKare);
+        SayfaKagidi(kok, "Bahçe", 2180f, 2742f, "YaprakKagidi", (x, y) =>
+        {
+            Color zemin = new Color32(226, 240, 208, 255), yaprak = new Color32(170, 205, 140, 255);
+            int d = (x + y) % 64, d2_ = (x - y + 256) % 64;
+            return d < 3 || (d2_ < 2 && (y / 32) % 2 == 0) ? yaprak : zemin;
+        });
+
+        SayfaKagidi(kok, "Bahçe_2", 6950f, 7012f, "YaprakKagidi", (x, y) =>
         {
             Color zemin = new Color32(226, 240, 208, 255), yaprak = new Color32(170, 205, 140, 255);
             int d = (x + y) % 64, d2_ = (x - y + 256) % 64;
@@ -210,9 +228,9 @@ public static partial class RevizeSahneKurucu
         var kilim = DunyaMat("Kilim", new Color32(244, 186, 196, 255));
         if (ilk)
         {
-            // 8. bölüm cam köprüsünün altı boş (1404 .. 1432): kilim iki parça — Gap under level 8 glass bridge (1404 .. 1432): rug in two parts
-            Ortu(kok, "Cocuk_1a", xMin, 1404f, kilim);
-            Ortu(kok, "Cocuk_1b", 1432f, xMax, kilim);
+            // 8. bölümün odasının (1395 .. 1445) altında lav kuyusu var: kilim odanın dışından başlar
+            // Level 8's room (1395 .. 1445) has a lava pit below: the rug starts outside the room
+            Ortu(kok, "Cocuk_1", 1446f, xMax, kilim);
         }
         else Ortu(kok, "Cocuk_2", xMin, xMax, kilim);
         Material[] blok =
@@ -283,7 +301,7 @@ public static partial class RevizeSahneKurucu
     // Bahçe (11-13. bölümler) — Garden (levels 11-13)
     static void Bahce(Transform kok)
     {
-        Ortu(kok, "Bahce", 2180f, 2662f, DunyaMat("Cim", new Color32(126, 186, 92, 255)));
+        Ortu(kok, "Bahce", 2180f, 2742f, DunyaMat("Cim", new Color32(126, 186, 92, 255)));
         var toprak = DunyaMat("Saksi", new Color32(200, 110, 70, 255), 0.2f);
         var cali = DunyaMat("Cali", new Color32(70, 150, 70, 255), 0.1f);
         var sap = DunyaMat("CicekSap", new Color32(80, 160, 80, 255));

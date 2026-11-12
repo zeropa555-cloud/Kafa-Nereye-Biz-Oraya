@@ -983,6 +983,7 @@ namespace KafaNereye
             hizliMesajYazi.text = $"<color={Renkler.Hex(gonderen)}>{(ben ? "SEN" : Renkler.Ad(gonderen))}:</color>  {Ayar.HizliMesajlar[no]}";
             hizliMesajSerit.color = renk;
             hizliMesajZamani = Time.unscaledTime;
+            TakimKarnesi.Mesaj();   // Takım karnesinin iletişim notu için — for the team report card's communication grade
             if (!ben) SesYonetici.Cal(Ses.Tik);
         }
 
@@ -1100,9 +1101,9 @@ namespace KafaNereye
             for (int i = 0; i < 3; i++)
                 lobiYildiz[i] = YildizResmi(bc.transform, new Vector2(0f, 1f), new Vector2(102 + i * 26, -19), 22f);
             lobiBolumGeri = Buton(bc.transform, "<", new Vector2(50, 0), new Vector2(64, 64), Renkler.Kafa, Koyu,
-                () => OyunDurumu.I.BolumSecRpc(OyunDurumu.I.SeciliBolum.Value - 1), 34, new Vector2(0, 0.5f));
+                () => OyunDurumu.I.BolumSecRpc(Bolum.Sirada(Bolum.Konum(OyunDurumu.I.SeciliBolum.Value) - 1)), 34, new Vector2(0, 0.5f));
             lobiBolumIleri = Buton(bc.transform, ">", new Vector2(-50, 0), new Vector2(64, 64), Renkler.Kafa, Koyu,
-                () => OyunDurumu.I.BolumSecRpc(OyunDurumu.I.SeciliBolum.Value + 1), 34, new Vector2(1, 0.5f));
+                () => OyunDurumu.I.BolumSecRpc(Bolum.Sirada(Bolum.Konum(OyunDurumu.I.SeciliBolum.Value) + 1)), 34, new Vector2(1, 0.5f));
 
             // Hikâye modu (kuran açar): yeni dünyalara girerken sesli konuşmalar — Story mode (host): voiced talks on entering new worlds
             var hc = Kutu(lobi.transform, "HikayeCip", KartRenk);
@@ -1554,7 +1555,7 @@ namespace KafaNereye
             int n = Bolum.Sayi;
             if (n == 0) return kok;
             // Son bölüm başka dünyadaysa (Son Sayfa masaya döner) finale ayrılır — Last level in another world (Last Page) gets the final card
-            int final = n >= 2 && Bolum.Get(n - 1).Dunya != Bolum.Get(n - 2).Dunya ? n - 1 : -1;
+            int final = n >= 2 && (Bolum.Get(n - 1).No == Ayar.SonSayfa || Bolum.Get(n - 1).Dunya != Bolum.Get(n - 2).Dunya) ? n - 1 : -1;
             var dunyalar = new System.Collections.Generic.List<string>();
             var gruplar = new System.Collections.Generic.List<System.Collections.Generic.List<int>>();
             for (int i = 0; i < n; i++)
@@ -1589,7 +1590,10 @@ namespace KafaNereye
             {
                 float cx = x0 + c * (sg + ara) + sg / 2f;
                 Color dr = DunyaRengi(dunyalar[c]);
-                var bas = Yazi(kok.transform, devam[c] ? "" : TrMetin.Buyuk(dunyalar[c]), 18, dr, baslikFont, TextAnchor.MiddleLeft);
+                string basMetin = devam[c] ? "" : TrMetin.Buyuk(dunyalar[c]);
+                // Uzun dünya adı (ÇALIŞMA MASASI) iki satıra inip çizgiye binmesin: tek satır, küçük — long world names stay on one line, smaller
+                var bas = Yazi(kok.transform, basMetin, basMetin.Length > 12 ? 14 : 18, dr, baslikFont, TextAnchor.MiddleLeft);
+                bas.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Yerlestir(bas.rectTransform, new Vector2(0, 1), new Vector2(cx, y0 - 13), new Vector2(sg, 26));
                 var cizgi = Kutu(kok.transform, "Cizgi", new Color(dr.r, dr.g, dr.b, 0.55f));
                 Yerlestir(cizgi.rectTransform, new Vector2(0, 1), new Vector2(cx, y0 - 30), new Vector2(sg, 3));
@@ -1625,14 +1629,14 @@ namespace KafaNereye
             var rozet = Kutu(b.transform, "Rozet", kilit ? new Color(1f, 1f, 1f, 0.12f) : dr);
             rozet.raycastTarget = false;
             Yerlestir(rozet.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f + rb / 2f, 0f), new Vector2(rb, rb));
-            var nYazi = Yazi(rozet.transform, (no + 1).ToString(), 20, kilit ? Soluk : Koyu, baslikFont, TextAnchor.MiddleCenter);
+            var nYazi = Yazi(rozet.transform, (Bolum.Konum(no) + 1).ToString(), 20, kilit ? Soluk : Koyu, baslikFont, TextAnchor.MiddleCenter);
             Tam(nYazi.gameObject);
             // İki haneli numara (20, 22…) alt satıra kaymasın: tek satır, biraz küçük — Two-digit numbers stay on one line, slightly smaller
             nYazi.horizontalOverflow = HorizontalWrapMode.Overflow;
             nYazi.verticalOverflow = VerticalWrapMode.Overflow;
-            if (no + 1 >= 10) nYazi.fontSize = rb < 36f ? 17 : 19;
+            if (Bolum.Konum(no) + 1 >= 10) nYazi.fontSize = rb < 36f ? 17 : 19;
             DilCevirici.Atla(nYazi);
-            float sol = 24f + rb, genY = boyut.x - sol - 12f;
+            float sol = 24f + rb, genY = boyut.x - sol - 24f;   // Sağda defter parçası işaretine yer — room for the notebook-piece mark on the right
             var ad = Yazi(b.transform, TrMetin.Buyuk(Bolum.Get(no).Ad), 18, kilit ? Soluk : Color.white, baslikFont, TextAnchor.MiddleLeft);
             ad.resizeTextForBestFit = true; ad.resizeTextMinSize = 10; ad.resizeTextMaxSize = siki ? 15 : 18;
             ad.horizontalOverflow = HorizontalWrapMode.Wrap; ad.verticalOverflow = VerticalWrapMode.Truncate;
@@ -1706,7 +1710,7 @@ namespace KafaNereye
             var ac = Yazi(kart.transform, "Geçtiğiniz bölümler açılır. Yıldızlar en iyi sonucunuz.", 20, Soluk, metinFont, TextAnchor.MiddleLeft);
             Yerlestir(ac.rectTransform, new Vector2(0, 1), new Vector2(65 + 380, -95), new Vector2(760, 30));
             Buton(kart.transform, "KAPAT", new Vector2(-115, -60), new Vector2(170, 56), Hayalet, Soluk, () => { if (lobiSecici) lobiSecici.SetActive(false); }, 22, new Vector2(1f, 1f));
-            BolumIzgarasi(kart.transform, 50f, -135f, 1000f, no => no > ust,
+            BolumIzgarasi(kart.transform, 50f, -135f, 1000f, no => Bolum.Konum(no) > ust,
                 no => { od.BolumSecRpc(no); if (lobiSecici) lobiSecici.SetActive(false); }, od.SeciliBolum.Value, 445f);
         }
 
@@ -2025,7 +2029,7 @@ namespace KafaNereye
             StartCoroutine(PaylasimKarti());
             if (OyunDurumu.I != null && OyunDurumu.I.AtolyeTest.Value) { AtolyeSonuGoster(sure, dusme); return; }
             if (Gunluk.Acik) { GunlukSonuGoster(no, sure, dusme, kafaPing, bedenPing); return; }
-            Ayarlar.AcikBolum = Mathf.Max(Ayarlar.AcikBolum, no + 1); // Sonraki bölüm açıldı — Next level unlocked
+            Ayarlar.AcikBolum = Mathf.Max(Ayarlar.AcikBolum, Bolum.Konum(no) + 1); // Sıradaki bölüm açıldı — Next level (in order) unlocked
             toplamSure += sure;
             toplamDusme += dusme;
             int yildiz = Ayar.Yildiz(no, sure, dusme);
@@ -2054,10 +2058,12 @@ namespace KafaNereye
             SesYonetici.Cal(Ses.BolumBitti);
 
             var b = Bolum.Get(no);
-            bsBaslik.text = (no + 1) + ". BÖLÜM TAMAM!";
+            bsBaslik.text = (Bolum.Konum(no) + 1) + ". BÖLÜM TAMAM!";
+            // Takım karnesi (#50): süre, düşme, iletişim ve iş bölümü notları — Team report card: timing, care, communication and teamwork grades
+            var karne = TakimKarnesi.Hesapla(no, sure, dusme, kafaPing + bedenPing);
             bsDetay.text =
-                $"<color=#AAACB4>{b.Ad}</color>\nSüre  <b>{SureYaz(sure)}</b>        Düşme  <b>{dusme}</b>\n" +
-                $"Ping   <color=#FF8A3D>Kafa {kafaPing}</color>   <color=#6AA2FF>Beden {bedenPing}</color>";
+                $"<size=28><color=#AAACB4>{b.Ad}</color>   Süre  <b>{SureYaz(sure)}</b>     Düşme  <b>{dusme}</b>     " +
+                $"Ping  <color=#FF8A3D>{kafaPing}</color>/<color=#6AA2FF>{bedenPing}</color></size>\n" + TakimKarnesi.Yazi(karne);
 
             Rol simdi = OyunDurumu.I != null ? OyunDurumu.I.YerelRol : Rol.Yok;
             Rol sonra = Renkler.Diger(simdi);
@@ -2408,7 +2414,7 @@ namespace KafaNereye
             {
                 int gb = Mathf.Clamp(od.GunBolum.Value, 0, Bolum.Sayi - 1);
                 lobiBolumEtiket.text = "GÜNÜN BULMACASI  ·  " + Gunluk.TarihBuyuk(od.GunTarih.Value);
-                lobiBolum.text = $"{gb + 1}  ·  {TrMetin.Buyuk(Bolum.Get(gb).Ad)}";
+                lobiBolum.text = $"{Bolum.Konum(gb) + 1}  ·  {TrMetin.Buyuk(Bolum.Get(gb).Ad)}";
                 YildizlariBoya(lobiYildiz, Gunluk.EnIyiYildiz(od.GunTarih.Value));
                 lobiBolumGeri.gameObject.SetActive(false);
                 lobiBolumIleri.gameObject.SetActive(false);
@@ -2419,10 +2425,10 @@ namespace KafaNereye
             {
                 int sec = Mathf.Clamp(od.SeciliBolum.Value, 0, Bolum.Sayi - 1);
                 lobiBolumEtiket.text = "BAŞLANGIÇ BÖLÜMÜ";
-                lobiBolum.text = $"{sec + 1}  ·  {TrMetin.Buyuk(Bolum.Get(sec).Ad)}";
+                lobiBolum.text = $"{Bolum.Konum(sec) + 1}  ·  {TrMetin.Buyuk(Bolum.Get(sec).Ad)}";
                 YildizlariBoya(lobiYildiz, Ayarlar.EnIyiYildiz(sec));
-                lobiBolumGeri.gameObject.SetActive(nm.IsServer && sec > 0);
-                lobiBolumIleri.gameObject.SetActive(nm.IsServer && sec < ust);
+                lobiBolumGeri.gameObject.SetActive(nm.IsServer && Bolum.Konum(sec) > 0);
+                lobiBolumIleri.gameObject.SetActive(nm.IsServer && Bolum.Konum(sec) < ust);
                 lobiBolumTik.gameObject.SetActive(nm.IsServer);
             }
             lobiGunlukYazi.text = gunluk ? "GÜNÜN BULMACASI: AÇIK" : "GÜNÜN BULMACASI";
@@ -2511,6 +2517,20 @@ namespace KafaNereye
             Bolum bb = Bolum.Get(od.BolumNo.Value);
             bool km = Kumanda.Var && Kumanda.SonKumanda;
             hudKontroller.text = r == Rol.Kafa ? (km ? KafaKumanda : KafaTuslar) : r == Rol.Beden ? (km ? BedenKumanda : BedenTuslar) : "";
+            // Sessiz bölüm: Shift koşturmaz, yavaş ve sessiz yürütür (iki karakterde de) — quiet level: Shift sneaks instead of running (both characters)
+            // Yeni satır eklenmez (panel taşmasın): BEDEN'de "koş" yerine yazılır, KAFA'da ilk satırın sonuna eklenir
+            // No extra line (so the panel doesn't overflow): replaces "run" for BEDEN, appended to the first line for KAFA
+            if (SessizBekci.Etkin)
+            {
+                const string sessiz = "<color=#7FD3FF>sessiz yürü</color>";
+                if (r == Rol.Beden) hudKontroller.text = hudKontroller.text.Replace("  koş", "  " + sessiz);
+                else if (r == Rol.Kafa)
+                {
+                    int sat = hudKontroller.text.IndexOf('\n');
+                    string ek = $"   ·   {(km ? "<b>LB</b>" : B(Eylem.BedenKos))}  {sessiz}";
+                    hudKontroller.text = sat < 0 ? hudKontroller.text + ek : hudKontroller.text.Insert(sat, ek);
+                }
+            }
             // 1. bölümde tuş listesi yerine adım adım görevler (öğretici) — Level 1: step-by-step tasks instead of key list (tutorial)
             if (od.BolumNo.Value == 0 && gk != null && r != Rol.Yok)
                 hudKontroller.text = GorevListesi(od, bb, r, gk) + "\n<color=#AAACB4>" +
@@ -2532,7 +2552,7 @@ namespace KafaNereye
                 ? "ATÖLYE  ·  <color=#50D678>SİZİN BÖLÜMÜNÜZ</color>  ·  Esc > Atölyeye dön"
                 : Gunluk.Acik
                 ? $"GÜNÜN BULMACASI  ·  {TrMetin.Buyuk(b.Ad)}  ·  <color=#50D678>{Gunluk.AdBuyuk(Gunluk.Kural)}</color>"
-                : $"BÖLÜM {od.BolumNo.Value + 1}/{Bolum.Sayi}  ·  {TrMetin.Buyuk(b.Ad)}  ·  <color=#FFD54A>{TrMetin.Buyuk(b.Dunya)}</color>"
+                : $"BÖLÜM {Bolum.Konum(od.BolumNo.Value) + 1}/{Bolum.Sayi}  ·  {TrMetin.Buyuk(b.Ad)}  ·  <color=#FFD54A>{TrMetin.Buyuk(b.Dunya)}</color>"
                   + (od.ZorAktif ? "  ·  <color=#F06E6E>ZOR</color>" : "");
             if (b.Dunya != sonDunya)
             {
@@ -2571,7 +2591,7 @@ namespace KafaNereye
             else hudKafaGoz.text = "";
 
             var suA = SuAlani.Bul(b);
-            if (suA != null && od.OyunAktif && gk != null && r != Rol.Yok)
+            if (suA != null && SonSayfaKontrol.Gorunur(suA) && od.OyunAktif && gk != null && r != Rol.Yok)
             {
                 bool iniyor = suA.TipaAcik || (!suA.MuslukAcik && suA.DogalBosalma > 0f && suA.Oran > 0.01f);
                 string yon = suA.MuslukAcik && !suA.TipaAcik ? "  <color=#6AC8FF>yükseliyor</color>" : iniyor ? "  <color=#FFD54A>iniyor</color>" : "";
@@ -2580,7 +2600,7 @@ namespace KafaNereye
                 hudKafaGoz.color = Color.white;
             }
             var teA = TeraziAlani.Bul(b);
-            if (teA != null && od.OyunAktif && r != Rol.Yok)
+            if (teA != null && SonSayfaKontrol.Gorunur(teA) && od.OyunAktif && r != Rol.Yok)
             {
                 string tl = r == Rol.Kafa ? teA.KafaYazisi() : teA.DurumYazisi();
                 hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? tl : hudKafaGoz.text + "\n" + tl;
@@ -2601,10 +2621,59 @@ namespace KafaNereye
                 hudKafaGoz.color = Color.white;
             }
             var maA = MakaraAlani.Bul(b);
-            if (maA != null && od.OyunAktif && r != Rol.Yok)
+            if (maA != null && SonSayfaKontrol.Gorunur(maA) && od.OyunAktif && r != Rol.Yok)
             {
                 string ml = r == Rol.Kafa ? maA.KafaYazisi() : maA.DurumYazisi();
                 hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? ml : hudKafaGoz.text + "\n" + ml;
+                hudKafaGoz.color = Color.white;
+            }
+            var dkA = DaktiloAlani.Bul(b);
+            if (dkA != null && od.OyunAktif && r != Rol.Yok)
+            {
+                string dkl = r == Rol.Kafa ? dkA.KafaYazisi() : dkA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? dkl : hudKafaGoz.text + "\n" + dkl;
+                hudKafaGoz.color = Color.white;
+            }
+            var ktA = KatlamaAlani.Bul(b);
+            if (ktA != null && SonSayfaKontrol.Gorunur(ktA) && od.OyunAktif && r != Rol.Yok)
+            {
+                string kl = r == Rol.Kafa ? ktA.KafaYazisi() : ktA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? kl : hudKafaGoz.text + "\n" + kl;
+                hudKafaGoz.color = Color.white;
+            }
+            var kdA = KediAlani.Bul(b);
+            if (kdA != null && od.OyunAktif && r != Rol.Yok)
+            {
+                string kdl = r == Rol.Kafa ? kdA.KafaYazisi() : kdA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? kdl : hudKafaGoz.text + "\n" + kdl;
+                hudKafaGoz.color = Color.white;
+            }
+            var krA = KarAlani.Bul(b);
+            if (krA != null && od.OyunAktif && r != Rol.Yok)
+            {
+                string krl = r == Rol.Kafa ? krA.KafaYazisi() : krA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? krl : hudKafaGoz.text + "\n" + krl;
+                hudKafaGoz.color = Color.white;
+            }
+            var trA = TrenAlani.Bul(b);
+            if (trA != null && od.OyunAktif && r != Rol.Yok)
+            {
+                string trl = r == Rol.Kafa ? trA.KafaYazisi() : trA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? trl : hudKafaGoz.text + "\n" + trl;
+                hudKafaGoz.color = Color.white;
+            }
+            var slA = SlaytAlani.Bul(b);
+            if (slA != null && od.OyunAktif && r != Rol.Yok)
+            {
+                string sll = r == Rol.Kafa ? slA.KafaYazisi() : slA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? sll : hudKafaGoz.text + "\n" + sll;
+                hudKafaGoz.color = Color.white;
+            }
+            var sulA = SulamaAlani.Bul(b);
+            if (sulA != null && SonSayfaKontrol.Gorunur(sulA) && od.OyunAktif && r != Rol.Yok)
+            {
+                string sul = r == Rol.Kafa ? sulA.KafaYazisi() : sulA.DurumYazisi();
+                hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? sul : hudKafaGoz.text + "\n" + sul;
                 hudKafaGoz.color = Color.white;
             }
             var blA = BalonAlani.Bul(b);
@@ -2657,7 +2726,7 @@ namespace KafaNereye
                 hudKafaGoz.color = Color.white;
             }
             var muA = MutfakAlani.Bul(b);
-            if (muA != null && od.OyunAktif && r != Rol.Yok)
+            if (muA != null && SonSayfaKontrol.Gorunur(muA) && od.OyunAktif && r != Rol.Yok)
             {
                 string ml = r == Rol.Kafa ? muA.KafaYazisi() : muA.DurumYazisi() + "\n" + muA.KafaYazisi();
                 hudKafaGoz.text = string.IsNullOrEmpty(hudKafaGoz.text) ? ml : hudKafaGoz.text + "\n" + ml;

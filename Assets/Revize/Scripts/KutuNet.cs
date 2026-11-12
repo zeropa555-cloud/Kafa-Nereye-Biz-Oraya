@@ -135,9 +135,11 @@ namespace KafaNereye
         [HideInInspector] public bool HareketeBak;
         static readonly Quaternion DuvaraBak = Quaternion.Euler(90f, 0f, 0f); // Yerel +Y (kutuplar) → +Z — Local +Y (poles) → +Z
 
-        public void HedefeCek(Vector3 hedef)
+        /// <summary>Tutulan kutuyu hedefe çeker; taşıyanın hızı da eklenir ki yürürken geride kalmasın
+        /// Pulls the held box to its target; the carrier's velocity is added so it doesn't trail behind while walking</summary>
+        public void HedefeCek(Vector3 hedef, Vector3 tasiyanHizi = default)
         {
-            Rb.linearVelocity = Vector3.ClampMagnitude((hedef - Rb.position) * 16f, 25f);
+            Rb.linearVelocity = Vector3.ClampMagnitude(tasiyanHizi + (hedef - Rb.position) * 16f, 25f);
             Rb.angularVelocity = Vector3.zero;
             if (HareketeBak) { Rb.MoveRotation(Quaternion.Slerp(Rb.rotation, DuvaraBak, 0.2f)); return; }
             Rb.MoveRotation(Quaternion.Slerp(Rb.rotation, Quaternion.Euler(0f, Rb.rotation.eulerAngles.y, 0f), 0.3f));

@@ -22,8 +22,8 @@ namespace KafaNereye
         float[] yerel;
         GolgePlatform[] gp;
         Renderer[][] gorsel;
-        Color[][] asil;
-        Color seritAsil;
+        Color[][][] asil;   // Platform → renderer → malzeme (çok malzemeli modeller) — platform → renderer → material (multi-material models)
+        Color[] seritAsil;
         MaterialPropertyBlock blok;
         bool[] sonCekim;
         bool hazir;
@@ -31,13 +31,13 @@ namespace KafaNereye
         void Start()
         {
             int n = Platformlar.Length;
-            yerel = new float[n]; gp = new GolgePlatform[n]; gorsel = new Renderer[n][]; asil = new Color[n][]; sonCekim = new bool[n];
+            yerel = new float[n]; gp = new GolgePlatform[n]; gorsel = new Renderer[n][]; asil = new Color[n][][]; sonCekim = new bool[n];
             for (int i = 0; i < n; i++)
             {
                 yerel[i] = Baslangic(i);
                 gp[i] = Platformlar[i].GetComponent<GolgePlatform>();
                 gorsel[i] = Platformlar[i].GetComponentsInChildren<Renderer>();
-                asil[i] = new Color[gorsel[i].Length];
+                asil[i] = new Color[gorsel[i].Length][];
                 for (int k = 0; k < gorsel[i].Length; k++) asil[i][k] = Renk(gorsel[i][k]);
                 var p = new Vector2(yerel[i], PlatformY[i]);
                 Platformlar[i].position = p; Platformlar[i].transform.position = p;
@@ -47,10 +47,12 @@ namespace KafaNereye
             hazir = true;
         }
 
-        static Color Renk(Renderer r)
+        static Color[] Renk(Renderer r)
         {
-            var m = r != null ? r.sharedMaterial : null;
-            return m == null ? Color.white : m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+            var ms = r != null ? r.sharedMaterials : new Material[0];
+            var c = new Color[ms.Length];
+            for (int k = 0; k < ms.Length; k++) c[k] = ms[k] == null ? Color.white : ms[k].HasProperty("_BaseColor") ? ms[k].GetColor("_BaseColor") : ms[k].color;
+            return c;
         }
 
         float Baslangic(int i) => i == 0 ? Bolum.DemirBaslangic.x : Bolum.DemirBaslangic.y;
@@ -116,17 +118,20 @@ namespace KafaNereye
 
         bool seritParlak;
 
-        void Boya(Renderer[] rs, Color[] asilRenk, bool cek)
+        void Boya(Renderer[] rs, Color[][] asilRenk, bool cek)
         {
             if (blok == null) blok = new MaterialPropertyBlock();
             for (int k = 0; k < rs.Length; k++)
             {
                 if (rs[k] == null) continue;
-                rs[k].GetPropertyBlock(blok);
-                Color c = cek ? Color.Lerp(asilRenk[k], CekimRengi, 0.6f) : asilRenk[k];
-                blok.SetColor("_BaseColor", c);
-                blok.SetColor("_Color", c);
-                rs[k].SetPropertyBlock(blok);
+                for (int j = 0; j < asilRenk[k].Length; j++)   // Her malzeme kendi rengiyle boyanır — each material keeps its own colour
+                {
+                    rs[k].GetPropertyBlock(blok, j);
+                    Color c = cek ? Color.Lerp(asilRenk[k][j], CekimRengi, 0.6f) : asilRenk[k][j];
+                    blok.SetColor("_BaseColor", c);
+                    blok.SetColor("_Color", c);
+                    rs[k].SetPropertyBlock(blok, j);
+                }
             }
         }
     }

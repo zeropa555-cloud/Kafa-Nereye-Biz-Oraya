@@ -3,6 +3,7 @@
 // Playroom room redesign: a real kids' room shell (ceiling, wallpaper, windows, lamps) plus level-specific props.
 // First level 29 (Balloon): a birthday party. The other playroom levels will move to this shell one by one.
 
+using System.Linq;
 using KafaNereye;
 using UnityEngine;
 
@@ -28,6 +29,15 @@ public static partial class RevizeSahneKurucu
         malzHaritasi["OyunTebesir"] = Mat("3D_OyunTebesir", new Color32(240, 240, 232, 255), true);
         malzHaritasi["OyunKopuk"] = Mat("3D_OyunKopuk", new Color32(250, 230, 76, 255), false, 0.05f);
         malzHaritasi["OyunTeneke"] = Mat("3D_OyunTeneke", new Color32(200, 204, 214, 255), false, 0.8f);
+        malzHaritasi["OyunKagit"] = Mat("3D_OyunKagit", new Color32(250, 248, 238, 255), false, 0.05f);
+        malzHaritasi["OyunMandal"] = Mat("3D_OyunMandal", new Color32(216, 168, 108, 255), false, 0.2f);
+        malzHaritasi["OyunYildiz"] = Mat("3D_OyunYildiz", new Color32(240, 250, 180, 255), true);     // Karanlıkta parlayan çıkartma — glow-in-the-dark sticker
+        malzHaritasi["OyunGece"] = Mat("3D_OyunGece", new Color32(22, 28, 64, 255), false, 0.2f);
+        malzHaritasi["OyunGumus"] = Mat("3D_OyunGumus", new Color32(204, 210, 220, 255), false, 0.8f);
+        malzHaritasi["OyunDavulDerisi"] = Mat("3D_OyunDavulDerisi", new Color32(245, 234, 210, 255), false, 0.2f);
+        malzHaritasi["OyunSu"] = Mat("3D_OyunSu", new Color32(92, 184, 242, 255), false, 0.9f);
+        malzHaritasi["OyunKaya"] = Mat("3D_OyunKaya", new Color32(140, 143, 153, 255), false, 0.1f);
+        malzHaritasi["OyunFil"] = Mat("3D_OyunFil", new Color32(168, 184, 214, 255), false, 0.1f);
     }
 
     /// <summary>Oyun odası kabuğu: duvarlar 5 m'ye çıkar (duvar kâğıdı), tavan, süpürgelik, iki pencere, iki bulut lamba, parke ve gökkuşağı halı.
@@ -145,7 +155,97 @@ public static partial class RevizeSahneKurucu
         Oyuncak(t, "Oyun_TopSepeti", new Vector3(cx - 3.4f, 0f, 57.6f), 0.645f, 0f);
         Oyuncak(t, "Oyun_TenekeKule", new Vector3(cx + 13f, 0f, 58.2f), 1.401f, 15f);
         foreach (var (x, z) in new[] { (cx + 4f, 59.3f), (cx - 2f, 58.9f), (cx + 9f, 52f), (cx - 8f, 55f) })
-            Oyuncak(t, "Oyun_KopukTop", new Vector3(x, 0f, z), 0.258f, 0f);
+            OyuncakTop(t, "Oyun_KopukTop", new Vector3(x, 0f, z), 0.258f, 0.129f, 0.08f);   // Dokununca yuvarlanır — rolls when touched
+    }
+
+    // 26. bölüm (Renkli Kalemler) teması: resim köşesi — şövaledeki tuvalde üç kalemin izi var (sarı zikzak, mavi parlak çizgi, büyüyen kahverengi noktalar)
+    // Level 26 (Coloured Pens) theme: an art corner — the easel's canvas shows the three pens' marks (yellow zigzag, glossy blue line, growing brown dots)
+    static void RenkliKalemSusleri(Transform t, float cx)
+    {
+        OyunOdaMateryalleri();
+        Oyuncak(t, "Oyun_Sovale", new Vector3(cx - 4.8f, 0f, 57.4f), 2.75f, 175f);        // Kalemliğin yanında, ipucu tuvali — next to the pen holder, the hint canvas
+        foreach (float x in new[] { cx - 17.5f, cx - 12.5f })                                // Duvarda çocuk çizimleri — kids' drawings on the wall
+        {
+            var r = new GameObject("Oyun_Resimler").transform;
+            r.SetParent(t, false); r.position = new Vector3(x, 3.6f, 60f); r.rotation = Quaternion.Euler(0f, 180f, 0f); r.gameObject.layer = d3;
+            Model("Oyun_Resimler", r, Vector3.zero, new Vector3(0f, 0.99f, 0f), d3);
+        }
+        Oyuncak(t, "Oyun_BoyaMasasi", new Vector3(cx + 6.5f, 0f, 57.6f), 1.032f, 180f);   // Boyalı masa: kavanozlar, fırçalar — painted table: jars, brushes
+        Oyuncak(t, "Oyun_Kagitlar", new Vector3(cx - 2f, 0f, 53.4f), 0.037f, 0f);           // Yere saçılmış kâğıtlar ve boya kalemleri — scattered papers and crayons
+    }
+
+    // 25. bölüm (Ters Yer Çekimi) teması: uzay köşesi — yer çekiminin tersine döndüğü bir oyunun odası: gezegen mobili, tavanda parlayan yıldızlar, teleskop, roket
+    // Level 25 (Reverse Gravity) theme: a space corner — planet mobile, glowing stars on the ceiling, telescope, rocket
+    static void UzaySusleri(Transform t, float cx)
+    {
+        OyunOdaMateryalleri();
+        Transform Kok(string ad, Vector3 konum, float yaw)
+        {
+            var k = new GameObject(ad).transform;
+            k.SetParent(t, false); k.position = konum; k.rotation = Quaternion.Euler(0f, yaw, 0f); k.gameObject.layer = d3;
+            return k;
+        }
+        Model("Oyun_Gezegenler", Kok("Oyun_Gezegenler", new Vector3(cx, OyunTavanY, 53.5f), 20f), Vector3.zero, new Vector3(0f, 1.943f, 0f), d3);   // Defterin önünde tavandan sarkar — hangs in front of the notebook
+        foreach (float dx in new[] { -9f, 9f })
+            Model("Oyun_TavanYildiz", Kok("Oyun_TavanYildiz", new Vector3(cx + dx, OyunTavanY - 0.005f, 50f), dx > 0 ? 90f : 0f), Vector3.zero, new Vector3(0f, 0.055f, 0f), d3);
+        Model("Oyun_UzayPosteri", Kok("Oyun_UzayPosteri", new Vector3(cx - 9.5f, 1.8f, 60f), 180f), Vector3.zero, new Vector3(0f, 1.45f, 0f), d3);
+        Oyuncak(t, "Oyun_Teleskop", new Vector3(cx + 5f, 0f, 57.8f), 1.877f, 180f);   // Pencereye doğru bakar — points at the window
+        Oyuncak(t, "Oyun_Roket", new Vector3(cx + 19.5f, 0f, 57.8f), 2.75f, 180f);
+    }
+
+    // 24. bölüm (Müzik Kutusu) teması: müzik köşesi — oyuncak piyano, nota posteri, ksilofon, davul
+    // Level 24 (Music Box) theme: a music corner — toy piano, music poster, xylophone, drum
+    static void MuzikSusleri(Transform t, float cx)
+    {
+        OyunOdaMateryalleri();
+        Oyuncak(t, "Oyun_Piyano", new Vector3(cx - 9.5f, 0f, 59.0f), 1.522f * 1.2f, 180f);   // Duvara yaslı, taburesiyle — against the wall, with its stool
+        var p = new GameObject("Oyun_NotaPosteri").transform;
+        p.SetParent(t, false); p.position = new Vector3(cx - 9.5f, 2.6f, 60f); p.rotation = Quaternion.Euler(0f, 180f, 0f); p.gameObject.layer = d3;
+        Model("Oyun_NotaPosteri", p, Vector3.zero, new Vector3(0f, 1.25f, 0f), d3);
+        Oyuncak(t, "Oyun_Ksilofon", new Vector3(cx + 5f, 0f, 54.5f), 0.3f, 200f);
+        Oyuncak(t, "Oyun_Davul", new Vector3(cx + 8.5f, 0f, 57.6f), 0.527f * 1.5f, 180f);
+    }
+
+    // 23. bölüm (Vantilatör) teması: rüzgâr ve yelken köşesi — vantilatörün sağında şişme havuzda yelkenliler ve deniz feneri,
+    // solunda fırıldak saksısı, duvarda uçurtma. Vantilatör sağa dönünce tekneleri iten rüzgâr havuza eser.
+    // Level 23 (Fan) theme: a wind and sailing corner — sailboats in a paddling pool and a lighthouse to the fan's right,
+    // a pot of pinwheels to its left, a kite on the wall. Turned right, the fan blows across the pool.
+    static void VantilatorSusleri(Transform t, float cx)
+    {
+        OyunOdaMateryalleri();
+        // Şişme havuz: kabuk, su, iki yelkenli ve ördek ayrı; HavuzSalinimi suyu döndürür, yüzenleri sallar — paddling pool in pieces; HavuzSalinimi turns the water and rocks the floaters
+        const float hk = 1.6f;                                                         // Blender ölçüsünden büyütme — scale-up from Blender size
+        var havuz = new GameObject("Oyun_Havuz");
+        havuz.layer = d3; havuz.transform.SetParent(t, false);
+        havuz.transform.position = new Vector3(cx + 6.5f, 0f, 52.5f);
+        Vector3 B(float x, float y, float z) => new Vector3(-x, z, -y) * hk;          // Blender (x, y, z) → kök yereli — Blender to root-local
+        Carpisma(Model("Oyun_Havuz", havuz.transform, Vector3.zero, new Vector3(0f, 0.65f * hk, 0f), d3));
+        var su = Model("Oyun_HavuzSu", havuz.transform, B(0f, 0f, 0.44f), new Vector3(0f, 0.033f * hk, 0f), d3);
+        var tekne1 = Model("Oyun_HavuzTekne1", havuz.transform, B(0.25f, -0.15f, 0.44f), new Vector3(0f, 0.496f * hk, 0f), d3);
+        var tekne2 = Model("Oyun_HavuzTekne2", havuz.transform, B(-0.35f, 0.35f, 0.44f), new Vector3(0f, 0.403f * hk, 0f), d3);
+        var ordek = Model("Oyun_HavuzOrdek", havuz.transform, B(-0.15f, -0.55f, 0.452f), new Vector3(0f, 0.232f * hk, 0f), d3);
+        havuz.transform.rotation = Quaternion.Euler(0f, 180f, 0f);                      // Tekneler +X'e, rüzgâr yönüne bakar — boats point +X, downwind
+        var sal = havuz.AddComponent<HavuzSalinimi>();
+        sal.Su = su != null ? su.transform : null;
+        sal.Yuzenler = new[] { tekne1, tekne2, ordek }.Where(g => g != null).Select(g => g.transform).ToArray();
+        sal.Vantilator = t.GetComponent<VantilatorAlani>();
+        sal.IcYaricap = 1.4f;
+        Oyuncak(t, "Oyun_DenizFeneri", new Vector3(cx + 10.5f, 0f, 55.5f), 2.095f * 1.05f, 180f);
+        Oyuncak(t, "Oyun_Firildak", new Vector3(cx - 5f, 0f, 57.8f), 2.06f * 1.3f, 180f);
+        var u = new GameObject("Oyun_Ucurtma").transform;   // Arka duvarda asılı — hung on the back wall
+        u.SetParent(t, false); u.position = new Vector3(cx - 9.5f, 0.6f, 60f); u.rotation = Quaternion.Euler(0f, 180f, 0f); u.gameObject.layer = d3;
+        Model("Oyun_Ucurtma", u, Vector3.zero, new Vector3(0f, 2.175f * 1.3f, 0f), d3);
+    }
+
+    // 22. bölüm (Terazi) teması: "ağır olan iner" oyuncakları — solda pelüş fil ile ayıcığın tahterevallisi (fil aşağıda),
+    // sağda ayıcık sayma terazili çocuk masası (4 ayıcıklı kefe aşağıda). İkisi de büyük terazi gibi sola eğik.
+    // Level 22 (Scale) theme: "the heavy side goes down" toys — a seesaw with a plush elephant and a teddy (elephant down) on the left,
+    // a kids' table with a counting-bear balance (4-bear pan down) on the right. Both tilt left like the big scale.
+    static void TeraziSusleri(Transform t, float cx)
+    {
+        OyunOdaMateryalleri();
+        Oyuncak(t, "Oyun_Tahterevalli", new Vector3(cx - 10f, 0f, 57.6f), 1.294f * 1.3f, 180f);
+        Oyuncak(t, "Oyun_AyicikMasasi", new Vector3(cx + 6f, 0f, 58.4f), 1.033f * 1.3f, 180f);
     }
 
     /// <summary>Yinelenen tahta/duvar kâğıdı dokusu: dikey=çizgili duvar kâğıdı (yıldızlı), yatay=parke — Tiled texture: vertical = striped wallpaper with stars, horizontal = parquet</summary>
