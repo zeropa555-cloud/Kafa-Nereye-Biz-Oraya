@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · TakimKarnesi.cs
+// Mekanik: Takım karnesi (#50): bölüm boyunca iki oyuncunun nasıl anlaştığını ölçer, bölüm sonunda
+//          okul karnesi gibi not verir (5 Pekiyi ... 1 Zayıf).
+// Neden:   İki oyuncunun ne kadar iyi anlaştığını eğlenceli bir dille göstermek; iletişimi
+//          ödüllendirmek için.
+// ============================================================================
+
 // Takım karnesi (#50): bölüm boyunca iki oyuncunun nasıl anlaştığını ölçer, bölüm sonunda okul karnesi gibi not verir (5 Pekiyi ... 1 Zayıf).
 // Dersler: Zamanlama (hedef süre), Dikkat (düşme), İletişim (işaret, hızlı mesaj, oyun içi sesli sohbet), İş bölümü (ikisi de iş yaptı mı).
 // Her bilgisayar kendi ölçer: iki gövdenin konumu ve sesli sohbet durumu iki tarafta da görünür.

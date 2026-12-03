@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CocukKale.cs
+// Mekanik: Çocuk Odası dünyası: 9. bölüm (Kapı Bekçisi). Fikir "karton kale oyunu": odayı ikiye
+//          bölen boyalı, mazgallı bir karton kale suru.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çocuk Odası dünyası: 9. bölüm (Kapı Bekçisi). Fikir "karton kale oyunu": odayı ikiye bölen duvar boyalı taşlı, mazgallı bir karton kale suru,
 // BEDEN'in geçtiği kapı demir kuşaklı ahşap kale kapısı, iki yanında kırmızı külahlı kuleler. Öbür tarafta hedef, duvardaki kalkan;
 // yanında sancaklar. Başlangıçta sallanan at ve zırh askısı, öbür tarafta oyun çadırı, yatak ve harf blokları. Sayfada duvar, parmaklıklı bir kale burcu.

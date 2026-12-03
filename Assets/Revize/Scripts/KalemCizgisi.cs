@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KalemCizgisi.cs
+// Mekanik: KAFA'nın sayfaya kalemle çizdiği, üstüne basılabilen ve birkaç saniye sonra silinen
+//          geçici çizgiyi oluşturur.
+// Neden:   KAFA'ya kendi yolunu çizme yeteneği vermek; geçici olması planlama gerektiriyor.
+// ============================================================================
+
 // KAFA'nın sayfaya kalemle çizdiği, üstüne basılabilen ve birkaç saniye sonra silinen geçici çizgiyi oluşturur.
 // Renkli kalemler (#36): limon sarısı zikzak zıplatır, buz mavisi parlak kaydırır, kahverengi noktalı büyür. Kozmetik kalemler düz çizgi kalır.
 // Creates the temporary pen line KAFA draws on the page; it can be stood on and fades after a few seconds.

@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MutfakAleti.cs
+// Mekanik: Mutfak eşyası (#31): odadaki tıklanabilir ocak düğmesi ya da buzdolabı. Unity bileşeni
+//          dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Mutfak eşyası (#31): odadaki tıklanabilir ocak düğmesi ya da buzdolabı. Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Kitchen item (#31): clickable stove knob or fridge. A Unity component must match its file name, so it lives in its own file.
 

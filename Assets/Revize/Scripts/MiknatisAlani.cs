@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MiknatisAlani.cs
+// Mekanik: 11. bölümde BEDEN'in odadaki mıknatısıyla sayfadaki demir platformları raylarında
+//          kaydırıp KAFA'yı taşıtır.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // 11. bölümde BEDEN'in odadaki mıknatısıyla sayfadaki demir platformları raylarında kaydırıp KAFA'yı taşıtır.
 // Level 11: BEDEN's room magnet slides iron platforms along rails on the page to carry KAFA.
 

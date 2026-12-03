@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Arayuz.Topluluk.cs
+// Mekanik: Arayüzün topluluk kısmı: ana menüdeki TOPLULUK sayfası, lobideki topluluk seçicisi ve
+//          duygu ifadesi bildirimi.
+// Neden:   Topluluk özelliklerini ana arayüzden ayırıp okunur tutmak için (partial class).
+// ============================================================================
+
 // Arayüzün topluluk kısmı: ana menüdeki TOPLULUK sayfası, lobideki topluluk seçicisi ve duygu ifadesi bildirimi.
 // Community part of the UI: the main-menu COMMUNITY page, the lobby picker and the emote toast.
 

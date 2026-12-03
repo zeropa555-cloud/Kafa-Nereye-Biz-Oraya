@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SesYonetici.cs
+// Mekanik: Oyunun müziğini, bitiş şarkısını ve ses efektlerini çalar; sunucudaki olayları iki
+//          oyuncuya da duyurur.
+// Neden:   Müziği oyunun gerilimine göre katman katman değiştirmek ve sesleri iki oyuncuya senkron
+//          duyurmak için.
+// ============================================================================
+
 // Oyunun müziğini, bitiş şarkısını ve ses efektlerini çalar; sunucudaki olayları iki oyuncuya da duyurur.
 // Dinamik müzik (#49): bölüm oynanırken dört katman aynı anda döner ve iki oyuncunun ilerleyişine göre açılıp kısılır:
 // taban hep çalar, ritim KAFA sayfada ilerledikçe, melodi BEDEN odada ilerledikçe gelir; düşünce ya da süre aşılınca gerilim katmanı girer.

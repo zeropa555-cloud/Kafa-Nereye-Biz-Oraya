@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · VantilatorAleti.cs
+// Mekanik: Vantilatörün tıklanan parçası (#33). Unity bileşeni dosya adıyla aynı olmalı, o yüzden
+//          ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Vantilatörün tıklanan parçası (#33). Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Clickable part of the fan (#33). A Unity component must match its file name, so it lives in its own file.
 

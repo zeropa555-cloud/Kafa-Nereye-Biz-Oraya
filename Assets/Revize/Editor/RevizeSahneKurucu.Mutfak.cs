@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Mutfak.cs
+// Mekanik: Mutfak #31: ocak ve buzdolabı mekaniğiyle 3 yeni mutfak bölümü (19-21. bölümler, No
+//          18-20, x 4000 / 4200 / 4400).
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Mutfak #31: ocak ve buzdolabı mekaniğiyle 3 yeni mutfak bölümü (19-21. bölümler, No 18-20, x 4000 / 4200 / 4400).
 // Kitchen #31: three new kitchen levels with the stove and fridge mechanics (levels 19-21, No 18-20, x 4000 / 4200 / 4400).
 

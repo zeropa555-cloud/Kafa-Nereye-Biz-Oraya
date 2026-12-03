@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CocukKatlama.cs
+// Mekanik: Çocuk Odası 4. bölümü (#41 Sayfa Katlama): BEDEN dev masal kitabının sayfasını katlar,
+//          KAFA'nın sayfası da kat çizgisinden katlanır.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çocuk Odası 4. bölümü (#41 Sayfa Katlama): BEDEN dev masal kitabının sayfasını katlar, KAFA'nın sayfası da kat çizgisinden katlanır.
 // Kids' Room level 4 (#41 Page Folding): BEDEN folds the page of a giant storybook, and KAFA's page folds along its crease too.
 

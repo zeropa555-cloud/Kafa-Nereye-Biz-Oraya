@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Bolum.cs
+// Mekanik: Bir bölümü yönetir: başlangıç, oda derinliği, kilit, kapılar, çıkış ve
+//          ayna/zaman/mıknatıs/su gibi bölüme özel ağ durumları.
+// Neden:   Her bölümün kuralını tek bir bileşende toplamak; yeni mekanik eklemek kolay olsun diye.
+// ============================================================================
+
 // Bir bölümü yönetir: başlangıç, oda derinliği, kilit, kapılar, çıkış ve ayna/zaman/mıknatıs/su gibi bölüme özel ağ durumları.
 // Manages one level: spawn, room depth, lock, doors, exit and level-specific network state like mirror, time, magnet and water.
 

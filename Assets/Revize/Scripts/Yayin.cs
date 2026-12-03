@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Yayin.cs
+// Mekanik: Yayıncı modu: Twitch izleyicileri sohbetten oy verir, kazanan etki her 30 saniyede 15
+//          saniyeliğine oyunu değiştirir.
+// Neden:   Twitch izleyicisini oyuna katarak yayında oyunun yayılmasını sağlamak için.
+// ============================================================================
+
 // Yayıncı modu: Twitch izleyicileri sohbetten oy verir, kazanan etki her 30 saniyede 15 saniyeliğine oyunu değiştirir.
 // Streamer mode: Twitch viewers vote in chat, and every 30 seconds the winning effect changes the game for 15 seconds.
 

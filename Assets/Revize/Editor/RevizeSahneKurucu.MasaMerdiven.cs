@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.MasaMerdiven.cs
+// Mekanik: Çalışma Masası dünyası, 4. bölüm (Merdiven): dev masanın üstündeki minik oda, kırtasiye
+//          eşyalarıyla yeniden kuruldu.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çalışma Masası dünyası, 4. bölüm (Merdiven): dev masanın üstündeki minik oda, kırtasiye eşyalarıyla yeniden kuruldu.
 // Desk world, level 4 (Stairs): the tiny room on the giant desk, rebuilt with stationery props.
 // Mekanik değişmez: kutular, ışık şeridi, gölgeler, çıkış ve sayfa blokları aynı; sadece görünüş değişir.

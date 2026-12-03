@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KatlamaAlani.cs
+// Mekanik: Sayfa katlama (#41, Çocuk Odası 4. bölüm): BEDEN odadaki dev masal kitabının sayfasına
+//          sol tıkla katlar ya da açar.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Sayfa katlama (#41, Çocuk Odası 4. bölüm): BEDEN odadaki dev masal kitabının sayfasına sol tıkla katlar ya da açar.
 // KAFA'nın sayfasının sağ yarısı da aynı anda kat çizgisinden katlanır: kanattaki basamak sol tarafa, ayna görüntüsü yerine gelir.
 // KAFA katlıyken basamağa çıkar; BEDEN sayfayı açınca basamak onu karşıya taşır.

@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Zor.cs
+// Mekanik: Zor modu: yarım mürekkep, kısa hedef süre, ipucu yok; zor modda bitirilen bölümleri ve
+//          ödülleri tutar.
+// Neden:   Bitirmiş oyunculara yeni bir meydan okuma sunmak için.
+// ============================================================================
+
 // Zor modu: yarım mürekkep, kısa hedef süre, ipucu yok; zor modda bitirilen bölümleri ve ödülleri tutar.
 // Hard mode: half ink, shorter target times, no hints; tracks levels finished on hard and their rewards.
 

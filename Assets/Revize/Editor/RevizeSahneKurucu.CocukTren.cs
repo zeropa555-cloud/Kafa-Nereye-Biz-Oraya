@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CocukTren.cs
+// Mekanik: Çocuk Odası 5. bölümü (#44 Tren Makası): yerde ahşap oyuncak tren seti, iki makas kolu;
+//          sayfada aynı yolu izleyen vagon.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çocuk Odası 5. bölümü (#44 Tren Makası): yerde ahşap oyuncak tren seti, iki makas kolu; sayfada aynı yolu izleyen vagon.
 // Odadaki ray düzeni sayfanın yukarıdan görünüşüdür: sayfada yukarı giden kol odada arkaya (duvara doğru) gider.
 // Kids' Room level 5 (#44 Train Switch): a wooden toy train set on the floor with two switch levers; on the page a wagon follows the same track.

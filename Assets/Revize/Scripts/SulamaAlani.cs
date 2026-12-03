@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SulamaAlani.cs
+// Mekanik: Sulama (#49, Bahçe 5. bölüm): bahçede dört fasulye tarhı var; her tarh KAFA'nın
+//          sayfasında bir fasulye sırığına bağlı.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Sulama (#49, Bahçe 5. bölüm): bahçede dört fasulye tarhı var; her tarh KAFA'nın sayfasında bir fasulye sırığına bağlı.
 // BEDEN sulama kovasını eline alır (sol tık), tarhın yanına taşır ve tarha sol tıklayınca kovayı eğip döker: su süzgeçten
 // toprağa yağar, o sırık hızla büyür, tepesindeki yaprak tırmanılabilir bir platform olur. Sırık bir süre taze kalır, sonra solar.

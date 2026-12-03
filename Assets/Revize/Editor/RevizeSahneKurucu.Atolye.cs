@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Atolye.cs
+// Mekanik: Sahne kurucuda atölye bölümünün yerini (x 3000 civarı) hazırlar ve her mekaniğin kapalı
+//          bir kopyasını kurar.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Sahne kurucuda atölye bölümünün yerini (x 3000 civarı) hazırlar ve her mekaniğin kapalı bir kopyasını kurar.
 // Builds the workshop area (around x 3000) in the scene builder and a disabled copy of every mechanic.
 

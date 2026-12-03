@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · BaskiPlakasiNet.cs
+// Mekanik: Baskı plakası: üstüne kutu gelince kutuyu oturtur ve bölümün kilidini açar (sadece
+//          sunucu).
+// Neden:   Klasik plaka bulmacasını iki boyutlu yapıya bağlamak için.
+// ============================================================================
+
 // Baskı plakası: üstüne kutu gelince kutuyu oturtur ve bölümün kilidini açar (sadece sunucu).
 // Pressure plate: locks a box onto itself and unlocks the level (server only).
 

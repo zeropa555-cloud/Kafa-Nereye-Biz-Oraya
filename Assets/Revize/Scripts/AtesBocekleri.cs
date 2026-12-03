@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AtesBocekleri.cs
+// Mekanik: Gece bahçesindeki (12. bölüm) ateş böceklerini süzdürür: her biri kendi küçük dairesinde
+//          yavaşça uçar ve hafifçe yükselip alçalır.
+// Neden:   Gece bahçesinin atmosferi için; sadece görsel.
+// ============================================================================
+
 // Gece bahçesindeki (12. bölüm) ateş böceklerini süzdürür: her biri kendi küçük dairesinde yavaşça uçar ve hafifçe yükselip alçalır.
 // Makes the fireflies in the night garden (level 12) drift: each slowly circles its own small loop and bobs up and down. Visual only.
 

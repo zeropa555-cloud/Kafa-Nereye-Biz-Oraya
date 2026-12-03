@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Tehlike2D.cs
+// Mekanik: Sayfada dokununca KAFA'yı bölüm başına gönderen tehlike (zaman bölümündeki silgiler).
+// Neden:   Zaman bölümünde dikkatsizliğin bedeli olsun diye.
+// ============================================================================
+
 // Sayfada dokununca KAFA'yı bölüm başına gönderen tehlike (zaman bölümündeki silgiler).
 // Page hazard that sends KAFA back to the level start on touch (the erasers in the Time level).
 

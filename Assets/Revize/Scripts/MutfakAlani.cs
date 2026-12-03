@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MutfakAlani.cs
+// Mekanik: Mutfak bölümleri (#31): BEDEN odadaki ocağı yakınca sayfada buhar yükselir ve KAFA'yı
+//          taşır; buzdolabını açınca sayfadaki su birikintileri donar ve üstünde yürünür.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Mutfak bölümleri (#31): BEDEN odadaki ocağı yakınca sayfada buhar yükselir ve KAFA'yı taşır; buzdolabını açınca sayfadaki su birikintileri donar ve üstünde yürünür.
 // Kitchen levels (#31): when BEDEN lights the stove, steam rises on the page and lifts KAFA; opening the fridge freezes the page's puddles so they can be walked on.
 

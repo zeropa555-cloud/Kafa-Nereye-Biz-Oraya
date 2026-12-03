@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Gorunum.cs
+// Mekanik: Oyuncunun seçtiği gövde, kulaklık, aksesuar ve kalem rengini, hangi rolü oynuyorsa o
+//          karaktere uygular.
+// Neden:   Seçilen kostümün her iki rolde de görünmesi için.
+// ============================================================================
+
 // Oyuncunun seçtiği gövde, kulaklık, aksesuar ve kalem rengini, hangi rolü oynuyorsa o karaktere uygular.
 // Applies the player's chosen body, headphone, accessory and pen colors to whichever character they are playing.
 

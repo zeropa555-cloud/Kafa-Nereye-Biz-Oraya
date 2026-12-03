@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KarakterAnim.cs
+// Mekanik: Karakteri iskeletsiz, kodla canlandırır: nefes, kafa sallanması, kol-bacak sallama,
+//          zıplama ve göz kırpma.
+// Neden:   İskelet ve animasyon dosyası olmadan karakterleri canlı göstermek için.
+// ============================================================================
+
 // Karakteri iskeletsiz, kodla canlandırır: nefes, kafa sallanması, kol-bacak sallama, zıplama ve göz kırpma.
 // Animates the character in code without a rig: breathing, head bob, arm/leg swing, jumping and blinking.
 

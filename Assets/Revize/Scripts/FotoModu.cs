@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · FotoModu.cs
+// Mekanik: Fotoğraf modu (P): arayüz gizlenir, kamera serbest gezer; filtre, poz ve çerçeveyle kare
+//          çekilip paylaşım kartı klasörüne kaydedilir.
+// Neden:   Paylaşılabilir anlar yakalamak için.
+// ============================================================================
+
 // Fotoğraf modu (P): arayüz gizlenir, kamera serbest gezer; filtre, poz ve çerçeveyle kare çekilip paylaşım kartı klasörüne kaydedilir.
 // Photo mode (P): hides the UI and frees the camera; take shots with filters, poses and a frame, saved next to the share cards.
 

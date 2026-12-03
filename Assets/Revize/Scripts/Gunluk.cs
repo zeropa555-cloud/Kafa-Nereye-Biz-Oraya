@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Gunluk.cs
+// Mekanik: Günün bulmacasını yönetir: her gün herkese tarihten seçilen aynı bölüm ve kural gelir,
+//          sonuç ve seri bu bilgisayarda saklanır.
+// Neden:   Her gün geri dönmek için bir sebep ve herkesin aynı bulmacada yarışması için.
+// ============================================================================
+
 // Günün bulmacasını yönetir: her gün herkese tarihten seçilen aynı bölüm ve kural gelir, sonuç ve seri bu bilgisayarda saklanır.
 // Runs the daily puzzle: everyone gets the same date-picked level and rule each day; results and streak are saved locally.
 

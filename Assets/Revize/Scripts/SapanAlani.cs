@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SapanAlani.cs
+// Mekanik: Sapan (#37): BEDEN odadaki dev sapanın lastiğini sol tık basılı tutarak gerer, bırakınca
+//          atar; KAFA sayfadaki sapanın önündeyse o kadar uzağa fırlatılır.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Sapan (#37): BEDEN odadaki dev sapanın lastiğini sol tık basılı tutarak gerer, bırakınca atar; KAFA sayfadaki sapanın önündeyse o kadar uzağa fırlatılır.
 // Slingshot (#37): BEDEN holds left click to pull the giant room slingshot and lets go to fire; if KAFA stands at a page slingshot, KAFA is launched that far.
 

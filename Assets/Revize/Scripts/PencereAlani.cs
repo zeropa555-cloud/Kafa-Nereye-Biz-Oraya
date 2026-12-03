@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · PencereAlani.cs
+// Mekanik: Çatı penceresi (#47, Çatı Katı 1. bölüm): BEDEN odadaki pencerenin kolunu sol tık basılı
+//          tutarak çevirir.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Çatı penceresi (#47, Çatı Katı 1. bölüm): BEDEN odadaki pencerenin kolunu sol tık basılı tutarak çevirir.
 // Pencere açıldıkça içeri giren ışık sayfada yana kayar; karanlıktaki tahta platformlar sadece ışığın altındayken sağlamdır.
 // Her yeni basışta kol ters yöne döner (açar / kapatır). KAFA "biraz daha", "dur" diye yön verir.

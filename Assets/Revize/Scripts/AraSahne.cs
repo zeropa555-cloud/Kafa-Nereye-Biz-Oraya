@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AraSahne.cs
+// Mekanik: Her bölümün başındaki kısa sinematik ara sahneyi oynatır: kamera önce BEDEN'in odasını,
+//          sonra KAFA'nın sayfasını gezer, altyazılar ne yapılacağını anlatır.
+// Neden:   Her bölümün amacını yazı duvarı yerine kısa bir sinematikle anlatmak için.
+// ============================================================================
+
 // Her bölümün başındaki kısa sinematik ara sahneyi oynatır: kamera önce BEDEN'in odasını, sonra KAFA'nın sayfasını gezer, altyazılar ne yapılacağını anlatır.
 // Plays the short cinematic at the start of each level: the camera tours BEDEN's room then KAFA's page while subtitles explain the goal.
 // Bir dünyanın ilk bölümünde önce o dünyaya geçiş filmi (Resources/Gecis) oynar. — On a world's first level the transition film (Resources/Gecis) plays first.

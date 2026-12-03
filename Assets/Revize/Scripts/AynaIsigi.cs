@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AynaIsigi.cs
+// Mekanik: Ayna bölümünde (6. bölüm) fenerin ışığını aynadan sayfaya yansıtır ve ışığın düştüğü
+//          yerde KAFA için kayan bir ışık köprüsü oluşturur.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Ayna bölümünde (6. bölüm) fenerin ışığını aynadan sayfaya yansıtır ve ışığın düştüğü yerde KAFA için kayan bir ışık köprüsü oluşturur.
 // In the Mirror level (level 6) it reflects the lantern beam off the mirror onto the page and creates a moving light bridge for KAFA.
 

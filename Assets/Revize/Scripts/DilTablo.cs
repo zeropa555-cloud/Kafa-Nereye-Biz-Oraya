@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · DilTablo.cs
+// Mekanik: Oyundaki Türkçe yazıların İngilizce karşılıklarını tutan tablo (Dil.cs kullanır).
+// Neden:   Çevirileri tek bir tabloda tutmak için.
+// ============================================================================
+
 // Oyundaki Türkçe yazıların İngilizce karşılıklarını tutan tablo (Dil.cs kullanır).
 // Turkish-to-English text table used by Dil.cs.
 

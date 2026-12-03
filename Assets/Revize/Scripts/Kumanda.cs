@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Kumanda.cs
+// Mekanik: Xbox/PlayStation kumandasıyla KAFA ve BEDEN'i oynatır; menülerde kumandayla oynayan
+//          sanal bir imleç sağlar.
+// Neden:   Oyunu kumandayla ve Steam Deck'te oynanabilir yapmak için.
+// ============================================================================
+
 // Xbox/PlayStation kumandasıyla KAFA ve BEDEN'i oynatır; menülerde kumandayla oynayan sanal bir imleç sağlar.
 // Lets KAFA and BEDEN be played with an Xbox/PlayStation gamepad and provides a gamepad-driven virtual cursor for menus.
 

@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AtolyeArayuz.cs
+// Mekanik: Atölyenin düzenleme ekranını kurar: üstte KAFA'nın sayfası, altta BEDEN'in odası, araç
+//          paletleri, test ve kod paylaşma düğmeleri.
+// Neden:   Bölüm editörünü iki rolün görüşünü birlikte gösterecek şekilde kurmak için.
+// ============================================================================
+
 // Atölyenin düzenleme ekranını kurar: üstte KAFA'nın sayfası, altta BEDEN'in odası, araç paletleri, test ve kod paylaşma düğmeleri.
 // Builds the workshop editor screen: KAFA's page on top, BEDEN's room below, tool palettes, test and share-code buttons.
 // PAYLAŞ paneli: bitirilen bölümü topluluğa gönderir (oynamak ana menüdeki TOPLULUK sayfasında). — SHARE panel: uploads a finished level (browsing is in the main menu).

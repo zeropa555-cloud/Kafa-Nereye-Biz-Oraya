@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.BahceMiknatis.cs
+// Mekanik: Bahçe dünyası: 11. bölüm (Mıknatıs). Fikir "bahçıvanın demir köşesi": mıknatısın çektiği
+//          ferforje demir çitli bir bahçe köşesi.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bahçe dünyası: 11. bölüm (Mıknatıs). Fikir "bahçıvanın demir köşesi": arka çitin önünde ferforje bir demir çit (mıknatıs onu çeker),
 // yolu kesen gül çardağı, saksı tezgâhı, alet köşesi, hortum makarası, kuş banyosu. Mıknatıs kırmızı bir at nalı.
 // Sayfada perçinli demir platformlar raylarında kayar. Garden world: level 11 (Magnet). The idea is "the gardener's iron corner":

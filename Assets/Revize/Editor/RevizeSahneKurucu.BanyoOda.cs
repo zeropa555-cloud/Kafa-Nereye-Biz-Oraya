@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.BanyoOda.cs
+// Mekanik: Banyo odalarının yeniden tasarımı: tavanlı, fayanslı, lambalı gerçek bir banyo kabuğu ve
+//          bölüme özel eşyalar.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Banyo odalarının yeniden tasarımı: tavanlı, fayanslı, lambalı gerçek bir banyo kabuğu ve bölüme özel eşyalar.
 // İlk olarak 18. bölüm (Minik Yazı): uzun lavabo tezgâhı ve aynası, göz muayene tablosu. Diğer banyo bölümleri teker teker bu kabuğa geçecek.
 // Bathroom room redesign: a real bathroom shell (ceiling, tiles, lamps) plus level-specific props.

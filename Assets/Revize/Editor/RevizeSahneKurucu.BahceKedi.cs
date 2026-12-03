@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.BahceKedi.cs
+// Mekanik: Bahçe dünyası 4. bölümü (#46 Ev Kedisi): bahçede dolaşan tekir saksıları devirir; her
+//          saksı KAFA'nın sayfasındaki bir asma saksıya bağlı.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bahçe dünyası 4. bölümü (#46 Ev Kedisi): bahçede dolaşan turuncu tekir tabure üstündeki saksıları devirir; her saksı KAFA'nın
 // sayfasında bir asma saksıya bağlı. BEDEN yün yumağıyla kediyi oyalar, devrilen saksıyı düzeltir; KAFA asma saksılardan karşıya geçer.
 // Garden world level 4 (#46 House Cat): a ginger tabby roams the garden and knocks the pots off their stools; each pot is tied to a

@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RolIpucu.cs
+// Mekanik: Bir ipucunu sadece belirli roldeki oyuncunun ekranında gösterir.
+// Neden:   Her rolün sadece kendine ait bilgiyi görmesi; iletişimi zorunlu kılmak için.
+// ============================================================================
+
 // Bir ipucunu sadece belirli roldeki oyuncunun ekranında gösterir.
 // Shows a clue only on the screen of the player with a given role.
 

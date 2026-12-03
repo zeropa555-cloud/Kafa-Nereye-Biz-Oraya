@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KediAlani.cs
+// Mekanik: Ev kedisi (#46, Bahçe 4. bölüm): bahçede dolaşan kedi tabure üstündeki saksıları tek tek
+//          devirir.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Ev kedisi (#46, Bahçe 4. bölüm): bahçede dolaşan kedi tabure üstündeki saksıları tek tek devirir.
 // Her saksı KAFA'nın sayfasındaki bir asma saksıya bağlı: odadaki saksı devrilince sayfadaki saksının ipi kopar, KAFA düşer.
 // BEDEN yün yumağıyla kediyi oyalar (tutup gezdirir ya da atar; yumak durursa kedi birkaç saniyede sıkılır) ve devrilen saksıya sol tıkla onu düzeltir.

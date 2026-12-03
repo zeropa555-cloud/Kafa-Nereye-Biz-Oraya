@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Topluluk.cs
+// Mekanik: Topluluk bölümleri: atölye bölümlerini internete gönderir, en beğenilen ve en yeni
+//          listeleri getirir; beğeni ve şikayeti sunucu sayar.
+// Neden:   Atölye bölümlerini oyuncular arasında paylaşmak için.
+// ============================================================================
+
 // Topluluk bölümleri: atölye bölümlerini internete gönderir, en beğenilen ve en yeni listeleri getirir; beğeni ve şikayeti sunucu sayar.
 // Community levels: uploads workshop levels, fetches most-liked and newest lists; likes and reports are counted on the server.
 

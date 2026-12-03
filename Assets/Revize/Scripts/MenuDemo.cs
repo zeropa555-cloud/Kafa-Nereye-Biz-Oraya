@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MenuDemo.cs
+// Mekanik: Ana menüde bağlanmadan önce arka planda 2D defterde koşup 3D odada dolaşan kendi kendine
+//          oynanışı gösterir.
+// Neden:   Menüde oyunun iki boyutlu fikrini yazı okutmadan göstermek için.
+// ============================================================================
+
 // Ana menüde bağlanmadan önce arka planda 2D defterde koşup 3D odada dolaşan kendi kendine oynanışı gösterir.
 // Plays a self-running background demo in the main menu, running on the 2D notebook then walking the 3D room, until a connection starts.
 

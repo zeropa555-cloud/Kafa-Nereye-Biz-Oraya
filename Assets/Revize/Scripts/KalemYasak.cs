@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KalemYasak.cs
+// Mekanik: Silgi izi bölgesi: içinde kalem tutmaz, böylece bulmaca kalemle kısa yoldan geçilemez.
+// Neden:   Bulmacaların kalemle kısa yoldan geçilmemesi için.
+// ============================================================================
+
 // Silgi izi bölgesi: içinde kalem tutmaz, böylece bulmaca kalemle kısa yoldan geçilemez.
 // Eraser zone: the pen doesn't stick inside it, so puzzles can't be skipped by drawing.
 

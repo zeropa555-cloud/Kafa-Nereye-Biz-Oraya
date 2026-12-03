@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.OyunOdasi.cs
+// Mekanik: Oyun Odası dünyası: yeni mekaniklerin bölümleri (#32 Terazi ilk bölümü, No 21, x 4600).
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Oyun Odası dünyası: yeni mekaniklerin bölümleri (#32 Terazi ilk bölümü, No 21, x 4600).
 // Playroom world: levels for the new mechanics (#32 Scale is the first, No 21, x 4600).
 

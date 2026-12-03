@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SesliSohbet.cs
+// Mekanik: Vivox ile odadaki iki oyuncuyu aynı ses kanalına bağlar; mikrofon seçimi, bas-konuş ve
+//          sessize alma burada.
+// Neden:   Oyun iletişime dayanıyor; ayrı bir programa gerek kalmadan konuşabilmek için.
+// ============================================================================
+
 // Vivox ile odadaki iki oyuncuyu aynı ses kanalına bağlar; mikrofon seçimi, bas-konuş ve sessize alma burada.
 // Connects both players in a room to one Vivox voice channel; handles mic selection, push-to-talk and mute.
 

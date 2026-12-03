@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · YonCevir.cs
+// Mekanik: 2D'de karakteri yürüdüğü yöne hafifçe döndürür ve adım atarken sallar.
+// Neden:   2D karaktere ağırlık ve yön hissi vermek için.
+// ============================================================================
+
 // 2D'de karakteri yürüdüğü yöne hafifçe döndürür ve adım atarken sallar.
 // Tilts the 2D character toward its walking direction and bobs it while stepping.
 

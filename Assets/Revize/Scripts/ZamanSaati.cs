@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · ZamanSaati.cs
+// Mekanik: Zaman bölümündeki duvar saati: BEDEN tıklayınca sayfada zaman birkaç saniye durur.
+// Neden:   BEDEN'in zamanı durdurarak KAFA'ya geçiş açması: zamanlama bulmacası.
+// ============================================================================
+
 // Zaman bölümündeki duvar saati: BEDEN tıklayınca sayfada zaman birkaç saniye durur.
 // Wall clock in the Time level: when BEDEN clicks it, time on the page stops for a few seconds.
 

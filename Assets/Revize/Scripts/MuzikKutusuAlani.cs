@@ -1,3 +1,12 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MuzikKutusuAlani.cs
+// Mekanik: Müzik kutusu (#34): BEDEN odadaki müzik kutusunun kolunu çevirdikçe (sol tık basılı)
+//          melodi çalar ve KAFA'nın sayfasındaki nota platformları ritimle iner kalkar; bırakınca
+//          hepsi olduğu yerde durur.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Müzik kutusu (#34): BEDEN odadaki müzik kutusunun kolunu çevirdikçe (sol tık basılı) melodi çalar ve KAFA'nın sayfasındaki nota platformları ritimle iner kalkar; bırakınca hepsi olduğu yerde durur.
 // Music box (#34): while BEDEN turns the room music box's crank (hold left click) a tune plays and the note platforms on KAFA's page rise and fall in rhythm; let go and everything freezes in place.
 

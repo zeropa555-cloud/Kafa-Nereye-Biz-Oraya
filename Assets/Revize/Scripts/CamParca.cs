@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · CamParca.cs
+// Mekanik: Cam köprünün tek bir parçası; basılınca köprüye haber verir.
+// Neden:   Köprünün her parçasının kendi çarpışmasını bildirmesi için.
+// ============================================================================
+
 // Cam köprünün tek bir parçası; basılınca köprüye haber verir.
 // A single pane of the glass bridge; reports to the bridge when stepped on.
 

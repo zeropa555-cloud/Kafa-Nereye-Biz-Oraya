@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KapiInen.cs
+// Mekanik: Odadaki kapıyı şalter basılıyken ya da kalıcı açıkken yavaşça yere gömer.
+// Neden:   Sayfadaki şalterin odada görünür bir sonucu olması için.
+// ============================================================================
+
 // Odadaki kapıyı şalter basılıyken ya da kalıcı açıkken yavaşça yere gömer.
 // Slowly sinks the room door into the floor while the switch is held or latched open.
 

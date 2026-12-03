@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KaranlikSayfa.cs
+// Mekanik: Karanlık sayfa bölümünde (12. bölüm) BEDEN'in kafa fenerinin sayfada aydınlattığı
+//          halkayı hesaplar; KAFA platformları sadece bu halkada görür.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Karanlık sayfa bölümünde (12. bölüm) BEDEN'in kafa fenerinin sayfada aydınlattığı halkayı hesaplar; KAFA platformları sadece bu halkada görür.
 // In the Dark Page level (level 12) it computes the circle BEDEN's headlamp lights on the page; KAFA only sees platforms inside it.
 

@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Ifade.cs
+// Mekanik: Duygu ifadeleri (5-8 ya da kumandada LT + yön): karakterin başının üstünde balon çıkar,
+//          ortağın ekranında da görünür.
+// Neden:   Mikrofonu olmayan oyuncuların da hızlı iletişim kurabilmesi için.
+// ============================================================================
+
 // Duygu ifadeleri (5-8 ya da kumandada LT + yön): karakterin başının üstünde balon çıkar, ortağın ekranında da görünür.
 // Emotes (5-8, or LT + d-pad on a gamepad): a bubble pops above the character and shows on the partner's screen too.
 

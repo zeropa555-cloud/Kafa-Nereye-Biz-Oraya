@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · DisaAktar.cs
+// Mekanik: Editör menüsünden tek tıkla Windows ve Mac build alır, arkadaşa göndermek için zip'ler
+//          ve test için iki pencere açar.
+// Neden:   Build ve paylaşım adımlarını tek tıkla yapmak için.
+// ============================================================================
+
 // Editör menüsünden tek tıkla Windows ve Mac build alır, arkadaşa göndermek için zip'ler ve test için iki pencere açar.
 // Editor menu that builds Windows and Mac with one click, zips them for sharing and opens two windows for testing.
 

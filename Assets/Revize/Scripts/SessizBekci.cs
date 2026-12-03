@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SessizBekci.cs
+// Mekanik: Sessiz bölümdeki (13. bölüm) uyuyan mürekkep bekçisini yönetir: gürültü ölçeği dolarsa
+//          bekçi uyanır ve KAFA başa döner.
+// Neden:   Gürültüyü bir kaynak yapmak; iki oyuncunun da sessiz hareket etmesi gerekiyor.
+// ============================================================================
+
 // Sessiz bölümdeki (13. bölüm) uyuyan mürekkep bekçisini yönetir: gürültü ölçeği dolarsa bekçi uyanır ve KAFA başa döner.
 // Runs the sleeping ink guard on the quiet level (level 13): if the noise meter fills, it wakes and HEAD goes back to the start.
 

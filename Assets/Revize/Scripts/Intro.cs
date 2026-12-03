@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Intro.cs
+// Mekanik: Açılışta ekip logosu videosunu, kısa tanıtım filmini ve oyunun adını oynatır; herhangi
+//          bir tuşla geçilir.
+// Neden:   Takımın kimliğini ve oyunun tonunu ilk saniyede vermek için.
+// ============================================================================
+
 // Açılışta ekip logosu videosunu, kısa tanıtım filmini ve oyunun adını oynatır; herhangi bir tuşla geçilir.
 // Yeni tanıtım filmi (~57 sn): yedi dünya; anlatım ve altyazı oyunun diline göre Türkçe ya da İngilizce.
 // Plays the team logo video, a short intro film and the game title at startup; any key skips.

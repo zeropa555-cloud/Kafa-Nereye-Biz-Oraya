@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.BahceSulama.cs
+// Mekanik: Bahçe dünyası 5. bölümü (#49 Sulama): bahçede dört fasulye tarhı, sayfada dört fasulye
+//          sırığı; BEDEN kovayla tarhları sular.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bahçe dünyası 5. bölümü (#49 Sulama): bahçede dört fasulye tarhı, sayfada dört fasulye sırığı. BEDEN sulama kovasını taşıyıp tarha
 // dökünce sırık büyür, yaprağı KAFA'ya platform olur; bir süre sonra solar. Kovada iki dökümlük su var, hortum makarasında dolar.
 // Garden world level 5 (#49 Watering): four bean beds in the garden, four beanstalks on the page. When BEDEN carries the can over and pours it on a bed, the stalk

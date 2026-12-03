@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · TakasNoktasi.cs
+// Mekanik: Rol değiştirme kapısının görselini Bolum.TakasDurum'a göre yakar: boşken mor nabız,
+//          ortağı beklerken parlak, takas olunca söner.
+// Neden:   Rol değişiminin iki oyuncunun da onayıyla olduğunu görsel olarak göstermek için.
+// ============================================================================
+
 // Rol değiştirme kapısının görselini Bolum.TakasDurum'a göre yakar: boşken mor nabız, ortağı beklerken parlak, takas olunca söner.
 // Drives the role-swap gate visual from Bolum.TakasDurum: purple pulse when idle, bright while waiting for the partner, off after swap.
 

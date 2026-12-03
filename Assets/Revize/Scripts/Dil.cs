@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Dil.cs
+// Mekanik: Oyunun Türkçe yazılarını İngilizce seçiliyken ekranda çizilmeden önce çevirir ve
+//          Türkçeye dönünce orijinallerini geri koyar.
+// Neden:   Kodlardaki Türkçe yazılara dokunmadan oyunu İngilizce oynanabilir yapmak için.
+// ============================================================================
+
 // Oyunun Türkçe yazılarını İngilizce seçiliyken ekranda çizilmeden önce çevirir ve Türkçeye dönünce orijinallerini geri koyar.
 // Translates the game's Turkish text to English before it is drawn when English is selected, and restores originals when switching back.
 

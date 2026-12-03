@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Erisim.cs
+// Mekanik: Tuş atamayı ve erişim ayarlarını (altyazı boyutu, renk körü modu, yüksek kontrast)
+//          yönetir.
+// Neden:   Renk körü ve işitme zorluğu olan oyuncuların da oynayabilmesi için.
+// ============================================================================
+
 // Tuş atamayı ve erişim ayarlarını (altyazı boyutu, renk körü modu, yüksek kontrast) yönetir.
 // Handles key rebinding and accessibility settings (subtitle size, color-blind mode, high contrast).
 

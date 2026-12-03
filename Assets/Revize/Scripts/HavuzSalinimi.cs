@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · HavuzSalinimi.cs
+// Mekanik: Havuz salınımı (23. bölüm süsü): su yavaşça döner ve kabarır; tekneler ve ördek dalgada
+//          sallanıp dolaşır.
+// Neden:   Havuzu canlı göstermek ve vantilatörle etkileşime girmesi için.
+// ============================================================================
+
 // Havuz salınımı (23. bölüm süsü): su yavaşça döner ve kabarır; tekneler ve ördek dalgada sallanıp dolaşır.
 // Vantilatör havuza doğru eserse su hızlanır, tekneler rüzgâr yönüne kayar ve yan yatar. Yalnız görsel.
 // Pool sway (level 23 decor): the water slowly turns and swells; the boats and the duck bob and drift.

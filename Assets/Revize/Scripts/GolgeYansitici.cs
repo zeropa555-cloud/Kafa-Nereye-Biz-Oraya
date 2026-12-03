@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · GolgeYansitici.cs
+// Mekanik: Odadaki kutu ışıklı şeritteyse gölgesini KAFA'nın sayfasına aynı x/y'de bir platform
+//          olarak düşürür.
+// Neden:   Oyunun en temel bağlantısı: odadaki 3D nesne sayfada 2D platform olur.
+// ============================================================================
+
 // Odadaki kutu ışıklı şeritteyse gölgesini KAFA'nın sayfasına aynı x/y'de bir platform olarak düşürür.
 // Casts a box's shadow onto KAFA's page as a platform at the same x/y when the box sits in the room's light strip.
 

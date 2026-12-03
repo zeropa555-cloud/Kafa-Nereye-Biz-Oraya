@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · CamKoprusu.cs
+// Mekanik: Cam köprü bulmacası: her sırada biri sahte iki cam; sahteleri Beden görür, Kafa
+//          bakışıyla yön seçer.
+// Neden:   Bilgiyi biri görüp diğeri uygulasın: iletişim bulmacası.
+// ============================================================================
+
 // Cam köprü bulmacası: her sırada biri sahte iki cam; sahteleri Beden görür, Kafa bakışıyla yön seçer.
 // Glass bridge puzzle: two panes per row, one fake; Beden sees the fakes, Kafa picks a side by looking.
 

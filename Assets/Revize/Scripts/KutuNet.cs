@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KutuNet.cs
+// Mekanik: BEDEN'in taşıyıp fırlatabildiği, sabitlenebilen ve plakaya oturtulabilen ağ kutusunu
+//          yönetir; fiziğini sunucu yürütür.
+// Neden:   Kutu hem odada hem sayfada (gölge) etkili; fiziğin tek otoriteden yürümesi senkron için
+//          şart.
+// ============================================================================
+
 // BEDEN'in taşıyıp fırlatabildiği, sabitlenebilen ve plakaya oturtulabilen ağ kutusunu yönetir; fiziğini sunucu yürütür.
 // Handles the networked box BEDEN can carry, throw, pin in place or lock onto plates; the server runs its physics.
 

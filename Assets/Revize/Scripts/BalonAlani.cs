@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · BalonAlani.cs
+// Mekanik: Balon (#40): BEDEN odadaki pompayı sol tık basılı tutarak çalıştırır, balon şişer;
+//          KAFA'nın sayfasındaki balonlu sepet şiştikçe yükselir.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Balon (#40): BEDEN odadaki pompayı sol tık basılı tutarak çalıştırır, balon şişer; KAFA'nın sayfasındaki balonlu sepet şiştikçe yükselir.
 // Balon yavaşça hava kaçırır. Fazla şişerse ya da tavandaki iğneye değerse patlar ve sepet aşağı iner: ikisi sürekli konuşmak zorunda.
 // Balloon (#40): BEDEN holds left click to work the room's pump and the balloon inflates; the balloon basket on KAFA's page rises as it does.

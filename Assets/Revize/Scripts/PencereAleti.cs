@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · PencereAleti.cs
+// Mekanik: Çatı penceresinin tıklanan kolu (#47). Unity bileşeni dosya adıyla aynı olmalı, o yüzden
+//          ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Çatı penceresinin tıklanan kolu (#47). Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Clickable crank of the skylight (#47). A Unity component must match its file name, so it lives in its own file.
 

@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Bahce.cs
+// Mekanik: Bahçe dünyası: 13. bölümün (Sessiz) 3D bahçesi ve 2D sayfası. Fikir "şşşt, herkes
+//          uyuyor": kulübesinde uyuyan köpekli sessiz bir bahçe.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bahçe dünyası: 13. bölümün (Sessiz) 3D bahçesi ve 2D sayfası. Fikir "şşşt, herkes uyuyor": kulübesinde uyuyan köpek,
 // bankta uyuyan kedi, başı eğik ayçiçekleri, parmağı dudağında bahçe cücesi; dokununca çınlayan rüzgâr çanı ve teneke sulama kabı.
 // Sayfada bekçi, dalda uyuyan bir baykuş. Garden world: level 13 (Quiet) — 3D garden and 2D page. The idea is "shh, everyone's asleep":

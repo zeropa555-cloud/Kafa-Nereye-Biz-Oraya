@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · BolumCikisi.cs
+// Mekanik: KAFA'nın sayfadaki çıkış kapısını izler; iki oyuncu aynı anda kendi çıkışındayken bölüm
+//          biter.
+// Neden:   Bölümün ancak ikisi birlikte bitirince geçilmesi, co-op'u zorunlu kılıyor.
+// ============================================================================
+
 // KAFA'nın sayfadaki çıkış kapısını izler; iki oyuncu aynı anda kendi çıkışındayken bölüm biter.
 // Watches KAFA's exit door on the page; the level ends when both players are at their exits together.
 

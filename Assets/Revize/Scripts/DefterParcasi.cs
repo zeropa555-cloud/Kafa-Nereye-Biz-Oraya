@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · DefterParcasi.cs
+// Mekanik: Gizli defter parçaları (#39): her bölümde bir yırtık sayfa saklı. Tek numaralı
+//          bölümlerde KAFA sayfada, çift numaralılarda BEDEN odada bulur.
+// Neden:   Her iki rolü de keşfe katmak (tek numaralı bölümde KAFA, çift numaralıda BEDEN bulur).
+// ============================================================================
+
 // Gizli defter parçaları (#39): her bölümde bir yırtık sayfa saklı. Tek numaralı bölümlerde KAFA sayfada, çift numaralılarda BEDEN odada bulur.
 // Hepsi bulununca bitişten sonra gizli son (birleşen sayfa) açılır. Bulunanlar bu bilgisayarda bölüm adıyla saklanır (sıra değişse de kaybolmaz).
 // Hidden notebook pieces (#39): a torn page hides in every level. KAFA finds it on the page in odd levels, BEDEN in the room in even ones.

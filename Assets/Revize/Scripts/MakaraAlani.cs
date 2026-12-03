@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · MakaraAlani.cs
+// Mekanik: İp makarası (#47, Çatı Katı 3. bölüm): BEDEN odadaki makarayı sol tık basılı tutarak
+//          sarar.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // İp makarası (#47, Çatı Katı 3. bölüm): BEDEN odadaki makarayı sol tık basılı tutarak sarar.
 // Sayfada tek ip iki makaradan geçip iki asansörü birbirine bağlar: sarıldıkça A yükselir, B iner. Bırakınca ağır B ipi geri çeker:
 // A iner, B yükselir. KAFA önce A ile ortadaki rafa çıkar, sonra B yanından geçerken üstüne atlar ve yukarı taşınır.

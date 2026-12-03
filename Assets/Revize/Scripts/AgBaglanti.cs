@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AgBaglanti.cs
+// Mekanik: İki bilgisayarı bağlar: online 6 haneli kodla (Unity Relay), LAN'da IP ile; ayrıca tek
+//          kişilik sunum ve atölye başlatır.
+// Neden:   Farklı internetlerden port açmadan, okulda da LAN ile oynanabilsin; tek kişilik sunum
+//          hocaya gösterim için.
+// ============================================================================
+
 // İki bilgisayarı bağlar: online 6 haneli kodla (Unity Relay), LAN'da IP ile; ayrıca tek kişilik sunum ve atölye başlatır.
 // Connects two PCs: online via 6-digit code (Unity Relay) or LAN by IP; also starts single-player presentation and workshop.
 

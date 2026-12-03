@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · ButonEfekt.cs
+// Mekanik: Menü butonlarına üstüne gelince büyüme ve parlama, basınca küçülme efekti verir.
+// Neden:   Menüyü canlı ve tıklanabilir hissettirmek için.
+// ============================================================================
+
 // Menü butonlarına üstüne gelince büyüme ve parlama, basınca küçülme efekti verir.
 // Gives menu buttons a hover grow/glow and press shrink effect.
 

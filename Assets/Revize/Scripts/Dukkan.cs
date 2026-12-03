@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Dukkan.cs
+// Mekanik: Kostüm dükkânını yönetir: renkler ve aksesuarlar bölümlerde kazanılan yıldızlarla
+//          açılır.
+// Neden:   Yıldız toplamaya bir anlam vermek ve oyuncunun kendini ifade etmesi için.
+// ============================================================================
+
 // Kostüm dükkânını yönetir: renkler ve aksesuarlar bölümlerde kazanılan yıldızlarla açılır.
 // Runs the costume shop: colors and accessories are unlocked with stars earned in levels.
 

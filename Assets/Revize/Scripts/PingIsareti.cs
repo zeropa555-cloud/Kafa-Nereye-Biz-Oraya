@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · PingIsareti.cs
+// Mekanik: "Buraya bak!" işareti: oyuncunun rol renginde 3 saniye görünür.
+// Neden:   'Buraya bak' demenin en hızlı yolu; özellikle farklı boyuttaki ortağa yer göstermek
+//          için.
+// ============================================================================
+
 // "Buraya bak!" işareti: oyuncunun rol renginde 3 saniye görünür.
 // "Look here!" ping marker shown in the player's role color for 3 seconds.
 

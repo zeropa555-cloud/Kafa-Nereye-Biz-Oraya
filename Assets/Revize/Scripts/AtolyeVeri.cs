@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AtolyeVeri.cs
+// Mekanik: Atölyede kurulan bölümün verisini (40×10 sayfa, 46×20 oda) tutar, paylaşım kodunu
+//          ("KN1-...") üretip çözer ve bölümleri bu bilgisayarda saklar.
+// Neden:   Bölümü kısa bir kodla paylaşabilmek için; sunucu gerektirmez.
+// ============================================================================
+
 // Atölyede kurulan bölümün verisini (40×10 sayfa, 46×20 oda) tutar, paylaşım kodunu ("KN1-...") üretip çözer ve bölümleri bu bilgisayarda saklar.
 // Holds workshop level data (40×10 page, 46×20 room), encodes/decodes the share code ("KN1-...") and saves levels on this PC.
 

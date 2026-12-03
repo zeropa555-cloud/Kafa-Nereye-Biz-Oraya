@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SuAlani.cs
+// Mekanik: Banyo dünyasında KAFA'nın sayfasındaki su seviyesini, kâğıt gemileri ve eriyen mürekkep
+//          duvarlarını yönetir; BEDEN musluk ve tıpayla suyu kontrol eder.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Banyo dünyasında KAFA'nın sayfasındaki su seviyesini, kâğıt gemileri ve eriyen mürekkep duvarlarını yönetir; BEDEN musluk ve tıpayla suyu kontrol eder.
 // Runs the Bathroom world: water level on KAFA's page, paper boats and melting ink walls; BEDEN controls water with the tap and plug.
 

@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KarAlani.cs
+// Mekanik: Kar küresi (#43, Çalışma Masası 5. bölüm): BEDEN odadaki kar küresini sol tıkla sallar;
+//          KAFA'nın sayfasına kar yağar, iki kar yığını birer kat büyür.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Kar küresi (#43, Çalışma Masası 5. bölüm): BEDEN odadaki kar küresini sol tıkla sallar; KAFA'nın sayfasına kar yağar, iki kar yığını birer kat büyür.
 // Kar zamanla erir; sıcak masa lambasının altındaki yığın lamba yanarken çok hızlı erir. BEDEN lambayı kapatınca o yığın da yavaş erir, ama lamba bir süre sonra kendiliğinden yeniden yanar.
 // KAFA yığınlardan kitap bloklarına tırmanır.

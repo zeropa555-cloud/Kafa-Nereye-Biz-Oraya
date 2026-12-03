@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Bitis.cs
+// Mekanik: Bütün bölümler bitince toplam yıldıza göre üç sondan birini oynatan bitiş sinematiğini
+//          kurar ve oynatır.
+// Neden:   Oyuncuların performansına göre farklı son göstermek tekrar oynamayı ödüllendiriyor.
+// ============================================================================
+
 // Bütün bölümler bitince toplam yıldıza göre üç sondan birini oynatan bitiş sinematiğini kurar ve oynatır.
 // Builds and plays the ending cinematic, choosing one of three endings by the total star count.
 

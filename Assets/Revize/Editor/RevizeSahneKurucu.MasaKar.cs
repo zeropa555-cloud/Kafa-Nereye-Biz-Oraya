@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.MasaKar.cs
+// Mekanik: Çalışma Masası dünyası 5. bölümü (#43 Kar Küresi): BEDEN sehpadaki dev kar küresini
+//          sallar, KAFA'nın sayfasına kar yağar ve iki yığın birer kat büyür.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çalışma Masası dünyası 5. bölümü (#43 Kar Küresi): BEDEN sehpadaki dev kar küresini sallar, KAFA'nın sayfasına kar yağar ve iki yığın birer kat büyür.
 // Sıcak masa lambasının altındaki yığın lamba yanarken hızla erir: BEDEN lambayı kapatmalı, ama lamba bir süre sonra yeniden yanar. KAFA yığınlardan kitap yığınlarına tırmanır.
 // Desk world level 5 (#43 Snow Globe): BEDEN shakes the giant snow globe on its pedestal, snow falls on KAFA's page and both piles grow by a layer.

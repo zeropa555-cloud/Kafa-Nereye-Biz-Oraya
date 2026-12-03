@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SlaytAlani.cs
+// Mekanik: Slayt makinesi (#45, Çatı Katı 5. bölüm): çatı katında eski bir slayt makinesi perdeye
+//          manzara yansıtır; KAFA'nın sayfası da o manzaraya döner.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Slayt makinesi (#45, Çatı Katı 5. bölüm): çatı katında eski bir slayt makinesi perdeye manzara yansıtır; KAFA'nın sayfası da o manzaraya döner.
 // Her manzaranın kendi platformları vardır: yalnızca perdedeki slaydın platformları katıdır, ötekiler soluk birer hayalettir.
 // Slaytlar yalnızca ileri gider (orman → deniz → şehir → orman). Geçişten sonra önceki slaydın platformları kısa süre yanıp söner ama katı kalır:

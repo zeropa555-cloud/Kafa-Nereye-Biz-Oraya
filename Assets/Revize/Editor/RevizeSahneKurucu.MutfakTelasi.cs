@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.MutfakTelasi.cs
+// Mekanik: Mutfak dünyası: 21. bölüm (Mutfak Telaşı). Fikir "pasta yetişmeli!": retro bir mutfakta
+//          zamana karşı ortak iş.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Mutfak dünyası: 21. bölüm (Mutfak Telaşı). Fikir "pasta yetişmeli!": retro bir mutfak; bir uçta mıknatıslı, çocuk resimli nane rengi
 // buzdolabı (içi dolu, kapısı açılınca ışığı yanar), öbür uçta dört gözlü emaye ocak ve tencere. Arada tezgâhlar (mikser, dökülmüş un, yumurtalar),
 // lavabo ve ekose perdeli pencere, kara tahtada tarif, kavanoz rafı, kepçe askısı; masada kreması yarım kalmış pasta.

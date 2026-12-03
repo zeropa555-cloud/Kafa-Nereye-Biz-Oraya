@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SonSayfaKontrol.cs
+// Mekanik: Son Sayfa (40. bölüm, büyük final): her dünyadan bir mekanik art arda dizilir; bu
+//          bileşen kontrol noktalarını ve istasyonların sırayla açılmasını yönetir.
+// Neden:   Final bölümünde tüm dünyaların mekaniklerini sırayla test etmek; kontrol noktaları sinir
+//          bozmasın diye.
+// ============================================================================
+
 // Son Sayfa (40. bölüm, büyük final): her dünyadan bir mekanik art arda dizilir. Bu bileşen iki şey yapar:
 // 1) Kontrol noktaları: KAFA bir istasyonu geçince düşen ya da suya batan oyuncular bölüm başına değil o istasyonun başına döner.
 // 2) Ekran yazısı: o an oyuncuların bulunduğu istasyonun mekaniği HUD'da görünür; ötekiler gizlenir (yazı kalabalığı olmasın).

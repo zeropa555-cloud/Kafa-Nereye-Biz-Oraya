@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CatiSlayt.cs
+// Mekanik: Çatı Katı 5. bölümü (#45 Slayt Makinesi): odada eski bir slayt makinesi perdeye manzara
+//          yansıtır; KAFA'nın sayfası o manzaraya döner.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çatı Katı 5. bölümü (#45 Slayt Makinesi): odada eski bir slayt makinesi perdeye manzara yansıtır; KAFA'nın sayfası o manzaraya döner
 // ve yalnızca o manzaranın platformları katıdır. BEDEN makineye tıklayıp slaydı ilerletir; KAFA "şimdi!" der.
 // Attic level 5 (#45 Slide Projector): an old slide projector in the room throws a landscape on the screen; KAFA's page turns into that landscape

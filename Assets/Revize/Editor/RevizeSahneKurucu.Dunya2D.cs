@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Dunya2D.cs
+// Mekanik: KAFA'nın 2D sayfasında Banyo, Oyun Odası, Çatı Katı, Bahçe, Çocuk Odası ve Mutfak
+//          bölümlerinin platformlarını ve çıkış kapılarını dünyaya özel giydirir.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // KAFA'nın 2D sayfasında Banyo, Oyun Odası, Çatı Katı, Bahçe, Çocuk Odası ve Mutfak bölümlerinin platformlarını ve çıkış kapılarını dünyaya özel giydirir.
 // Dresses the 2D platforms and exit doors of the Bathroom, Playroom and Attic levels in their own world style.
 // Mekanik değişmez: çarpıştırıcılar, boyutlar ve tetikler aynı kalır, sadece görünüş değişir.

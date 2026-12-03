@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.AtolyeYeni.cs
+// Mekanik: Atölyenin yeni parçaları (#48): balon, sapan, ters yer çekimi, müzik kutusu ve slayt
+//          makinesi; her birinin kapalı bir kopyası kurulur.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Atölyenin yeni parçaları (#48): balon, sapan, ters yer çekimi, müzik kutusu ve slayt makinesi. Her birinin kapalı bir kopyası kurulur;
 // oyunda Atolye.cs onları koddaki yere taşır ve kodda yoksa kapatır. Modeller bölümlerdeki Blender modellerinin aynısı.
 // The workshop's new parts (#48): balloon, slingshot, reverse gravity, music box and slide projector. A disabled copy of each is built;

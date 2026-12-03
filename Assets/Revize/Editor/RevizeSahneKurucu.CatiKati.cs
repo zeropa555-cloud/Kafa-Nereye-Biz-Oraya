@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CatiKati.cs
+// Mekanik: Çatı Katı dünyası (#47): kendine özel üç bölüm — çatı penceresi (No 29, x 6200), eski
+//          sandık (No 30, x 6400), ip makarası (No 31, x 6600).
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çatı Katı dünyası (#47): kendine özel üç bölüm — çatı penceresi (No 29, x 6200), eski sandık (No 30, x 6400), ip makarası (No 31, x 6600).
 // Attic world (#47): three levels of its own — skylight (No 29, x 6200), old chest (No 30, x 6400), rope reel (No 31, x 6600).
 

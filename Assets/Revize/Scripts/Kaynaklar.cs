@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Kaynaklar.cs
+// Mekanik: Oyun çalışırken gereken materyalleri tutar; sahne kurucu bunları atar.
+// Neden:   Çalışma anında gereken materyalleri sahne kurucu üzerinden bağlamak için.
+// ============================================================================
+
 // Oyun çalışırken gereken materyalleri tutar; sahne kurucu bunları atar.
 // Holds materials needed at runtime; the scene builder assigns them.
 

@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CocukZaman.cs
+// Mekanik: Çocuk Odası dünyası: 10. bölüm (Zaman). Fikir "uyku vakti, saatçi çocuğun yatak odası":
+//          arka duvarda dev bir guguklu saat.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çocuk Odası dünyası: 10. bölüm (Zaman). Fikir "uyku vakti, saatçi çocuğun yatak odası": arka duvarda dev bir guguklu saat
 // (BEDEN'in tıkladığı saat), yatak, komodinde çift zilli çalar saat, kum saati oyuncağı, ay ve yıldız boyalı dolap, tavanda mobil
 // ve sıcak hava balonu lambalar, yerde saat yüzlü halı. Sayfada kızgın koşan çalar saatler ve pirinç çarklı platformlar var;

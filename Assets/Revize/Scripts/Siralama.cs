@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Siralama.cs
+// Mekanik: Çevrimiçi sıralamaları (Unity Leaderboards) gönderir ve getirir: günün bulmacası süresi
+//          ve toplam yıldız.
+// Neden:   Çiftlerin birbiriyle yarışması için küresel sıralama.
+// ============================================================================
+
 // Çevrimiçi sıralamaları (Unity Leaderboards) gönderir ve getirir: günün bulmacası süresi ve toplam yıldız.
 // Submits and fetches online leaderboards (Unity Leaderboards): daily puzzle time and total stars.
 

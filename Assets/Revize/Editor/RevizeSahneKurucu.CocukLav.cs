@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CocukLav.cs
+// Mekanik: Çocuk Odası dünyası: 8. bölüm (Çifte Sır). Fikir "yer lav!" oyunu: odanın zemini lav,
+//          adalar kapitone yer yatakları.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çocuk Odası dünyası: 8. bölüm (Çifte Sır). Fikir "yer lav!" oyunu: odanın zemini fokurdayan lav, iki ada kapitone yer yatağı,
 // aradaki cam köprü renkli köpük yapboz minderleri (sahteler basınca lava gömülür). Karton "YER LAV!" tabelası, yer minderleri,
 // lavda yüzen can simidi ve kabarcıklar. Sayfada gizli platformlar uçan halı; boşluğun dibinde de lav var.

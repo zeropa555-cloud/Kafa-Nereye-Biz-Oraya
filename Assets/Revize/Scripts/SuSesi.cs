@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SuSesi.cs
+// Mekanik: Banyo sesleri: musluk vanası gıcırtısı, tıpa "plop"u, musluk açıkken akan su, tıpa
+//          açıkken giderin fokurtusu.
+// Neden:   Banyo bulmacasında yapılan işi sesle de geri bildirmek için.
+// ============================================================================
+
 // Banyo sesleri: musluk vanası gıcırtısı, tıpa "plop"u, musluk açıkken akan su, tıpa açıkken giderin fokurtusu.
 // Bathroom sounds: tap valve squeak, plug "plop", running water while the tap is open, drain gurgle while the plug is open.
 // Sesler kodla üretilir; ek ses dosyası gerekmez. — Sounds are generated in code; no extra audio files needed.

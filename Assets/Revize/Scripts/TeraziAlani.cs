@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · TeraziAlani.cs
+// Mekanik: Terazi (#32): BEDEN odadaki terazinin kefelerine kutu koyar; KAFA'nın sayfasındaki iki
+//          platform ağırlık farkına göre ters yönde iner ve kalkar.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Terazi (#32): BEDEN odadaki terazinin kefelerine kutu koyar; KAFA'nın sayfasındaki iki platform ağırlık farkına göre ters yönde iner ve kalkar.
 // Scale (#32): BEDEN puts boxes on the room scale's pans; the two platforms on KAFA's page move in opposite directions by the weight difference.
 

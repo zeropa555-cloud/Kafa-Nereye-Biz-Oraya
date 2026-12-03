@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · ZamanHareketli.cs
+// Mekanik: Zaman bölümünde sayfada ileri geri giden silgi ya da mürekkep sütununu, bölümün sayfa
+//          saatine göre hareket ettirir.
+// Neden:   Hareketli tehlikeleri sayfa saatine bağlamak; saat durunca onlar da dursun diye.
+// ============================================================================
+
 // Zaman bölümünde sayfada ileri geri giden silgi ya da mürekkep sütununu, bölümün sayfa saatine göre hareket ettirir.
 // Moves the eraser or ink column on the time level from the level's page clock; it freezes and turns blue when BODY stops time.
 

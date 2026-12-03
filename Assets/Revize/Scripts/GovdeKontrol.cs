@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · GovdeKontrol.cs
+// Mekanik: KAFA'nın 2D sayfa karakterini ve BEDEN'in 3D oda karakterini sunucuda yürütür: hareket,
+//          kalem çizgisi, kutu taşıma ve fırlatma.
+// Neden:   İki farklı boyuttaki (2D sayfa, 3D oda) karakteri tek otoriteden yönetip senkron tutmak
+//          için.
+// ============================================================================
+
 // KAFA'nın 2D sayfa karakterini ve BEDEN'in 3D oda karakterini sunucuda yürütür: hareket, kalem çizgisi, kutu taşıma ve fırlatma.
 // Runs KAFA's 2D page character and BEDEN's 3D room character on the server: movement, pen lines, carrying and throwing boxes.
 

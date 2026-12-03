@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · YerelGirdi.cs
+// Mekanik: Bu bilgisayardaki oyuncunun klavye, fare ve kumanda girdisini okuyup rolüne (KAFA ya da
+//          BEDEN) göre sunucuya yollar.
+// Neden:   Girdiyi sunucuya rol bazlı göndermek hile ve senkron hatalarını önlüyor.
+// ============================================================================
+
 // Bu bilgisayardaki oyuncunun klavye, fare ve kumanda girdisini okuyup rolüne (KAFA ya da BEDEN) göre sunucuya yollar.
 // Reads this machine's keyboard, mouse and gamepad input and sends it to the server according to the player's role (KAFA or BEDEN).
 

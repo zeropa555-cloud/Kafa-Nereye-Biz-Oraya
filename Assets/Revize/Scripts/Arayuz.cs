@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Arayuz.cs
+// Mekanik: Bütün arayüzü kodla kurar: ana menü, ayarlar, lobi, oyun içi göstergeler, bölüm sonu
+//          paylaşım kartı ve oyun sonu ekranları.
+// Neden:   Sahne çakışması olmadan arayüzü takım olarak kodda tutmak ve dil değişimini
+//          kolaylaştırmak için.
+// ============================================================================
+
 // Bütün arayüzü kodla kurar: ana menü, ayarlar, lobi, oyun içi göstergeler, bölüm sonu paylaşım kartı ve oyun sonu ekranları.
 // Builds the whole UI in code: main menu, settings, lobby, in-game HUD, level-end share card and game-over screens.
 

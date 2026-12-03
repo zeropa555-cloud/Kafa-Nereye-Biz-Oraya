@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SandikAlani.cs
+// Mekanik: Eski sandık (#47, Çatı Katı 2. bölüm): BEDEN odadaki sandığın kapağını açar, içinden bir
+//          eşya seçip sayfaya atar.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Eski sandık (#47, Çatı Katı 2. bölüm): BEDEN odadaki sandığın kapağını açar, içinden bir eşya seçip sayfaya atar.
 // Sandıkta üç eşya var: karton kutu (basamak), bavul (boşluğa köprü), kitap yığını (yüksek basamak). Sayfada aynı anda tek eşya durur:
 // yenisi atılınca eskisi sandığa geri döner. KAFA hangisine sıra geldiğini söyler; erken atılan eşya ayağının altından çekilir.

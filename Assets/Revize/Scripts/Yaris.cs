@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Yaris.cs
+// Mekanik: Çift Yarışı modunu yönetir: iki çift ayrı odalarda aynı bölümü geri sayımla başlatır,
+//          rakibin durumu üstte canlı görünür.
+// Neden:   İki çiftin aynı anda yarışmasıyla sınıfta ve arkadaş grubunda rekabet yaratmak için.
+// ============================================================================
+
 // Çift Yarışı modunu yönetir: iki çift ayrı odalarda aynı bölümü geri sayımla başlatır, rakibin durumu üstte canlı görünür.
 // Runs Pair Race mode: two pairs start the same level in separate rooms with a countdown and see the rival's status live at the top.
 

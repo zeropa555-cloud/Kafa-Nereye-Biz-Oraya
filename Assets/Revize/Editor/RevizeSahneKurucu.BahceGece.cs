@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.BahceGece.cs
+// Mekanik: Bahçe dünyası: 12. bölüm (Karanlık Sayfa) gece bahçesi. Fikir "bahçede kamp gecesi": ay,
+//          yıldızlı gökyüzü ve ateş böcekleri.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bahçe dünyası: 12. bölüm (Karanlık Sayfa) gece bahçesi. Fikir "bahçede kamp gecesi": ay ve yıldızlı gökyüzü, ateş böcekleri,
 // parlayan mantarlar, çadır ve fenerler. BEDEN'in kafa feneri sayfayı aydınlatır; ışığı budanmış çalı ve bahçe dolabı keser.
 // Sayfada karanlıkta saklanan basamak taşları ve dikenli kirpiler. Garden world: level 12 (Dark Page) — a night garden.

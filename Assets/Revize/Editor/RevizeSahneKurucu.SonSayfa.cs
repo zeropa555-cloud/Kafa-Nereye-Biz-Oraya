@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.SonSayfa.cs
+// Mekanik: 40. bölüm — Son Sayfa (büyük final): her dünyadan bir imza mekaniği art arda, odalar
+//          zinciri hâlinde.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // 40. bölüm — Son Sayfa (büyük final): her dünyadan bir imza mekaniği art arda, odalar zinciri hâlinde.
 // Sayfada KAFA soldan sağa sekiz istasyondan geçer; her istasyonun sayfası o dünyanın kâğıdı ve Blender parçalarıyla giyinir.
 // Odada BEDEN birbirine kitap kemerleriyle açılan sekiz odadan geçer: masa → mutfak → çocuk odası → banyo → oyun odası → bahçe →

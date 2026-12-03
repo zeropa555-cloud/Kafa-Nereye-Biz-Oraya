@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · TersAlani.cs
+// Mekanik: Ters yer çekimi (#35): BEDEN odadaki şövaledeki defteri ters çevirince KAFA'nın
+//          sayfasında yer çekimi tersine döner, KAFA tavanda yürür.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Ters yer çekimi (#35): BEDEN odadaki şövaledeki defteri ters çevirince KAFA'nın sayfasında yer çekimi tersine döner, KAFA tavanda yürür.
 // Reverse gravity (#35): when BEDEN flips the notebook on the room easel, gravity on KAFA's page flips and KAFA walks on the ceiling.
 

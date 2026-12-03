@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · YuvarlananTop.cs
+// Mekanik: Yuvarlanan top (oyun odası süsü): BEDEN dokununca top itildiği yöne yuvarlanır,
+//          duvarlardan seker.
+// Neden:   Oyun odasına küçük, oynanabilir bir detay katmak için; sadece görsel.
+// ============================================================================
+
 // Yuvarlanan top (oyun odası süsü): BEDEN dokununca top itildiği yöne yuvarlanır, duvarlardan seker.
 // Yalnız görsel; her istemci BEDEN'in eşlenen konumundan kendi topunu sürer (ağ trafiği yok).
 // Rolling ball (playroom decor): when BEDEN touches it, the ball rolls the way it was pushed and bounces off walls.

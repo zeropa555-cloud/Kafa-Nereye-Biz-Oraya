@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.OyunOdasiOda.cs
+// Mekanik: Oyun Odası odalarının yeniden tasarımı: tavanlı, duvar kâğıtlı, pencereli, lambalı
+//          gerçek bir çocuk odası kabuğu ve bölüme özel eşyalar.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Oyun Odası odalarının yeniden tasarımı: tavanlı, duvar kâğıtlı, pencereli, lambalı gerçek bir çocuk odası kabuğu ve bölüme özel eşyalar.
 // İlk olarak 29. bölüm (Balon): doğum günü partisi. Diğer oyun odası bölümleri teker teker bu kabuğa geçecek.
 // Playroom room redesign: a real kids' room shell (ceiling, wallpaper, windows, lamps) plus level-specific props.

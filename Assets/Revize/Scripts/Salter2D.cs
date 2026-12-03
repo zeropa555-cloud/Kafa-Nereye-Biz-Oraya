@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Salter2D.cs
+// Mekanik: Sayfadaki basma şalteri: KAFA üstünde durdukça odadaki bağlı kapı yere iner.
+// Neden:   KAFA'nın da BEDEN'e yardım etmesini sağlayan ters yönlü bağlantı.
+// ============================================================================
+
 // Sayfadaki basma şalteri: KAFA üstünde durdukça odadaki bağlı kapı yere iner.
 // Pressure switch on the page: while KAFA stands on it, the linked door in the room lowers.
 

@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.cs
+// Mekanik: Editör aracı: oyunun sahnelerini (menü, bölümler, dünyalar) kodla kuran ana kurucu.
+// Neden:   Takımda herkes aynı sahneyle çalışsın ve 40 bölüm elle kurulmasın diye; bölümler partial
+//          dosyalara bölündü.
+// ============================================================================
+
 // Revize sahnesini (bölümler, ağ, kamera, arayüz, masa ortamı) menüden tek tıkla sıfırdan kurup kaydeden editör aracı.
 // Editor tool that builds and saves the whole Revize scene (levels, networking, camera, UI, desk setting) from scratch via a menu item.
 

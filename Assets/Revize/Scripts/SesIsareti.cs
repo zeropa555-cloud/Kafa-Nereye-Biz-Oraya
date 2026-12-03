@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SesIsareti.cs
+// Mekanik: Görsel ses işareti (Erişim+): önemli bir ses çalınca ekranın sol kenarında kısa bir yazı
+//          çıkar, duymayan oyuncu da ne olduğunu bilir.
+// Neden:   Duymayan oyuncunun da sesli ipuçlarını kaçırmaması için (erişilebilirlik).
+// ============================================================================
+
 // Görsel ses işareti (Erişim+): önemli bir ses çalınca ekranın sol kenarında kısa bir yazı çıkar, duymayan oyuncu da ne olduğunu bilir.
 // Visual sound cue (Access+): when an important sound plays, a short caption appears on the left edge so players who can't hear still know.
 

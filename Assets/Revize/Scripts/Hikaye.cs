@@ -1,3 +1,12 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Hikaye.cs
+// Mekanik: Hikâye modundaki KAFA ile BEDEN konuşmalarını (her dünyanın girişi ve yeni bölümlerin
+//          hepsi), anlatıcı satırlarını ve bunların ses dosyalarını (önce ekip kaydı, yoksa geçici
+//          ses) tutar.
+// Neden:   Oyunun hikâyesini (KAFA ve BEDEN'in ilişkisi) bölümler arasında sesli diyalogla taşımak
+//          için.
+// ============================================================================
+
 // Hikâye modundaki KAFA ile BEDEN konuşmalarını (her dünyanın girişi ve yeni bölümlerin hepsi), anlatıcı satırlarını ve bunların ses dosyalarını (önce ekip kaydı, yoksa geçici ses) tutar.
 // Holds the story-mode dialogue between KAFA and BEDEN (every world opening and all new levels), narrator lines and their audio (team recording first, else placeholder).
 

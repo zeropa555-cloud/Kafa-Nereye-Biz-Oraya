@@ -1,3 +1,12 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · DominoAlani.cs
+// Mekanik: Domino (#38): BEDEN odadaki domino dizisini iter; devrilen her taş KAFA'nın sayfasında
+//          bir köprü parçası açar. Az sonra taşlar baştan kalkmaya başlar ve köprü arkadan
+//          kaybolur: KAFA doğru anda geçmeli.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Domino (#38): BEDEN odadaki domino dizisini iter; devrilen her taş KAFA'nın sayfasında bir köprü parçası açar. Az sonra taşlar baştan kalkmaya başlar ve köprü arkadan kaybolur: KAFA doğru anda geçmeli.
 // Dizideki bir taş yere düşmüş: BEDEN önce onu yerine dikmezse zincir orada durur.
 // Domino (#38): BEDEN pushes the room's domino row; each falling tile opens a bridge piece on KAFA's page. Soon the tiles stand back up from the start and the bridge vanishes behind: KAFA must cross in time.

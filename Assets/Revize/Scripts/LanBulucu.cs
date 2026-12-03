@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · LanBulucu.cs
+// Mekanik: Aynı ağdaki (okul, ev) odaları otomatik bulur; IP yazmaya gerek kalmaz.
+// Neden:   Okulda IP yazmadan hızlıca bağlanmak için.
+// ============================================================================
+
 // Aynı ağdaki (okul, ev) odaları otomatik bulur; IP yazmaya gerek kalmaz.
 // Finds rooms on the same local network (school, home) automatically, so no IP typing is needed.
 

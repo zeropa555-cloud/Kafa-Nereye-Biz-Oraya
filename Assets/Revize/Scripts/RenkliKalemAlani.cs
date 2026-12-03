@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RenkliKalemAlani.cs
+// Mekanik: Renkli kalemler (#36): BEDEN odadaki kalemlikten bir kalem seçince KAFA o mürekkeple
+//          çizer: sarı zıplatır, buz mavisi kaydırır, kahverengi büyür.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Renkli kalemler (#36): BEDEN odadaki kalemlikten bir kalem seçince KAFA o mürekkeple çizer: sarı zıplatır, buz mavisi kaydırır, kahverengi büyür.
 // Coloured pens (#36): BEDEN picks a pen from the room's pen holder and KAFA draws with that ink: yellow bounces, ice blue slides, brown grows.
 

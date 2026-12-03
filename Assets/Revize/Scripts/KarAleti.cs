@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KarAleti.cs
+// Mekanik: Kar küresi bölümünün tıklanan eşyası (#43): kar küresi (salla) ya da sıcak masa lambası
+//          (kapat / aç). Unity bileşeni dosya adıyla aynı olmalı.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Kar küresi bölümünün tıklanan eşyası (#43): kar küresi (salla) ya da sıcak masa lambası (kapat / aç). Unity bileşeni dosya adıyla aynı olmalı.
 // Clickable item of the snow globe level (#43): the snow globe (shake) or the hot desk lamp (off / on). A Unity component must match its file name.
 

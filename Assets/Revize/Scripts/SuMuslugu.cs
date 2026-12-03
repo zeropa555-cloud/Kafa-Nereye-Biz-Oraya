@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SuMuslugu.cs
+// Mekanik: Odadaki musluk ya da tıpa (banyo). Unity bileşeni dosya adıyla aynı olmalı, o yüzden
+//          ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; musluk/tıpa tıklaması su
+//          mantığından (SuAlani) ayrı tutuldu.
+// ============================================================================
+
 // Odadaki musluk ya da tıpa (banyo). Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Room tap or plug (bathroom). A Unity component must match its file name, so it lives in its own file.
 

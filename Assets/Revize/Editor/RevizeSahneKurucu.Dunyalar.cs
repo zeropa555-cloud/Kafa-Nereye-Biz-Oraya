@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Dunyalar.cs
+// Mekanik: Bazı bölümleri mutfağa, çocuk odasına ve bahçeye taşıyan yeni dünyaların örtülerini, dev
+//          eşyalarını, oda renklerini ve sayfa kâğıtlarını kurar.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Bazı bölümleri mutfağa, çocuk odasına ve bahçeye taşıyan yeni dünyaların örtülerini, dev eşyalarını, oda renklerini ve sayfa kâğıtlarını kurar.
 // Builds the new worlds (kitchen, kids' room, garden): their covers, giant props, room colors and page papers.
 

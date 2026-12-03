@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Temel.cs
+// Mekanik: Rol ve aşama türlerini, renkleri, Türkçe büyük harf yardımcısını ve oyunun bütün ayar
+//          sabitlerini tutar.
+// Neden:   Ortak sabitleri tek yerde tutmak; denge ayarı kolay olsun diye.
+// ============================================================================
+
 // Rol ve aşama türlerini, renkleri, Türkçe büyük harf yardımcısını ve oyunun bütün ayar sabitlerini tutar.
 // Holds role and phase enums, colors, the Turkish uppercase helper and all game tuning constants.
 

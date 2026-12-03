@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · BuyutecAlani.cs
+// Mekanik: Banyodaki büyüteç bulmacası (#25): BEDEN büyüteci aynaya yaklaştırınca KAFA'nın
+//          sayfasında mercek açılır, içindeki minik platformlar büyüyüp basılabilir olur.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Banyodaki büyüteç bulmacası (#25): BEDEN büyüteci aynaya yaklaştırınca KAFA'nın sayfasında mercek açılır, içindeki minik platformlar büyüyüp basılabilir olur.
 // Bathroom magnifier puzzle (#25): when BEDEN holds the magnifier near the mirror, a lens appears on KAFA's page and tiny platforms inside grow walkable.
 

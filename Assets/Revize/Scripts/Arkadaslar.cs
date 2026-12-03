@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Arkadaslar.cs
+// Mekanik: Unity Friends ile arkadaş ekleme, istekler, çevrimiçi durumu, odaya davet ve tek tıkla
+//          katılmayı yönetir.
+// Neden:   Arkadaşlarla kod paylaşmadan aynı odaya girmek için.
+// ============================================================================
+
 // Unity Friends ile arkadaş ekleme, istekler, çevrimiçi durumu, odaya davet ve tek tıkla katılmayı yönetir.
 // Handles friends via Unity Friends: adding, requests, online status, room invites and one-click join.
 

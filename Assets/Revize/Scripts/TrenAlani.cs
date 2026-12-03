@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · TrenAlani.cs
+// Mekanik: Tren makası (#44, Çocuk Odası 5. bölüm): odada yerde ahşap oyuncak tren seti; sayfada
+//          KAFA'yı taşıyan vagon aynı yolu izler.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Tren makası (#44, Çocuk Odası 5. bölüm): odada yerde ahşap oyuncak tren seti; sayfada KAFA'yı taşıyan vagon aynı yolu izler.
 // Yol iki makasta ayrılır. Makas 1 serbest çevrilir; makas 2 yaylıdır, birkaç saniye sonra kendiliğinden düz konuma döner.
 // Vagon makastan geçerken o anki konumu seçer; yolun sonunda bekleyip başa döner. Doğru yol: 1. makas düz, 2. makas yukarı (çıkış istasyonu).

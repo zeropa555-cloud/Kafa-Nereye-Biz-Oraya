@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · DaktiloAlani.cs
+// Mekanik: Daktilo (#42, Çatı Katı 4. bölüm): BEDEN odadaki eski daktilonun tuşlarına basar; her
+//          harf KAFA'nın sayfasına bir blok olarak basılır.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Daktilo (#42, Çatı Katı 4. bölüm): BEDEN odadaki eski daktilonun tuşlarına basar; her harf KAFA'nın sayfasına bir blok olarak basılır.
 // Tuşlar harf basar (imleç bir sütun sağa), boşluk çubuğu boş geçer, masanın yanındaki büyük kol bir satır yukarı çıkar, sağ düğme imleci başa alır.
 // Her sütunda tek harf durur: aynı sütuna yeni harf basılınca eskisi silinir, satır sonunda yazı baştan başlar. KAFA "harf! harf! satır!" diye tempo tutar, harflerin üstünden yürüyüp yükselir.

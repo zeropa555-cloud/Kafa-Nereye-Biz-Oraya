@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · VantilatorAlani.cs
+// Mekanik: Vantilatör (#33): BEDEN odadaki vantilatörü açıp yönünü değiştirir; KAFA'nın
+//          sayfasındaki yelkenli arabalar rüzgârla rayda gider, havadaki KAFA da rüzgârla savrulur.
+// Neden:   Oyunun ana fikri: BEDEN odada (3D) bir şey yapınca KAFA'nın sayfası (2D) değişir; iki
+//          oyuncu konuşarak birlikte çözsün diye.
+// ============================================================================
+
 // Vantilatör (#33): BEDEN odadaki vantilatörü açıp yönünü değiştirir; KAFA'nın sayfasındaki yelkenli arabalar rüzgârla rayda gider, havadaki KAFA da rüzgârla savrulur.
 // Fan (#33): BEDEN switches the room fan on and turns it; the sail carts on KAFA's page ride their rails with the wind, and airborne KAFA drifts with it too.
 

@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Hayalet.cs
+// Mekanik: Hayalet tekrar: KAFA ile BEDEN'in yolunu kaydeder, en iyi koşuyu saklar ve aynı bölümde
+//          yarı saydam hayalet olarak yanınızda koşturur.
+// Neden:   Kendi en iyi koşunla yarışarak rotanı geliştirmek için.
+// ============================================================================
+
 // Hayalet tekrar: KAFA ile BEDEN'in yolunu kaydeder, en iyi koşuyu saklar ve aynı bölümde yarı saydam hayalet olarak yanınızda koşturur.
 // Ghost replay: records HEAD and BODY paths, keeps the best run and plays it back as translucent ghosts on the same level.
 

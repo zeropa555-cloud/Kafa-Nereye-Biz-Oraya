@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Basarim.cs
+// Mekanik: Başarımları bu bilgisayarda saklar ve açılınca ekranın üstünde kısa bir bildirim
+//          gösterir.
+// Neden:   Farklı oynanışları ve keşfi ödüllendirmek için.
+// ============================================================================
+
 // Başarımları bu bilgisayarda saklar ve açılınca ekranın üstünde kısa bir bildirim gösterir.
 // Stores the achievements locally and shows a short pop-up at the top when one unlocks.
 

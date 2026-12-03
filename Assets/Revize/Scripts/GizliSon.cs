@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · GizliSon.cs
+// Mekanik: Gizli son (#39): bütün defter parçaları bulunduysa bitişten sonra parçalar uçup tek bir
+//          sayfada birleşir ve defterin sahibinin gizli notu yazılır.
+// Neden:   Keşfetmeyi ödüllendirmek ve hikâyeye bir sır katmak için.
+// ============================================================================
+
 // Gizli son (#39): bütün defter parçaları bulunduysa bitişten sonra parçalar uçup tek bir sayfada birleşir ve defterin sahibinin gizli notu yazılır.
 // Secret ending (#39): if every notebook piece was found, after the ending the pieces fly in, join into one page and the notebook owner's hidden note is written out.
 

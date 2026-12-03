@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · GokKaydir.cs
+// Mekanik: Bahçe tavanındaki gökyüzü dokusunu yavaşça kaydırır: bulutlar hareket ediyormuş gibi
+//          görünür. Sadece görsel, ağa bağlı değil.
+// Neden:   Bahçe atmosferi için; sadece görsel.
+// ============================================================================
+
 // Bahçe tavanındaki gökyüzü dokusunu yavaşça kaydırır: bulutlar hareket ediyormuş gibi görünür. Sadece görsel, ağa bağlı değil.
 // Slowly scrolls the sky texture on the garden ceiling so the clouds seem to drift. Visual only, not networked.
 

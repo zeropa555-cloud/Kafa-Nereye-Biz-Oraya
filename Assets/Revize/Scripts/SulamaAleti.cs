@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SulamaAleti.cs
+// Mekanik: Sulama bölümünün tıklanan parçaları (#49): fasulye tarhları (kovayla sol tık: dök),
+//          hortum makarası (kovayı doldur) ve yere bırakılan kova.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Sulama bölümünün tıklanan parçaları (#49): fasulye tarhları (No 0-3, elde kovayla sol tık: dök), hortum makarası
 // (No -1, elde kovayla sol tık: doldur) ve yerdeki sulama kovası (No -2, sol tık: eline al).
 // Unity bileşeni dosya adıyla aynı olmalı.

@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SeritParla.cs
+// Mekanik: Odadaki ışıklı şeridi BEDEN kutu taşırken nabız gibi parlatır ("kutuyu buraya getir").
+// Neden:   BEDEN'e yazı olmadan ne yapacağını göstermek için.
+// ============================================================================
+
 // Odadaki ışıklı şeridi BEDEN kutu taşırken nabız gibi parlatır ("kutuyu buraya getir").
 // Pulses the room's light strip while BEDEN carries a box ("bring the box here").
 

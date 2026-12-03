@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · AdimSesi.cs
+// Mekanik: Yürüme sesi: karakterin bastığı zemini bulur (ahşap, karo, halı, çim, cam, metal, kâğıt,
+//          kalem çizgisi...) ve ona uygun adım sesini çalar.
+// Neden:   Zemine göre değişen ayak sesi dünyayı daha inandırıcı yapıyor.
+// ============================================================================
+
 // Yürüme sesi: karakterin bastığı zemini bulur (ahşap, karo, halı, çim, cam, metal, kâğıt, kalem çizgisi...) ve ona uygun adım sesini çalar.
 // Footsteps: finds the surface under the character (wood, tile, rug, grass, glass, metal, paper, pen line...) and plays a matching step.
 // Sesler kodla üretilir; ek ses dosyası gerekmez. — Sounds are generated in code; no extra audio files needed.

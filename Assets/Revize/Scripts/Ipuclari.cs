@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Ipuclari.cs
+// Mekanik: Takılan çifte 2 ve 4 dakikada bölüme özel ipuçları gösterir; süre sunucu saatinden
+//          geldiği için iki oyuncu aynı ipucunu görür.
+// Neden:   Takılan çiftin oyunu bırakmaması için; iki oyuncu aynı ipucunu görsün diye süre
+//          sunucudan.
+// ============================================================================
+
 // Takılan çifte 2 ve 4 dakikada bölüme özel ipuçları gösterir; süre sunucu saatinden geldiği için iki oyuncu aynı ipucunu görür.
 // Shows level-specific hints to a stuck pair at 2 and 4 minutes; timing comes from the server clock so both players see the same hint.
 

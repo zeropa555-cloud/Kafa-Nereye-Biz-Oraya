@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SandikAleti.cs
+// Mekanik: Eski sandığın tıklanan parçaları (#47): kapak ya da içindeki eşyalar. Unity bileşeni
+//          dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Eski sandığın tıklanan parçaları (#47): kapak ya da içindeki eşyalar. Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Clickable parts of the old chest (#47): the lid or the items inside. A Unity component must match its file name, so it lives in its own file.
 

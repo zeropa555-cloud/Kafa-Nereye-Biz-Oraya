@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · Atolye.cs
+// Mekanik: Atölyede oyuncuların kodla kurduğu bölümü sayfaya ve odaya yerleştirir; kod her
+//          değiştiğinde iki bilgisayar da yeniden kurar.
+// Neden:   Oyuncuların kendi bölümlerini kurması tekrar oynanabilirliği çok artırıyor.
+// ============================================================================
+
 // Atölyede oyuncuların kodla kurduğu bölümü sayfaya ve odaya yerleştirir; kod her değiştiğinde iki bilgisayar da yeniden kurar.
 // Builds the players' coded workshop level on the page and in the room; both PCs rebuild it whenever the code changes.
 

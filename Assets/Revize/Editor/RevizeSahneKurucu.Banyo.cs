@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.Banyo.cs
+// Mekanik: Banyo dünyasını (14-16. bölümler: su, kâğıt gemiler, eriyen mürekkep duvarları) ve
+//          Büyüteç bölümlerini (17-18) sahneye kurar.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Banyo dünyasını (14-16. bölümler: su, kâğıt gemiler, eriyen mürekkep duvarları) ve Büyüteç bölümlerini (17-18) sahneye kurar.
 // Builds the Bathroom world (levels 14-16: water, paper boats, melting ink walls) and the Magnifier levels (17-18) into the scene.
 

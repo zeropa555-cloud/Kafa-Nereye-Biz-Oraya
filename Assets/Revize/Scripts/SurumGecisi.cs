@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · SurumGecisi.cs
+// Mekanik: Eski kayıtları yeni bölüm sırasına taşır; sürüm başına bir kez çalışır.
+// Neden:   Bölüm sırası değişince oyuncuların ilerlemesini kaybetmemesi için.
+// ============================================================================
+
 // Eski kayıtları yeni bölüm sırasına taşır; sürüm başına bir kez çalışır.
 // Migrates old saves to the new level order; runs once per version.
 

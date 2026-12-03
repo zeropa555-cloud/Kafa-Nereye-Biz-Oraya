@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · KameraRig.cs
+// Mekanik: Her bilgisayarın kamerasını yönetir: KAFA sayfayı yandan 2D, BEDEN odayı omuz üstünden
+//          3D görür; sağ üstte ortağın penceresi.
+// Neden:   İki oyuncunun aynı anda farklı bakış açısında oynaması oyunun asimetrik fikri; ortağın
+//          penceresi iletişimi kolaylaştırıyor.
+// ============================================================================
+
 // Her bilgisayarın kamerasını yönetir: KAFA sayfayı yandan 2D, BEDEN odayı omuz üstünden 3D görür; sağ üstte ortağın penceresi.
 // Drives each machine's camera: KAFA sees the page in 2D, BEDEN the room over the shoulder in 3D, plus a partner view top-right.
 

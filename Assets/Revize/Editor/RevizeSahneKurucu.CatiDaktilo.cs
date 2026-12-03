@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · RevizeSahneKurucu.CatiDaktilo.cs
+// Mekanik: Çatı Katı 4. bölümü (#42 Daktilo): BEDEN eski daktiloda yazar, her harf KAFA'nın
+//          sayfasına basamak olarak basılır, her sütunda tek harf durur.
+// Neden:   Her bölümü ayrı dosyada kodla kurmak; level tasarımını tekrarlanabilir ve takımda
+//          çakışmasız tutmak için.
+// ============================================================================
+
 // Çatı Katı 4. bölümü (#42 Daktilo): BEDEN eski daktiloda yazar, her harf KAFA'nın sayfasına basamak olarak basılır, her sütunda tek harf durur.
 // Attic level 4 (#42 Typewriter): BEDEN types on an old typewriter, each letter is stamped onto KAFA's page as a step, and the ink dries fast.
 

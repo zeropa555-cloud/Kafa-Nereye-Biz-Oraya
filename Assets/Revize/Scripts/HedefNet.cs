@@ -1,3 +1,9 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · HedefNet.cs
+// Mekanik: Fırlatılan kutu hedefe isabet edince bölümün kilidini açar.
+// Neden:   BEDEN'e nişan becerisi gerektiren bir görev vermek için.
+// ============================================================================
+
 // Fırlatılan kutu hedefe isabet edince bölümün kilidini açar.
 // Unlocks the level when a thrown box hits the target.
 

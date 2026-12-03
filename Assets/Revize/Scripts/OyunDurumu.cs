@@ -1,3 +1,10 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · OyunDurumu.cs
+// Mekanik: Lobi koltuklarını, hazır durumunu, bölüm akışını, rol değişimini ve ping'leri yönetir;
+//          bütün kararları sunucu verir.
+// Neden:   Online co-op'ta iki ekranın hep aynı durumda olması için tüm kararlar sunucuda.
+// ============================================================================
+
 // Lobi koltuklarını, hazır durumunu, bölüm akışını, rol değişimini ve ping'leri yönetir; bütün kararları sunucu verir.
 // Manages lobby seats, ready state, level flow, role swaps and pings; the server (host) makes every decision.
 

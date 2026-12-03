@@ -1,3 +1,11 @@
+// ============================================================================
+// Kafa Nereye Biz Oraya · BalonAleti.cs
+// Mekanik: Odadaki pompanın tıklanan parçası (#40). Unity bileşeni dosya adıyla aynı olmalı, o
+//          yüzden ayrı dosyada.
+// Neden:   Unity her bileşeni dosya adıyla aynı ayrı bir dosyada istiyor; tıklama noktası bulmaca
+//          mantığından ayrı tutuldu.
+// ============================================================================
+
 // Odadaki pompanın tıklanan parçası (#40). Unity bileşeni dosya adıyla aynı olmalı, o yüzden ayrı dosyada.
 // Clickable part of the room pump (#40). A Unity component must match its file name, so it lives in its own file.
 
