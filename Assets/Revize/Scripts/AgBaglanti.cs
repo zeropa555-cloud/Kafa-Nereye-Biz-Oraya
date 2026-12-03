@@ -10,6 +10,7 @@ using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Lobbies;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -49,6 +50,35 @@ namespace KafaNereye
         // Online: servis girişi Arkadaslar'da, hep aynı kimlik (arkadaş listesi kaybolmasın) — Online: sign-in in Arkadaslar, fixed identity keeps friends
         static Task ServisleriHazirla() => Arkadaslar.ServisleriHazirla();
 
+        // Eski üyelikleri temizler: oyun ya da Play modu oturumdan çıkmadan kapanınca oyuncu sunucuda odanın üyesi kalır;
+        // sonraki katılma "player is already a member of the session" hatası verir. Kurmadan ve katılmadan önce hepsinden çıkarız.
+        // Clears stale memberships: when the game or Play mode closes without leaving, the player stays a member on the server
+        // and the next join fails with "player is already a member of the session". We leave them all before creating or joining.
+        async Task EskiOturumlariTemizle()
+        {
+            if (oturum != null)
+            {
+                try { await oturum.LeaveAsync(); } catch (Exception e) { Debug.LogWarning("Oturumdan çıkılamadı: " + e.Message); }
+                oturum = null;
+            }
+            try
+            {
+                string ben = AuthenticationService.Instance.PlayerId;
+                var odalar = await LobbyService.Instance.GetJoinedLobbiesAsync();
+                foreach (var id in odalar)
+                {
+                    try
+                    {
+                        var oda = await LobbyService.Instance.GetLobbyAsync(id);
+                        if (oda.HostId == ben) await LobbyService.Instance.DeleteLobbyAsync(id);   // Eski odamız: kapat — our old room: close it
+                        else await LobbyService.Instance.RemovePlayerAsync(id, ben);              // Başkasının odası: çık — someone else's room: leave
+                    }
+                    catch (Exception e) { Debug.LogWarning("Eski oda temizlenemedi (" + id + "): " + e.Message); }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("Eski odalar okunamadı: " + e.Message); }
+        }
+
         public async void OnlineKur()
         {
             if (Mesgul) return;
@@ -57,6 +87,7 @@ namespace KafaNereye
             try
             {
                 await ServisleriHazirla();
+                await EskiOturumlariTemizle();
                 var secenek = new SessionOptions { MaxPlayers = 2, IsPrivate = true }.WithRelayNetwork();
                 var host = await MultiplayerService.Instance.CreateSessionAsync(secenek);
                 oturum = host;
@@ -82,6 +113,7 @@ namespace KafaNereye
             try
             {
                 await ServisleriHazirla();
+                await EskiOturumlariTemizle();
                 oturum = await MultiplayerService.Instance.JoinSessionByCodeAsync(kod);
                 OdaKodu = kod;
                 PlayerPrefs.SetString("kn_sonkod", kod); // Bir dahaki sefere kod hazır gelsin — Prefill the code next time
@@ -91,7 +123,9 @@ namespace KafaNereye
             catch (Exception e)
             {
                 Debug.LogException(e);
-                Arayuz.I.Hata("Odaya girilemedi. Kod doğru mu?");
+                // Yarım kalan katılma üyeliği bırakmasın — don't leave a half-finished join's membership behind
+                try { await EskiOturumlariTemizle(); } catch { }
+                Arayuz.I.Hata("Odaya girilemedi. Kod doğru mu?\nKendi kurduğun odanın koduna katılamazsın; kodu arkadaşın girmeli.");
             }
             Mesgul = false;
         }
